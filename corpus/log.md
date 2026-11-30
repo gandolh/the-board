@@ -653,3 +653,11 @@ Ships with `node cli.ts brief-board deploy`.
 `brief-board.theme` and read the bare `theme` once to carry an old choice over, never writing or deleting it. The
 e2e specs seed the new key. Web build only: `node cli.ts brief-board deploy`. The board was not updated because
 brief-board was not available in this session.
+
+## [2026-11-30] todo | Briefs 28-29: blocked briefs on their own page; Needs you folds away
+
+Filed from the owner's ask. [Brief 28](briefs/todo/28-blocked-briefs-on-a-page-of-their-own.md): tickets whose brief or
+todo sits in a `blocked/` folder (18 on the live board, most of Backlog) leave the board for a "Blocked by" page grouped
+by condition, as `brief-board blocked` prints them. The owner chose to keep the Blocked status column on the board.
+[Brief 29](briefs/todo/29-needs-you-folds-away.md): the Needs you head line's chevron folds the rows away, the totals
+stay, and the choice is kept under `brief-board.needs-open`. Both are web builds only and can ship in one deploy.
