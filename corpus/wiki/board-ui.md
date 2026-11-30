@@ -1,6 +1,6 @@
 ---
 summary: How the read-only board in the browser is built, as of 2026-11-13 (the redesign "The queue and the lanes": a Needs you queue, one sticky status row from 1100 px, lanes that stack below it, a bottom bar under 720 px). Its GETs and where the API is, polling every 10 s and the banner when the API is down, the tag filter (in the browser, carried between pages), lanes that stack below 1100 px and never scroll sideways (2026-11-13), cells past five cards that stop at 600px and scroll (2026-11-09), the Older Done page for Done past the board's 14 days and how a ticket is on exactly one of the two (2026-11-09), the shared header and the active sprint in it, the Sprints page of closed sprints (2026-11-10), the non-modal Base UI detail panel and the wrappers Base UI sits behind (2026-11-11), the Tailwind stylesheet, its tokens and the Light / Dark / System switch (2026-11-11), and the demo seed script.
-updated: 2026-11-26
+updated: 2026-11-30
 ---
 
 # Board UI
@@ -17,7 +17,10 @@ older Done, and since 2026-11-10 the sprints and one sprint), built from
 `/brief-board/assets/`; in dev, Vite proxies `/brief-board-api` to
 127.0.0.1:8806 and strips the prefix as Caddy does. It polls every 10 s
 (`POLL_MS`), pauses while the tab is hidden, and keeps the last data behind a
-banner when the API is down. The tag filter works in the browser on the polled
+banner when the API is down. Tickets with a `blockedBy` condition are filtered out before the lanes
+(`withoutBlockedBy` in `Board.tsx`: cells, totals, lane order, tag choices) and listed on the Blocked by page
+(`BlockedPage.tsx`, `<base>blocked`, from the same `GET /api/board`), grouped by condition with `groupBlocked` from
+`@brief-board/shared`, the CLI's grouping, under its summary line (2026-11-30). The tag filter works in the browser on the polled
 board; the Blocked count and the tab title ("(1 blocked) brief-board") stay
 board-wide. Nothing scrolls sideways (since 2026-11-13, [decisions.md](decisions.md),
 "Nothing on the board scrolls sideways"). From 1100 px one status row, sticky at the top
@@ -117,7 +120,7 @@ records what shipped. In short:
 
 - **Header** (`TopBar.tsx`): from 1240 px one 56 px row (name, sprint, blocked pill, the tabs Board, Older Done and
   Sprints, the clock, the tag select, the account); from 720 px the tabs take a second row with the tag select; under
-  720 px a bottom bar (`BottomBar`) holds Board, Older Done, Sprints and the account, and the Sprints icon is a calendar.
+  720 px a bottom bar (`BottomBar`) holds Board, Older Done, Sprints, Blocked by and the account (five items, none clipped at 360 px), and the Sprints icon is a calendar, Blocked by's a slashed circle.
   The current page has an ink bar. The header scrolls away; the status row stays.
 - **Needs you** (`NeedsStrip.tsx`): a queue, a row per need (kind pill, key, title, the API's reason). The head line
   holds a `RadioGroup` of totals by kind; the rows of the chosen kind are drawn pressed, and "Show all" clears the

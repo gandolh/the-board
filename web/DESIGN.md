@@ -57,6 +57,9 @@ columns are one status row that is the column header for every lane.
   A comment's role is a badge in the colour of its status, on a wash where one exists.
 - **Older Done.** One column, 880 px at most, of raised project groups: a head (name and count) and one-line rows, the key and
   title on the left, the date on the right. On a phone the date moves to the top right.
+- **Blocked by.** Older Done's patterns: one column, 880 px at most, a summary line ("18 blocked, waiting on 10
+  conditions.") over raised groups, one per condition (the condition as an `h3` with its count); a row is the key, the
+  title and the project at the right. The tab follows Sprints; its bottom bar icon is a slashed circle.
 - **Sprints.** Older Done's patterns: a lane-style band per sprint (a `Collapsible` heading) over its raised groups.
 - **Sign-in, account and the gate.** A raised card on the page, fields 36 px high (44 on a phone) with an `outline` edge, ink
   buttons; the account page's facts sit on a sunk well and the theme is a radio group of three buttons.

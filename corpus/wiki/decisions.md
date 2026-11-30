@@ -1,6 +1,6 @@
 ---
-summary: Locked calls for brief-board's board model, each with date, rejected alternative and reason. One ticket per brief keyed <project>-<NN> with no hand-made tickets (revisited 2026-11-03: open todos get sync-owned tickets in a Backlog column; 2026-11-07: so do briefs in blocked/); Blocked only by agreement with the owner, apart from a blocked/ folder's Blocked by; which moves are allowed and which need a message; six columns with Ready for test and Ready for deploy as the owner's; the corpus wins over the board (revisited 2026-11-06: sync waits for a fresh run); a read-only UI; one project tag per ticket decides its lane; sync only by hand; a corpus nested deeper names itself, as churchix and scoala-ramna-theme do (2026-11-03); sprints, one active, the CLI starting the next on the owner's ask (2026-11-10); tags the one write a closed sprint's ticket or a Backlog ticket takes (2026-11-12); nothing on the board scrolls sideways, lanes stack below 1100 px (2026-11-13). The CLI, the token, the VPS, Base UI and the house style are in decisions-engineering.md. Read before proposing to change any of these.
-updated: 2026-11-13
+summary: Locked calls for brief-board's board model, each with date, rejected alternative and reason. One ticket per brief keyed <project>-<NN> with no hand-made tickets (revisited 2026-11-03: open todos get sync-owned tickets in a Backlog column; 2026-11-07: so do briefs in blocked/; 2026-11-30: the board shows those only on a Blocked by page); Blocked only by agreement with the owner, apart from a blocked/ folder's Blocked by; which moves are allowed and which need a message; six columns with Ready for test and Ready for deploy as the owner's; the corpus wins over the board (revisited 2026-11-06: sync waits for a fresh run); a read-only UI; one project tag per ticket decides its lane; sync only by hand; a corpus nested deeper names itself, as churchix and scoala-ramna-theme do (2026-11-03); sprints, one active, the CLI starting the next on the owner's ask (2026-11-10); tags the one write a closed sprint's ticket or a Backlog ticket takes (2026-11-12); nothing on the board scrolls sideways, lanes stack below 1100 px (2026-11-13). The CLI, the token, the VPS, Base UI and the house style are in decisions-engineering.md. Read before proposing to change any of these.
+updated: 2026-11-30
 ---
 
 # Decisions
@@ -42,6 +42,13 @@ untag a Backlog ticket. Tags only group tickets, and sync never sets or clears
 one, so they can't fight. Every other write stays sync's (400 `sync_owned`). A
 promoted todo's ticket still goes with its tags: nothing links it to the
 brief's. Rejected: Backlog refusing tags too, which left the todos ungrouped.
+
+**Revisited 2026-11-30** (brief 28), the owner's ask for "blocked briefs in a separate menu, not on the main board":
+the tickets of `blocked/` folders still hold the `backlog` status in the API, but the board no longer draws them. They
+show on a Blocked by page, grouped by condition as `brief-board blocked` prints them, and the Backlog total counts open
+todos only. The Blocked status column, the "N blocked" pill and Needs you stay. Rejected: keeping them in the Backlog
+cell after the todos (brief 14's way), which buried the todos under 18 cards; a tab named "Blocked", which reads as the
+Blocked status.
 
 ## Blocked happens by agreement, so nothing notifies the owner
 _2026-10-08_. An agent asks the owner before it moves a ticket to Blocked. Most
