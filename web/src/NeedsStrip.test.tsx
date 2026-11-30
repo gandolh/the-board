@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { Need } from "@brief-board/shared";
+import { setNeedsOpen } from "./lib/needsOpen";
 import { needKeys, NeedsStrip } from "./NeedsStrip";
 
 const need = (kind: Need["kind"], key: string): Need => ({
@@ -73,5 +74,46 @@ describe("the needs strip", () => {
     expect([...(needKeys(needs, "question") ?? [])]).toEqual(["p-01", "p-02"]);
     expect(needKeys(needs, null)).toBeNull();
     expect(needKeys(needs, "ready_for_test")).toBeNull();
+  });
+
+  describe("the toggle", () => {
+    afterEach(() => setNeedsOpen(true));
+    const needs = [need("question", "p-01"), need("blocked", "p-02")];
+
+    it("is a button that names what it does, and says whether the rows show", () => {
+      setNeedsOpen(true);
+      const open = strip(needs);
+      expect(open).toMatch(
+        /<button[^>]*aria-label="Hide the queue"[^>]*aria-expanded="true"[^>]*aria-controls="needs-rows"/,
+      );
+      expect(open).toMatch(/<ul id="needs-rows"(?![^>]*hidden)/);
+      expect(open).not.toContain("-rotate-90");
+      setNeedsOpen(false);
+      const folded = strip(needs);
+      expect(folded).toMatch(
+        /<button[^>]*aria-label="Show the queue"[^>]*aria-expanded="false"[^>]*aria-controls="needs-rows"/,
+      );
+      expect(folded).toMatch(/<ul id="needs-rows" hidden/);
+      expect(folded).toContain("-rotate-90");
+    });
+
+    it("keeps the head line and its radios when folded, with the choice and Show all", () => {
+      setNeedsOpen(false);
+      const html = strip(needs, "blocked");
+      expect(radios(html)).toEqual([
+        { text: "1 question", checked: "false" },
+        { text: "1 blocked", checked: "true" },
+      ]);
+      expect(html).toContain("Show all");
+      expect(html).toContain('role="radiogroup"');
+    });
+
+    it("keeps the radios live: the same onSelect is wired whether open or folded", () => {
+      setNeedsOpen(false);
+      const folded = strip(needs);
+      setNeedsOpen(true);
+      const open = strip(needs);
+      expect(radios(folded)).toEqual(radios(open));
+    });
   });
 });

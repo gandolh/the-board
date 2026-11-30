@@ -12,11 +12,14 @@ interface Screen {
   stub?: StubOptions;
   /** A button to click first (a card), to open the detail panel. */
   open?: string;
+  /** Keeps the Needs you queue folded, as a reload would. */
+  folded?: boolean;
 }
 
 const SCREENS: Screen[] = [
   { name: "board", path: "" },
   { name: "board with the panel open", path: "", open: "shelfmark-31: Search results page" },
+  { name: "board with the queue folded", path: "", folded: true },
   { name: "older done", path: "done" },
   { name: "sprints", path: "sprints" },
   { name: "blocked by", path: "blocked" },
@@ -31,6 +34,7 @@ type Mode = "light" | "dark" | "system";
 
 async function visit(page: Page, screen: Screen, mode: Mode) {
   await page.addInitScript((m) => localStorage.setItem("brief-board.theme", m), mode);
+  if (screen.folded) await page.addInitScript(() => localStorage.setItem("brief-board.needs-open", "false"));
   await stubBoard(page, screen.stub);
   await page.goto(BASE + screen.path);
   if (screen.open) await page.getByRole("button", { name: screen.open }).click();
@@ -147,4 +151,60 @@ test("the five-item bottom bar fits at 360 px: no label clipped or wrapped, ever
     }),
   );
   for (const item of fit) expect(item, item.text ?? "").toMatchObject({ clipped: false, lines: 1, inside: true });
+});
+
+test("the chevron folds the Needs you rows, keeps the totals, and a reload keeps the choice", async ({ page }) => {
+  await stubBoard(page);
+  await page.goto(BASE);
+  const queue = page.getByRole("region", { name: "Needs you queue" });
+  const toggle = queue.getByRole("button", { name: "Hide the queue" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  const rows = queue.getByRole("listitem");
+  const before = await rows.count();
+  expect(before).toBeGreaterThan(0);
+  expect((await toggle.boundingBox())?.height).toBeGreaterThanOrEqual(36);
+  await toggle.click();
+  await expect(queue.getByRole("button", { name: "Show the queue" })).toHaveAttribute("aria-expanded", "false");
+  await expect(rows).toHaveCount(0);
+  // The totals stay and still narrow the board.
+  const radios = queue.getByRole("radiogroup", { name: "Needs you" }).getByRole("radio");
+  await radios.first().click();
+  await expect(queue.getByRole("button", { name: "Show all" })).toBeVisible();
+  expect(await page.evaluate(() => localStorage.getItem("brief-board.needs-open"))).toBe("false");
+  await page.reload();
+  await expect(queue.getByRole("button", { name: "Show the queue" })).toBeVisible();
+  await expect(rows).toHaveCount(0);
+  await queue.getByRole("button", { name: "Show the queue" }).click();
+  await expect(rows).toHaveCount(before);
+});
+
+test("a first visit starts with the Needs you queue open", async ({ page }) => {
+  await stubBoard(page);
+  await page.goto(BASE);
+  await expect(page.getByRole("button", { name: "Hide the queue" })).toHaveAttribute("aria-expanded", "true");
+});
+
+test("folded, the phone's queue has no Show all N button", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubBoard(page);
+  // Six rows, so the phone stops at four until "Show all 6".
+  const needs = Array.from({ length: 6 }, (_, n) => ({
+    kind: "ready_for_deploy",
+    key: `almanac-${n + 1}`,
+    project: "almanac",
+    title: `Ticket ${n + 1}`,
+    status: "ready_for_deploy",
+    reason: "Waits to deploy.",
+    by: "builder-a",
+    since: "2026-11-11T09:00:00.000Z",
+  }));
+  await page.route("**/api/needs*", (route) => route.fulfill({ json: { needs } }));
+  await page.goto(BASE);
+  const queue = page.getByRole("region", { name: "Needs you queue" });
+  const showAll = queue.getByRole("button", { name: /^Show all \d+$/ });
+  await queue.getByRole("button", { name: "Hide the queue" }).waitFor();
+  const hadMore = await showAll.count();
+  await queue.getByRole("button", { name: "Hide the queue" }).click();
+  await expect(showAll).toHaveCount(0);
+  expect(hadMore, "the fixture queues more than four rows").toBe(1);
 });

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { RadioGroup } from "./components/ui/RadioGroup";
 import { groupNeeds, needCountText, type Need, type NeedKind } from "@brief-board/shared";
 import { cn } from "./lib/cn";
+import { setNeedsOpen, useNeedsOpen } from "./lib/needsOpen";
 import { usePhone } from "./lib/usePhone";
 
 /**
@@ -24,6 +25,9 @@ const KIND_LOOK: Record<NeedKind, { total: string; pill: string; label: string }
     label: "To deploy",
   },
 };
+
+/** The rows' id, for the toggle's `aria-controls`. */
+const LIST_ID = "needs-rows";
 
 /** How many rows a phone shows before "Show all N". */
 const PHONE_ROWS = 4;
@@ -48,6 +52,7 @@ export function NeedsStrip({
 }) {
   const [expanded, setExpanded] = useState(false);
   const phone = usePhone();
+  const open = useNeedsOpen();
   const groups = groupNeeds(needs);
   if (groups.length === 0) return null;
   // The rows in the same order as the totals: question first, then the rest.
@@ -59,22 +64,38 @@ export function NeedsStrip({
       className="overflow-hidden rounded-band border border-line bg-surface shadow-card"
     >
       <div className="flex min-h-9 flex-wrap items-center gap-x-2 px-4 phone:min-h-12 phone:py-1">
-        <svg className="size-4.5 flex-none text-ink-muted" viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            d="m6 9 6 6 6-6"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
+        <button
+          type="button"
+          aria-label={open ? "Hide the queue" : "Show the queue"}
+          aria-expanded={open}
+          aria-controls={LIST_ID}
+          className="group -ml-2 flex size-9 flex-none cursor-pointer items-center justify-center rounded-badge text-ink-muted hover:bg-surface-sunk"
+          onClick={() => setNeedsOpen(!open)}
+        >
+          <svg
+            className={cn(
+              "size-4.5 transition-transform duration-150 motion-reduce:transition-none",
+              !open && "-rotate-90",
+            )}
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+          >
+            <path
+              d="m6 9 6 6 6-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
         <span className="text-title font-bold" aria-hidden="true">
           Needs you
         </span>
         <RadioGroup<NeedKind>
           label="Needs you"
-          className="ml-2 flex flex-wrap items-center gap-x-1 phone:ml-0 phone:w-full phone:pl-7"
+          className="ml-2 flex flex-wrap items-center gap-x-1 phone:ml-0 phone:w-full phone:pl-9"
           optionClassName="cursor-pointer rounded-badge px-2 py-0.5 text-small tabular-nums hover:underline data-checked:font-bold data-checked:inset-ring-1 data-checked:inset-ring-current"
           options={groups.map((group) => ({
             value: group.kind,
@@ -94,7 +115,7 @@ export function NeedsStrip({
           </button>
         )}
       </div>
-      <ul className="border-t border-line">
+      <ul id={LIST_ID} hidden={!open} className="border-t border-line">
         {shown.map((need) => (
           <li
             key={`${need.kind}:${need.key}`}
@@ -118,7 +139,7 @@ export function NeedsStrip({
           </li>
         ))}
       </ul>
-      {shown.length < rows.length && (
+      {open && shown.length < rows.length && (
         <button
           type="button"
           className="flex min-h-11 w-full cursor-pointer items-center justify-center border-t border-line text-small font-medium text-ink hover:bg-surface-sunk"
