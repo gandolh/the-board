@@ -29,6 +29,7 @@ const SCREENS: Screen[] = [
   { name: "board-card-hover", path: "", hover: "almanac-5: A redesign with Hallmark" },
   { name: "older-done", path: "done" },
   { name: "sprints", path: "sprints", full: true },
+  { name: "blocked-by", path: "blocked", full: true },
   { name: "account", path: "account" },
   { name: "account-link-error", path: "account", linkError: true },
   { name: "login", path: "login", stub: { signedOut: true } },

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { STATUSES, type Lane, type Run, type Ticket } from "@brief-board/shared";
-import { Board, CELL_CARDS, cellTickets } from "./Board";
+import { Board, CELL_CARDS, cellTickets, orderLanes, withoutBlockedBy } from "./Board";
 import { Card } from "./Card";
 import { runEnding, runLine } from "./runs";
 
@@ -169,20 +169,45 @@ describe("a blocked card", () => {
     expect(card({})).not.toContain("Blocked by:");
   });
 
-  it("comes after the other cards in Backlog", () => {
-    const tickets = [
-      ticket({ key: "p-14", number: 14, status: "backlog", blockedBy: "a stronger machine" }),
-      ticket({ key: "p:a", number: null, status: "backlog" }),
-      ticket({ key: "p:b", number: null, status: "backlog", blockedBy: "the home media machine" }),
-      ticket({ key: "p:c", number: null, status: "backlog" }),
-      ticket({ key: "p-01", status: "todo" }),
-    ];
-    expect(cellTickets(tickets, "backlog").map((t) => t.key)).toEqual(["p:a", "p:c", "p-14", "p:b"]);
+  it("is left off the board: not in a cell, not in the Backlog total", () => {
+    const lanes = withoutBlockedBy([
+      {
+        project: "p",
+        tickets: [
+          ticket({ key: "p-14", number: 14, status: "backlog", blockedBy: "a stronger machine" }),
+          ticket({ key: "p:a", number: null, status: "backlog" }),
+          ticket({ key: "p:b", number: null, status: "backlog", blockedBy: "the home media machine" }),
+        ],
+      },
+      { project: "q", tickets: [ticket({ key: "q:a", number: null, status: "backlog", blockedBy: "x" })] },
+    ]);
+    expect(lanes.map((lane) => lane.project)).toEqual(["p"]);
+    expect(
+      cellTickets(
+        lanes.flatMap((lane) => lane.tickets),
+        "backlog",
+      ).map((t) => t.key),
+    ).toEqual(["p:a"]);
     const html = renderToStaticMarkup(
-      <Board lanes={[{ project: "p", tickets }]} now={now} toggled={new Set()} onToggle={() => {}} onOpen={() => {}} />,
+      <Board lanes={lanes} now={now} toggled={new Set()} onToggle={() => {}} onOpen={() => {}} />,
     );
-    const order = ["p:a", "p:c", "p-14", "p:b"].map((key) => html.indexOf(`aria-label="${key}:`));
-    expect(order.every((at) => at >= 0)).toBe(true);
-    expect([...order].sort((x, y) => x - y)).toEqual(order);
+    expect(html).not.toContain('aria-label="p-14:');
+    expect(html).not.toContain('aria-label="p:b:');
+    expect(html).toMatch(/data-column="backlog"[^>]*><span[^>]*>Backlog<\/span><span[^>]*>1<\/span>/);
+  });
+
+  it("sorts a lane whose only open ticket is blocked with the lanes that have nothing open", () => {
+    const lanes = withoutBlockedBy([
+      {
+        project: "a",
+        tickets: [
+          ticket({ key: "a:1", number: null, status: "backlog", blockedBy: "x" }),
+          ticket({ key: "a-01", status: "done" }),
+        ],
+      },
+      { project: "b", tickets: [ticket({ key: "b:1", number: null, status: "backlog" })] },
+      { project: "c", tickets: [ticket({ key: "c-01", status: "done" })] },
+    ]);
+    expect(orderLanes(lanes).map((lane) => lane.project)).toEqual(["b", "a", "c"]);
   });
 });

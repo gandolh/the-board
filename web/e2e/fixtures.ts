@@ -80,8 +80,10 @@ const LANES = [
     tickets: [
       spec("almanac-5", "A redesign with Hallmark", "todo", ["web", "design"], 12 * H),
       spec("almanac-6", "Reminder times for all-day events", "blocked", ["server"], 40 * H, {
-        blockedBy: "Waits on the owner’s choice of default time",
         questions: 1,
+      }),
+      spec("almanac-7", "Sync calendars from the home server", "backlog", ["server"], 60 * H, {
+        blockedBy: "the home media machine",
       }),
       spec("almanac-4", "The server in the code structure", "ready_for_deploy", ["server"], 5 * H),
       spec("almanac-3", "The web app to Tailwind", "done", ["web"], 26 * H),
@@ -91,6 +93,12 @@ const LANES = [
     project: "lantern",
     tickets: [
       spec("lantern-20", "Poster size on phones", "backlog", ["web"], 48 * H),
+      spec("lantern-21", "Transcode posters on arrival", "backlog", ["server"], 50 * H, {
+        blockedBy: "a stronger machine",
+      }),
+      spec("lantern-22", "Index the full poster library", "backlog", ["server"], 52 * H, {
+        blockedBy: "A stronger  machine",
+      }),
       spec("lantern-19", "A redesign with Hallmark", "todo", ["web", "design"], 14 * H),
       spec("lantern-18", "The server in the code structure", "done", ["server"], 18 * H),
     ],

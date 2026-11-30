@@ -12,6 +12,7 @@ const TABS: { page: Page; label: string }[] = [
   { page: "board", label: "Board" },
   { page: "done", label: "Older Done" },
   { page: "sprints", label: "Sprints" },
+  { page: "blocked", label: "Blocked by" },
 ];
 
 /** A tag select's choices and the owner's choice, for the pages that filter. */
@@ -226,7 +227,7 @@ function AccountLink() {
   );
 }
 
-/** What each phone bar item draws: the board's columns, a check in a circle, a calendar, a person. */
+/** What each phone bar item draws: the board's columns, a check in a circle, a calendar, a slashed circle, a person. */
 const BAR_ICONS: Record<Page, ReactNode> = {
   board: (
     <svg {...ICON}>
@@ -246,12 +247,18 @@ const BAR_ICONS: Record<Page, ReactNode> = {
       <path d="M3 10h18M8 3v4M16 3v4" />
     </svg>
   ),
+  blocked: (
+    <svg {...ICON}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m5.6 5.6 12.8 12.8" />
+    </svg>
+  ),
   account: <PersonIcon />,
   login: null,
 };
 
 /**
- * Under 720 px: Board, Older Done, Sprints and the account in a bar on the bottom edge. The current
+ * Under 720 px: Board, Older Done, Sprints, Blocked by and the account in a bar on the bottom edge. The current
  * page has an ink bar across the top of its item.
  */
 export function BottomBar({ page }: { page: Page }) {

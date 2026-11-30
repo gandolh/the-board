@@ -19,6 +19,7 @@ const SCREENS: Screen[] = [
   { name: "board with the panel open", path: "", open: "shelfmark-31: Search results page" },
   { name: "older done", path: "done" },
   { name: "sprints", path: "sprints" },
+  { name: "blocked by", path: "blocked" },
   { name: "account", path: "account" },
   { name: "sign-in", path: "login", stub: { signedOut: true } },
   { name: "empty board", path: "", stub: { empty: true } },
@@ -123,4 +124,27 @@ test("nothing scrolls sideways at the folds: 1240, 1100, 1099, 720, 719 and 360"
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(wide, `${width} px`).toBeLessThanOrEqual(0);
   }
+});
+
+test("the five-item bottom bar fits at 360 px: no label clipped or wrapped, every item on the bar", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await stubBoard(page);
+  await page.goto(BASE);
+  const bar = page.getByRole("navigation", { name: "Pages" }).last();
+  await expect(bar.getByRole("link")).toHaveCount(5);
+  const fit = await bar.evaluate((nav) =>
+    [...nav.querySelectorAll("a")].map((a) => {
+      const label = a.querySelector("span") as HTMLElement;
+      const box = a.getBoundingClientRect();
+      return {
+        text: label.textContent,
+        clipped: label.scrollWidth > label.clientWidth,
+        lines: Math.round(label.getBoundingClientRect().height / parseFloat(getComputedStyle(label).lineHeight)),
+        inside: box.left >= 0 && box.right <= window.innerWidth,
+      };
+    }),
+  );
+  for (const item of fit) expect(item, item.text ?? "").toMatchObject({ clipped: false, lines: 1, inside: true });
 });
