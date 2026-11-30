@@ -75,3 +75,18 @@ All settled. None of them is open.
 
 - Settled 2026-11-30 (owner): "the needs you should be collapsible." Keeping the totals in view, keeping the choice on
   the device and starting open are the controller's calls.
+
+## Outcome
+
+Built 2026-11-30. The chevron is a plain `button` (`NeedsStrip.tsx`) named "Hide the queue" or "Show the queue", with
+`aria-expanded` and `aria-controls` on the rows' list; folded it points right. The open state lives in
+`web/src/lib/needsOpen.ts` (a small external store like the theme's) under `brief-board.needs-open`, open unless the
+stored value is exactly `"false"`. Folding hides the list with `hidden` (instant) and drops "Show all N"; the head line
+and radios are untouched. The e2e floor spec gained a folded screen and three flows.
+
+- **Commits:** e79e7c8 (the code), then the closeout commit.
+- **Checks run:** `npm run check` exit 0; `npx playwright test` in `web/` passed; `bash corpus/lint.sh` passed.
+- **Checks skipped:** a look at a seeded local board (no board server reachable); `brief-board` calls (not reachable).
+- **Owner steps:** `node cli.ts brief-board deploy` from vps-deploy (web build only), with brief 28 if wanted.
+- **Deviations:** a plain `button` instead of Base UI (the brief allows it). The jsdom tests render to static markup
+  like the rest of the file, so the onSelect-while-folded click is covered by the e2e spec, not a unit test.

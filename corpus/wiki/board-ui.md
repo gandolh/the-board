@@ -108,6 +108,9 @@ operating system in CSS, with no listener. The choice is kept under `brief-board
 `brief-board.theme` holds nothing valid, the store and the boot script read the bare `theme` once
 (`LEGACY_THEME_KEY`), copy a valid value to `brief-board.theme` and never write or delete the bare key.
 
+The Needs you queue's open or folded state is kept the same way, on the device only, under `brief-board.needs-open`
+(`"true"` or `"false"`); a first visit or any other value starts it open.
+
 `scripts/seed-demo.ts` (plain `node`) fills a scratch board with three
 made-up projects. It refuses a board holding any other project. No one ticket
 can carry all six message roles, because a confirmation needs Blocked → Done,
@@ -124,7 +127,11 @@ records what shipped. In short:
   The current page has an ink bar. The header scrolls away; the status row stays.
 - **Needs you** (`NeedsStrip.tsx`): a queue, a row per need (kind pill, key, title, the API's reason). The head line
   holds a `RadioGroup` of totals by kind; the rows of the chosen kind are drawn pressed, and "Show all" clears the
-  choice. A row is not a control. On a phone the queue stops at four rows until "Show all N" (`usePhone`).
+  choice. A row is not a control. On a phone the queue stops at four rows until "Show all N" (`usePhone`). Since
+  2026-11-30 the chevron is a plain `button` (not Base UI: the radios share its line, so it cannot wrap them) named
+  "Hide the queue" or "Show the queue", with `aria-expanded` and `aria-controls` on the list. Folded, the rows and
+  "Show all N" go; the head line, the totals and "Show all" stay and still narrow the board. The choice is kept by
+  `web/src/lib/needsOpen.ts` under `brief-board.needs-open`.
 - **Lanes** (`Board.tsx`): a band 38 px high (a 36 px toggle in a 1 px edge), wells hanging 4 px below it. One DOM serves
   both layouts: each cell is a well from 1100 px and a heading with its cards below it.
 - **Panel** (`DetailPanel.tsx`, and `Dialog.tsx` under `web/src/components/ui/`): still the non-modal Base UI dialog; under 720 px a bottom

@@ -88,7 +88,7 @@ from 2026-10-13. Brief numbering restarted at 01 on 2026-11-02 (see
   deployed) the board is the active sprint's, the header names it
   ("Sprint 2 · since 2026-11-10"), and a Sprints page lists the closed ones
   with their Done tickets. Since brief 28 (2026-11-30, not deployed) tickets waiting on a
-  `blocked/` condition leave the board for a Blocked by page. Since brief 20 (2026-11-13, not deployed) the board wears the
+  `blocked/` condition leave the board for a Blocked by page. Since brief 29 (2026-11-30, not deployed) the Needs you chevron folds the queue's rows (totals stay), kept under `brief-board.needs-open`. Since brief 20 (2026-11-13, not deployed) the board wears the
   redesign "The queue and the lanes": Needs you is a queue of rows, one sticky status row heads
   every lane from 1100 px, lanes stack below it and nothing scrolls sideways, a bottom bar
   replaces the tabs under 720 px, and Atkinson Hyperlegible is self-hosted

@@ -35,7 +35,7 @@ columns are one status row that is the column header for every lane.
   the tag select, the account. From 720 px the tabs take a second 48 px row with the tag select. The current tab has a 3 px
   ink bar on the header's edge. Under 720 px a bottom bar replaces the tabs and the account link; the current item has an
   ink bar at the top.
-- **Needs you.** A raised 12 px band. The head line is a chevron (drawn open), the name, and one total per kind in the
+- **Needs you.** A raised 12 px band. The head line is a chevron button (a 36 px target; down when open, turned right when folded, 150 ms, none under reduced motion; folding hides the rows and the phone's `Show all N`, and the head line stays), the name, and one total per kind in the
   kind's colour (the radios). A row is 36 px: a kind pill (104 px), the key (mono), the title (700), the reason; long
   reasons wrap. The chosen kind's rows take a 4 px ink left edge on `surface-sunk`. On a phone a row is two lines and a
   third for the reason, and the queue shows four rows, then `Show all N`.
