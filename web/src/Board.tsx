@@ -7,7 +7,7 @@ import { cn } from "./lib/cn";
  * The board: one status row, Backlog first, with the board-wide count of each status (from 1100 px
  * it is the column header for every lane, sticky at the top of the screen), and a lane per project
  * tag under it. Lanes with open tickets come first, then the rest, each group alphabetical. A lane
- * with nothing open starts collapsed. In each cell, blocked cards come after the others. From 1100 px
+ * with nothing open starts collapsed. Tickets waiting on a condition are not drawn (`withoutBlockedBy`). From 1100 px
  * a lane is a band with seven wells hanging from it; a cell holding more than `CELL_CARDS` cards
  * stops at about that many cards' height and scrolls inside (`CELL_LONG`); one holding that many or
  * fewer is as tall as its cards. Below 1100 px the same cells stack: each non-empty status is a
@@ -42,13 +42,19 @@ export const CELL_CARDS = 5;
 
 const isOpen = (ticket: Ticket) => ticket.status !== "done";
 
-/** A cell's cards in the server's order, the ones waiting on a condition last. */
+/** A cell's cards in the server's order. */
 export function cellTickets(tickets: readonly Ticket[], status: Ticket["status"]): Ticket[] {
-  const inCell = tickets.filter((ticket) => ticket.status === status);
-  return [
-    ...inCell.filter((ticket) => ticket.blockedBy === null),
-    ...inCell.filter((ticket) => ticket.blockedBy !== null),
-  ];
+  return tickets.filter((ticket) => ticket.status === status);
+}
+
+/**
+ * The lanes without the tickets waiting on a condition (`blockedBy`): they show on the Blocked by
+ * page, not on the board. A lane left with no ticket at all goes too.
+ */
+export function withoutBlockedBy(lanes: readonly LaneData[]): LaneData[] {
+  return lanes
+    .map((lane) => ({ ...lane, tickets: lane.tickets.filter((ticket) => ticket.blockedBy === null) }))
+    .filter((lane) => lane.tickets.length > 0);
 }
 
 export function orderLanes(lanes: LaneData[]): LaneData[] {

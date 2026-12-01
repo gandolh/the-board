@@ -656,8 +656,23 @@ brief-board was not available in this session.
 
 ## [2026-11-30] todo | Briefs 28-29: blocked briefs on their own page; Needs you folds away
 
-Filed from the owner's ask. [Brief 28](briefs/todo/28-blocked-briefs-on-a-page-of-their-own.md): tickets whose brief or
+Filed from the owner's ask. [Brief 28](briefs/done/28-blocked-briefs-on-a-page-of-their-own.md): tickets whose brief or
 todo sits in a `blocked/` folder (18 on the live board, most of Backlog) leave the board for a "Blocked by" page grouped
 by condition, as `brief-board blocked` prints them. The owner chose to keep the Blocked status column on the board.
-[Brief 29](briefs/todo/29-needs-you-folds-away.md): the Needs you head line's chevron folds the rows away, the totals
+[Brief 29](briefs/done/29-needs-you-folds-away.md): the Needs you head line's chevron folds the rows away, the totals
 stay, and the choice is kept under `brief-board.needs-open`. Both are web builds only and can ship in one deploy.
+
+## [2026-11-30] done | Brief 28: blocked briefs on a page of their own
+
+[Brief 28](briefs/done/28-blocked-briefs-on-a-page-of-their-own.md): tickets with a `blockedBy` condition no longer
+appear on the board; a "Blocked by" page (tab and bottom bar item) lists them by condition under the CLI's summary
+line. `groupBlocked` and `conditionKey` moved to shared, with `blockedSummary`. The API is unchanged and the Blocked
+status column stays. Decisions and glossary revisited. Web build only: `node cli.ts brief-board deploy`. The board was
+not updated because brief-board was not available in this session.
+
+## [2026-11-30] done | Brief 29: Needs you folds away
+
+[Brief 29](briefs/done/29-needs-you-folds-away.md): the Needs you head line's chevron is now a button that folds the
+rows and the phone's "Show all N"; the totals and "Show all" stay and still narrow the board. The choice is kept on the
+device under `brief-board.needs-open`, starting open. Web build only; it can ship with brief 28. The board was not
+updated because brief-board was not available in this session.

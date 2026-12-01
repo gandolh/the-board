@@ -98,3 +98,20 @@ All settled. None of them is open.
   that only the tickets in `blocked/` folders move to the new page, and that the Blocked status column stays on the
   board, since those tickets wait on the owner and show in Needs you. The tab's name, the page's layout and the shared
   grouping are the controller's calls.
+
+## Outcome (2026-11-30)
+
+Built. Tickets with a `blockedBy` condition are filtered out of the lanes in one place (`withoutBlockedBy`, applied in
+`App.tsx` before `Board` and the totals), and a Blocked by page at `<base>blocked` lists them grouped by condition under
+the CLI's summary line. `groupBlocked`, `conditionKey` and a new `blockedSummary` live in `shared/src/blocked.ts`; the
+CLI imports them and its output is unchanged. The tab follows Sprints; the bottom bar holds five items.
+
+- **Commits:** the code commit "Blocked briefs on a page of their own", then the closeout commit.
+- **Checks run:** `npm run check` exit 0 (typecheck, lint, format, contrast, conventions, tests); `npx playwright test`
+  in `web/` passed (124 passed, 62 skipped: the screenshot specs, which run only with `SHOTS_DIR`); `bash corpus/lint.sh`
+  passed.
+- **Checks skipped:** a look at the page against a seeded local board (no board server is reachable from the build
+  machine); the e2e stub stands in for it. `brief-board` board calls: none made, the board was not reachable.
+- **Owner steps:** `node cli.ts brief-board deploy` from vps-deploy (the web build only; no server restart).
+- **Deviations:** the e2e fixture's Blocked-status ticket lost its `blockedBy` (the API gives that field only to Backlog
+  tickets, and it would have left the board); a lane with no ticket left after the filter is dropped.

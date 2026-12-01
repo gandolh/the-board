@@ -35,7 +35,7 @@ columns are one status row that is the column header for every lane.
   the tag select, the account. From 720 px the tabs take a second 48 px row with the tag select. The current tab has a 3 px
   ink bar on the header's edge. Under 720 px a bottom bar replaces the tabs and the account link; the current item has an
   ink bar at the top.
-- **Needs you.** A raised 12 px band. The head line is a chevron (drawn open), the name, and one total per kind in the
+- **Needs you.** A raised 12 px band. The head line is a chevron button (a 36 px target; down when open, turned right when folded, 150 ms, none under reduced motion; folding hides the rows and the phone's `Show all N`, and the head line stays), the name, and one total per kind in the
   kind's colour (the radios). A row is 36 px: a kind pill (104 px), the key (mono), the title (700), the reason; long
   reasons wrap. The chosen kind's rows take a 4 px ink left edge on `surface-sunk`. On a phone a row is two lines and a
   third for the reason, and the queue shows four rows, then `Show all N`.
@@ -57,6 +57,9 @@ columns are one status row that is the column header for every lane.
   A comment's role is a badge in the colour of its status, on a wash where one exists.
 - **Older Done.** One column, 880 px at most, of raised project groups: a head (name and count) and one-line rows, the key and
   title on the left, the date on the right. On a phone the date moves to the top right.
+- **Blocked by.** Older Done's patterns: one column, 880 px at most, a summary line ("18 blocked, waiting on 10
+  conditions.") over raised groups, one per condition (the condition as an `h3` with its count); a row is the key, the
+  title and the project at the right. The tab follows Sprints; its bottom bar icon is a slashed circle.
 - **Sprints.** Older Done's patterns: a lane-style band per sprint (a `Collapsible` heading) over its raised groups.
 - **Sign-in, account and the gate.** A raised card on the page, fields 36 px high (44 on a phone) with an `outline` edge, ink
   buttons; the account page's facts sit on a sunk well and the theme is a radio group of three buttons.

@@ -21,14 +21,18 @@ interface Screen {
   full?: boolean;
   /** Types a wrong password into Link Ward first, so the refusal shows. */
   linkError?: boolean;
+  /** Keeps the Needs you queue folded. */
+  folded?: boolean;
 }
 
 const SCREENS: Screen[] = [
   { name: "board", path: "", full: true },
+  { name: "board-queue-folded", path: "", folded: true },
   { name: "detail", path: "", open: "shelfmark-31: Search results page", height: (w) => (w === 390 ? 1243 : 1180) },
   { name: "board-card-hover", path: "", hover: "almanac-5: A redesign with Hallmark" },
   { name: "older-done", path: "done" },
   { name: "sprints", path: "sprints", full: true },
+  { name: "blocked-by", path: "blocked", full: true },
   { name: "account", path: "account" },
   { name: "account-link-error", path: "account", linkError: true },
   { name: "login", path: "login", stub: { signedOut: true } },
@@ -50,6 +54,7 @@ for (const theme of ["light", "dark"] as const) {
       test(`${screen.name} ${theme} ${width}`, async ({ page }) => {
         await page.setViewportSize({ width, height: screen.height?.(width) ?? (width === 390 ? 844 : 800) });
         await page.addInitScript((t) => localStorage.setItem("brief-board.theme", t), theme);
+        if (screen.folded) await page.addInitScript(() => localStorage.setItem("brief-board.needs-open", "false"));
         await stubBoard(page, screen.stub);
         if (screen.linkError) {
           await page.route("**/brief-board-api/auth/ward/link", (route) =>

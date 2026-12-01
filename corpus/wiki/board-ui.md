@@ -1,6 +1,6 @@
 ---
 summary: How the read-only board in the browser is built, as of 2026-11-13 (the redesign "The queue and the lanes": a Needs you queue, one sticky status row from 1100 px, lanes that stack below it, a bottom bar under 720 px). Its GETs and where the API is, polling every 10 s and the banner when the API is down, the tag filter (in the browser, carried between pages), lanes that stack below 1100 px and never scroll sideways (2026-11-13), cells past five cards that stop at 600px and scroll (2026-11-09), the Older Done page for Done past the board's 14 days and how a ticket is on exactly one of the two (2026-11-09), the shared header and the active sprint in it, the Sprints page of closed sprints (2026-11-10), the non-modal Base UI detail panel and the wrappers Base UI sits behind (2026-11-11), the Tailwind stylesheet, its tokens and the Light / Dark / System switch (2026-11-11), and the demo seed script.
-updated: 2026-11-26
+updated: 2026-11-30
 ---
 
 # Board UI
@@ -17,7 +17,10 @@ older Done, and since 2026-11-10 the sprints and one sprint), built from
 `/brief-board/assets/`; in dev, Vite proxies `/brief-board-api` to
 127.0.0.1:8806 and strips the prefix as Caddy does. It polls every 10 s
 (`POLL_MS`), pauses while the tab is hidden, and keeps the last data behind a
-banner when the API is down. The tag filter works in the browser on the polled
+banner when the API is down. Tickets with a `blockedBy` condition are filtered out before the lanes
+(`withoutBlockedBy` in `Board.tsx`: cells, totals, lane order, tag choices) and listed on the Blocked by page
+(`BlockedPage.tsx`, `<base>blocked`, from the same `GET /api/board`), grouped by condition with `groupBlocked` from
+`@brief-board/shared`, the CLI's grouping, under its summary line (2026-11-30). The tag filter works in the browser on the polled
 board; the Blocked count and the tab title ("(1 blocked) brief-board") stay
 board-wide. Nothing scrolls sideways (since 2026-11-13, [decisions.md](decisions.md),
 "Nothing on the board scrolls sideways"). From 1100 px one status row, sticky at the top
@@ -105,6 +108,9 @@ operating system in CSS, with no listener. The choice is kept under `brief-board
 `brief-board.theme` holds nothing valid, the store and the boot script read the bare `theme` once
 (`LEGACY_THEME_KEY`), copy a valid value to `brief-board.theme` and never write or delete the bare key.
 
+The Needs you queue's open or folded state is kept the same way, on the device only, under `brief-board.needs-open`
+(`"true"` or `"false"`); a first visit or any other value starts it open.
+
 `scripts/seed-demo.ts` (plain `node`) fills a scratch board with three
 made-up projects. It refuses a board holding any other project. No one ticket
 can carry all six message roles, because a confirmation needs Blocked → Done,
@@ -117,11 +123,15 @@ records what shipped. In short:
 
 - **Header** (`TopBar.tsx`): from 1240 px one 56 px row (name, sprint, blocked pill, the tabs Board, Older Done and
   Sprints, the clock, the tag select, the account); from 720 px the tabs take a second row with the tag select; under
-  720 px a bottom bar (`BottomBar`) holds Board, Older Done, Sprints and the account, and the Sprints icon is a calendar.
+  720 px a bottom bar (`BottomBar`) holds Board, Older Done, Sprints, Blocked by and the account (five items, none clipped at 360 px), and the Sprints icon is a calendar, Blocked by's a slashed circle.
   The current page has an ink bar. The header scrolls away; the status row stays.
 - **Needs you** (`NeedsStrip.tsx`): a queue, a row per need (kind pill, key, title, the API's reason). The head line
   holds a `RadioGroup` of totals by kind; the rows of the chosen kind are drawn pressed, and "Show all" clears the
-  choice. A row is not a control. On a phone the queue stops at four rows until "Show all N" (`usePhone`).
+  choice. A row is not a control. On a phone the queue stops at four rows until "Show all N" (`usePhone`). Since
+  2026-11-30 the chevron is a plain `button` (not Base UI: the radios share its line, so it cannot wrap them) named
+  "Hide the queue" or "Show the queue", with `aria-expanded` and `aria-controls` on the list. Folded, the rows and
+  "Show all N" go; the head line, the totals and "Show all" stay and still narrow the board. The choice is kept by
+  `web/src/lib/needsOpen.ts` under `brief-board.needs-open`.
 - **Lanes** (`Board.tsx`): a band 38 px high (a 36 px toggle in a 1 px edge), wells hanging 4 px below it. One DOM serves
   both layouts: each cell is a well from 1100 px and a heading with its cards below it.
 - **Panel** (`DetailPanel.tsx`, and `Dialog.tsx` under `web/src/components/ui/`): still the non-modal Base UI dialog; under 720 px a bottom

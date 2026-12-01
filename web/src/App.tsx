@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Lane as LaneData, NeedKind } from "@brief-board/shared";
 import { AccountPage } from "./AccountPage";
+import { BlockedPage } from "./BlockedPage";
 import { fetchBoard, fetchNeeds } from "./api";
-import { Board, orderLanes } from "./Board";
+import { Board, orderLanes, withoutBlockedBy } from "./Board";
 import { DetailPanel } from "./DetailPanel";
 import { DonePage } from "./DonePage";
 import { EMPTY, MAIN } from "./looks";
@@ -16,7 +17,7 @@ import { usePolling } from "./usePolling";
  * brief-board in the browser, behind the sign-in gate (`AuthGate.tsx`): the
  * board, older Done, the closed sprints, or the account page. Nothing here writes; the owner
  * asks an agent to make any move (decisions.md). The tag filter is one
- * choice for both the board and older Done, kept while the owner moves
+ * choice for the board, older Done and the Blocked by page, kept while the owner moves
  * between them.
  */
 export function App() {
@@ -24,6 +25,7 @@ export function App() {
   const [tag, setTag] = useState("");
   if (page === "account") return <AccountPage />;
   if (page === "done") return <DonePage tag={tag} onTag={setTag} />;
+  if (page === "blocked") return <BlockedPage tag={tag} onTag={setTag} />;
   if (page === "sprints") return <SprintsPage />;
   return <BoardPage tag={tag} onTag={setTag} />;
 }
@@ -38,7 +40,7 @@ function BoardPage({ tag, onTag }: { tag: string; onTag: (tag: string) => void }
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
 
-  const allLanes = useMemo(() => board.data?.lanes ?? [], [board.data]);
+  const allLanes = useMemo(() => withoutBlockedBy(board.data?.lanes ?? []), [board.data]);
   const blocked = allLanes.reduce((n, lane) => n + lane.tickets.filter((t) => t.status === "blocked").length, 0);
   const tags = useMemo(
     () => [...new Set(allLanes.flatMap((lane) => lane.tickets.flatMap((t) => t.tags)))].sort(),
