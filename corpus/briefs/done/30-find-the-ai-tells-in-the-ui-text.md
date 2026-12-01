@@ -174,3 +174,13 @@ rule. The owner calls stay on the wiki page.
 - Widened 2026-12-01 (owner, choosing "Add the look first"): the briefs cover the look too. The controller made these
   calls: impeccable's detector on the source, its product slop test as the judged half, and the rule that a change to
   the approved look is an Owner call.
+
+## Outcome
+
+Done 2026-12-01, research only; nothing outside `corpus/` changed. The page is
+[ai-tells](../../wiki/ai-tells.md) and the Change rows wait in
+[the todo](../../todos/unslop-the-ui.md). Words: about 230 strings, 23 findings (4 Change, 2 Owner, 17 Keep), 9 of the
+Keep rows drawn word for word on the board. Look: the detector read 47 files, exit 2, 2 hits (`border-accent-on-rounded`,
+`side-tab`, same with and without config), 13 judged findings, all Keep. Deviations: the need reasons live in
+`server/src/db/store.ts`, not `server/src/features/`, and were read because they reach the Needs you rows; the brief's
+`NODE_PATH` step was replaced by the run folder's detector copy. Owner step: read the page and give the go (or not) on the todo.
