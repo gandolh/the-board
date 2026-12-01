@@ -351,7 +351,6 @@ describe("blocked briefs and todos", () => {
     expect(ticket).toMatchObject({ status: "todo", blockedBy: null, briefPath: "corpus/briefs/todo/14-x.md" });
     expect(history.at(-1)).toMatchObject({ from: "backlog", to: "todo", via: "sync" });
     expect(comments.at(-1)?.body).toBe("Unblocked by sync: the brief is back in todo/.");
-    // Then it is an agent's to start, as any To Do ticket.
     expect((await start("p-14", "ana")).statusCode).toBe(200);
   });
 

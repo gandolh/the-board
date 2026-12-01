@@ -10,7 +10,6 @@ describe("the migrations", () => {
     const dir = mkdtempSync(join(tmpdir(), "brief-board-db-"));
     const path = join(dir, "board.db");
     try {
-      // The board as it stood before 2026-11-03: the first migration only.
       const old = new Database(path);
       old.exec(MIGRATIONS[0]!);
       old.pragma("user_version = 1");
@@ -40,8 +39,6 @@ describe("the migrations", () => {
         expect(db.prepare(`SELECT COUNT(*) AS n FROM ${table}`).get()).toEqual({ n: 1 });
       }
 
-      // A todo's ticket fits now, with no number, always in Backlog; a blocked
-      // brief's ticket, with its number, may wait there too.
       const insert = db.prepare(
         `INSERT INTO tickets (key, project, number, title, summary, summary_source, brief_path, status, hidden, created_at, updated_at, status_changed_at)
          VALUES (?, 'p', ?, 'T', '', 'sync', 'corpus/todos/a.md', ?, 0, ?, ?, ?)`,
@@ -50,7 +47,6 @@ describe("the migrations", () => {
       expect(() => insert.run("p:b", null, "todo", at, at, at)).toThrow(/CHECK/);
       insert.run("p-02", 2, "backlog", at, at, at);
       expect(db.prepare("SELECT blocked_by FROM tickets WHERE key = 'p-01'").get()).toEqual({ blocked_by: null });
-      // A ticket holds at most one open run, and any number of ended ones.
       const run = db.prepare(
         "INSERT INTO runs (ticket_key, author, started_at, last_heard_at, ended_at, ended) VALUES ('p-01', 'agent', ?, ?, ?, ?)",
       );
@@ -58,18 +54,15 @@ describe("the migrations", () => {
       const open = Number(run.run(at, at, null, null).lastInsertRowid);
       expect(() => run.run(at, at, null, null)).toThrow(/UNIQUE/);
       expect(() => run.run(at, at, at, null)).toThrow(/CHECK/);
-      // A run holds each kind and value once, of the four kinds only.
       const hold = db.prepare("INSERT INTO holds (run_id, kind, value, held_at) VALUES (?, ?, ?, ?)");
       hold.run(open, "port", "5173", at);
       hold.run(open, "container", "5173", at);
       expect(() => hold.run(open, "port", "5173", at)).toThrow(/UNIQUE/);
       expect(() => hold.run(open, "socket", "x", at)).toThrow(/CHECK/);
-      // And the children still cascade from the rebuilt table.
       db.prepare("DELETE FROM tickets WHERE key = 'p-01'").run();
       expect(db.prepare("SELECT COUNT(*) AS n FROM comments").get()).toEqual({ n: 0 });
       expect(db.prepare("SELECT COUNT(*) AS n FROM runs").get()).toEqual({ n: 0 });
       expect(db.prepare("SELECT COUNT(*) AS n FROM holds").get()).toEqual({ n: 0 });
-      // Questions are numbered once per ticket, and an answer comes with its time.
       db.prepare(
         `INSERT INTO tickets (key, project, number, title, summary, summary_source, brief_path, status, hidden, created_at, updated_at, status_changed_at)
          VALUES ('p-03', 'p', 3, 'T', '', 'sync', 'corpus/briefs/todo/03-t.md', 'todo', 0, ?, ?, ?)`,
@@ -90,7 +83,6 @@ describe("the migrations", () => {
     const dir = mkdtempSync(join(tmpdir(), "brief-board-db-"));
     const path = join(dir, "board.db");
     try {
-      // The board as it stood on 2026-11-06: every migration before blocked/.
       const before = 5;
       const old = new Database(path);
       for (const migration of MIGRATIONS.slice(0, before)) old.exec(migration);
@@ -136,21 +128,12 @@ describe("the migrations", () => {
 });
 
 describe("the sprints migration", () => {
-  /** Today's date in UTC, as SQLite's date('now') gives it. */
   const utcToday = () => new Date().toISOString().slice(0, 10);
   const CHILD_TABLES = ["ticket_tags", "comments", "history", "runs", "holds", "questions"] as const;
 
-  /** Every row of every child table, in a stable order, to compare before and after. */
   const children = (db: Database.Database) =>
     Object.fromEntries(CHILD_TABLES.map((table) => [table, db.prepare(`SELECT * FROM ${table} ORDER BY rowid`).all()]));
 
-  /**
-   * A board at version 6 shaped like the owner's: a ticket in each of the
-   * seven statuses, a blocked brief's and a todo's in Backlog, a Done one with
-   * tags, comments, history, an ended run that left holds and an answered
-   * question, an In Progress one with an open run, a hold and an open
-   * question, and a hidden Done ticket (a superseded brief).
-   */
   function versionSix(path: string): void {
     const old = new Database(path);
     for (const migration of MIGRATIONS.slice(0, 6)) old.exec(migration);
@@ -245,7 +228,6 @@ describe("the sprints migration", () => {
         db.prepare("SELECT key FROM tickets WHERE sprint = ? ORDER BY key").pluck().all(number);
       expect(inSprint(1)).toEqual(["p-07", "p-08", "q-01"]);
       expect(inSprint(2)).toEqual(["p-01", "p-02", "p-03", "p-04", "p-05", "p-06", "p:night-mode"]);
-      // Every column but the new one is as it was, and every child row too.
       const ticketsAfter = db.prepare("SELECT * FROM tickets ORDER BY key").all() as Record<string, unknown>[];
       expect(ticketsAfter.map(({ sprint: _sprint, ...rest }) => rest)).toEqual(ticketsBefore);
       expect(children(db)).toEqual(before);
@@ -253,7 +235,6 @@ describe("the sprints migration", () => {
       expect(before.holds).toHaveLength(2);
       expect(before.questions).toHaveLength(2);
 
-      // One sprint is active at most, a closed one cannot end before it started, and a ticket's sprint exists.
       expect(() => db.prepare("INSERT INTO sprints (number, started_on) VALUES (3, ?)").run(day)).toThrow(/UNIQUE/);
       expect(() =>
         db.prepare("INSERT INTO sprints (number, started_on, ended_on) VALUES (3, '2026-11-10', '2026-11-09')").run(),
@@ -261,7 +242,6 @@ describe("the sprints migration", () => {
       expect(() => db.prepare("UPDATE tickets SET sprint = 9 WHERE key = 'p-02'").run()).toThrow(/FOREIGN KEY/);
       db.close();
 
-      // A second open is a no-op: same version, same sprints, same rows.
       const snapshot = (handle: Database.Database) => ({
         sprints: handle.prepare("SELECT * FROM sprints ORDER BY number").all(),
         tickets: handle.prepare("SELECT * FROM tickets ORDER BY key").all(),

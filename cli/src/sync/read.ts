@@ -13,33 +13,11 @@ import { readBoardName } from "../board-name.js";
 import { UsageError } from "../errors.js";
 import { blockedBy, briefSummary, briefTitle, todoIsOpen, todoSummary, todoTitle } from "./parse.js";
 
-/**
- * Read every project's briefs. It only reads: a project is a directory with
- * a `corpus/briefs/` one, two or three levels under the projects directory
- * (`solo/`, `apps/atrium/`, `websites/presentation-sites/churchix/`), named by
- * its `corpus/board-name` when it has one and else by its own directory name,
- * never the group's, so its key matches the one `create` infers. Nothing
- * deeper is looked at. A brief is
- * `corpus/briefs/{todo,blocked,done,superseded}/<digits>-<slug>.md`, one level
- * deep. Anything else there (`.gitkeep`, a folder of templates, a
- * non-markdown file) is skipped.
- *
- * A todo is a `.md` file directly in `corpus/todos/` or in
- * `corpus/todos/blocked/`; every other subfolder, such as a `closed/` archive,
- * is never read. Only open ones are sent (`todoIsOpen`).
- *
- * A file in a `blocked/` folder carries what it waits on (`blockedBy` in
- * parse.ts). One that names nothing is still sent, as "not given", and
- * `warn` names the file.
- */
-
-/** Where reading reports a file it sent anyway; the sync command prints these. */
 export type Warn = (message: string) => void;
 const quiet: Warn = () => {};
 
 const BRIEF_FILE = /^(\d+)-(.+)\.md$/;
 
-/** One variable from a dotenv-style file, if it is set there. */
 function readVar(file: string, name: string): string | undefined {
   if (!existsSync(file)) return undefined;
   for (const line of readFileSync(file, "utf8").split(/\r?\n/)) {
@@ -50,7 +28,6 @@ function readVar(file: string, name: string): string | undefined {
   return undefined;
 }
 
-/** `BRIEF_BOARD_PROJECTS_DIR` from the environment or `~/.config/brief-board/env`, else `~/projects`. */
 export function projectsDir(env: NodeJS.ProcessEnv, home: string = homedir()): string {
   const configured =
     env.BRIEF_BOARD_PROJECTS_DIR?.trim() ||
@@ -67,7 +44,6 @@ function isDir(path: string): boolean {
   }
 }
 
-/** The condition of a file in a `blocked/` folder, or "not given" with a warning naming it. */
 function conditionOf(markdown: string, file: string, warn: Warn): string {
   const condition = blockedBy(markdown);
   if (condition !== null) return condition;
@@ -77,11 +53,6 @@ function conditionOf(markdown: string, file: string, warn: Warn): string {
   return BLOCKED_BY_NOT_GIVEN;
 }
 
-/**
- * A project's open todos, by slug: those in `corpus/todos/`, then those in
- * `corpus/todos/blocked/`. A todo's file name is its ticket's key, so one the
- * key cannot hold, or a slug in both folders, stops the run, naming the files.
- */
 export function readTodos(root: string, warn: Warn = quiet): SyncTodo[] {
   const dir = join(root, "corpus", "todos");
   if (!isDir(dir)) return [];
@@ -119,7 +90,6 @@ export function readTodos(root: string, warn: Warn = quiet): SyncTodo[] {
   return todos;
 }
 
-/** One project's briefs, in number order within each state, and its open todos. */
 export function readProject(root: string, project: string, warn: Warn = quiet): SyncProject {
   const briefs: SyncBrief[] = [];
   for (const state of BRIEF_STATES) {
@@ -142,7 +112,6 @@ export function readProject(root: string, project: string, warn: Warn = quiet): 
   return { project, briefs, todos: readTodos(root, warn) };
 }
 
-/** A project's name and where it is. */
 export interface ProjectRoot {
   name: string;
   root: string;
@@ -152,7 +121,6 @@ function isProject(path: string): boolean {
   return isDir(join(path, "corpus", "briefs"));
 }
 
-/** The directories worth looking in: no dot-directories, no `node_modules`. */
 function subdirs(dir: string): string[] {
   let names: string[];
   try {
@@ -165,16 +133,8 @@ function subdirs(dir: string): string[] {
 
 const byName = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: "base" });
 
-/** How deep a project may sit: a repo in a folder in a group, or a corpus inside a grouped repo. */
 const MAX_DEPTH = 3;
 
-/**
- * Every project under `dir`, at depth one to three, alphabetical by name.
- * Discovery looks into every directory down to that depth, projects as well
- * as plain folders, so a corpus inside a repo (churchix in
- * presentation-sites) and a repo in a plain folder (the scoala-ramna theme)
- * are found, each beside the repo around it.
- */
 export function findProjects(dir: string): ProjectRoot[] {
   const found: ProjectRoot[] = [];
   const walk = (path: string, depth: number): void => {
@@ -188,11 +148,6 @@ export function findProjects(dir: string): ProjectRoot[] {
   return found.sort((a, b) => byName(a.name, b.name) || byName(a.root, b.root));
 }
 
-/**
- * Every project under `dir` with its briefs, alphabetically, or just the one
- * named `only`, at any depth. Two projects sharing a name would share their
- * tickets' keys, so that stops the run before anything is read or sent.
- */
 export function readProjects(dir: string, only?: string, warn: Warn = quiet): SyncProject[] {
   const roots = findProjects(dir).filter((project) => only === undefined || project.name === only);
   const seen = new Map<string, string>();

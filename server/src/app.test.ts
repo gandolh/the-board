@@ -30,7 +30,6 @@ describe("serving the board", () => {
       expect(
         (await served.inject({ url: "/brief-board-api/api/missing", headers: BEARER })).json<ErrorBody>().code,
       ).toBe("not_found");
-      // Signed out, the board's files still load (the login page is one of them), and the API doesn't.
       expect((await served.inject({ url: "/brief-board/login" })).statusCode).toBe(200);
       expect((await served.inject({ url: "/api/missing" })).statusCode).toBe(401);
     } finally {

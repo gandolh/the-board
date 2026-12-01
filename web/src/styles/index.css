@@ -1,10 +1,7 @@
-/* The app's one stylesheet (base-ui rule 5). The layer order comes first: the first @layer
-   statement fixes it for the whole page. */
 @layer theme, base, vendor, components, utilities;
 
 @import "tailwindcss";
 
-/* Self-hosted, exact pins: Atkinson Hyperlegible Next for the text, its Mono for ticket keys. */
 @import "@fontsource/atkinson-hyperlegible-next/latin-400.css" layer(vendor);
 @import "@fontsource/atkinson-hyperlegible-next/latin-500.css" layer(vendor);
 @import "@fontsource/atkinson-hyperlegible-next/latin-700.css" layer(vendor);
@@ -14,12 +11,9 @@
 @import "@fontsource/atkinson-hyperlegible-mono/latin-400.css" layer(vendor);
 @import "@fontsource/atkinson-hyperlegible-mono/latin-ext-400.css" layer(vendor);
 
-/* The vendored copies aren't the app's, and Tailwind would otherwise scan them for class names. */
 @source not "../../vendor";
 @source not "../../../vendor";
 
-/* dark: follows the theme switch, never the system alone. Colours change through the tokens,
-   so no class needs it. */
 @custom-variant dark {
   &:where([data-theme="dark"], [data-theme="dark"] *) {
     @slot;
@@ -31,10 +25,6 @@
   }
 }
 
-/* The two widths the layout changes at: the lanes stack below 1100 px (`narrow`), and the phone's
-   bottom bar and sheet start below 720 px (`phone`). A third, 1240 px, puts the tabs in the header's
-   one row (`min-[1240px]:`). Tailwind's own `max-*:` variants compile to `width <`, one pixel off,
-   so these are written out; each stops at the pixel before the edge the design names. */
 @custom-variant mid (@media (max-width: 1239px));
 @custom-variant narrow (@media (max-width: 1099px));
 @custom-variant phone (@media (max-width: 719px));
@@ -45,31 +35,21 @@
   --radius-*: initial;
   --shadow-*: initial;
 
-  /* Colours name a role, never a value. light-dark() holds both themes; color-scheme on <html>
-     picks one. The family's names (wicket's list) come first. A cool violet-grey ladder, ink as
-     the accent: only the statuses carry colour. */
   --color-page: light-dark(#f0f0f4, #141419);
-  /* Cards, bands, the header, the panel: lighter than the page in dark. */
   --color-surface: light-dark(#fdfdff, #2a2a35);
-  /* Inputs, the status wells, the copy button's ground. */
   --color-surface-sunk: light-dark(#e4e3eb, #101015);
-  /* The 1 px edge of a sunk well. */
   --color-well-edge: light-dark(#e4e3eb, #2a2a33);
   --color-line: light-dark(#c9c8d4, #40404c);
-  /* Edges that must be seen: fields, the tag select. */
   --color-outline: light-dark(#7a7990, #82819a);
   --color-ink: light-dark(#1a1a24, #e9e8f0);
   --color-ink-muted: light-dark(#575668, #a3a2b3);
-  /* The one primary is ink. */
   --color-accent: light-dark(#1a1a24, #e9e8f0);
   --color-on-accent: light-dark(#fdfdff, #141419);
   --color-focus: light-dark(#1a1a24, #e9e8f0);
-  /* Behind the panel and the phone's sheet; the app sets the alpha. */
   --color-scrim: light-dark(#1a1a24, #0a0a0f);
   --color-danger: light-dark(#b42d26, #f07a70);
   --color-banner-bg: light-dark(#fbefc4, #2f2914);
   --color-banner-text: light-dark(#4a3805, #f0cd5c);
-  /* What this board alone needs: a stale run, and the status colours (the API's status names). */
   --color-warn: light-dark(#974603, #eda06a);
   --color-backlog: light-dark(#85704c, #c6ae84);
   --color-todo: light-dark(#5f6b7f, #98a4b5);
@@ -77,15 +57,12 @@
   --color-ready_for_test: light-dark(#8f6c00, #dfb426);
   --color-ready_for_deploy: light-dark(#6550bd, #a898f2);
   --color-done: light-dark(#1c7650, #55c996);
-  /* The washes behind the Needs you kinds and the status chips. */
   --color-danger-wash: light-dark(#fbe7e5, #3b2023);
   --color-question-wash: light-dark(#e3ebfb, #1f2a48);
   --color-done-wash: light-dark(#dcf0e5, #16332a);
   --color-test-wash: light-dark(#fdf8e6, #3a3014);
-  /* A card or a row under the pointer: the surface, 8% toward the accent. */
   --color-surface-hover: color-mix(in srgb, var(--color-surface) 92%, var(--color-accent));
 
-  /* A named type scale (Q62). Each size carries its line height, and some a weight. */
   --text-meta: 0.75rem;
   --text-meta--line-height: 1rem;
   --text-small: 0.8125rem;
@@ -109,7 +86,6 @@
   --font-mono: "Atkinson Hyperlegible Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --default-mono-font-family: var(--font-mono);
 
-  /* The header's height: the family's name (wicket, lantern), `min-h-top`. */
   --height-top: 56px;
 
   --radius-badge: 6px;
@@ -117,12 +93,10 @@
   --radius-band: 12px;
   --radius-pill: 999px;
 
-  /* 1 raised (card, band, header), 2 overlay (panel, sheet). Dark: a lighter surface and a 1 px line, no shadow. */
   --shadow-card: 0 1px 3px light-dark(rgb(26 26 36 / 0.12), transparent);
   --shadow-panel: -12px 0 32px light-dark(rgb(26 26 36 / 0.16), rgb(0 0 0 / 0.5));
   --shadow-sheet: 0 -12px 32px light-dark(rgb(26 26 36 / 0.18), rgb(0 0 0 / 0.5));
 
-  /* The stacking order: a long cell's sticky name, the column heads, the header, the panel. */
   --z-index-cell: 1;
   --z-index-columns: 2;
   --z-index-top: 3;
@@ -130,16 +104,9 @@
 }
 
 @layer base {
-  /* Light on a first visit; the switch sets data-theme. */
   :root {
     color-scheme: light;
-    /*
-     * A long cell's height: five Done cards (key, a title of a line or two, the run, the
-     * footer: 100 to 140 px each) and their gaps. On a wide screen the top of a sixth shows,
-     * so the cell reads as one that scrolls.
-     */
     --cell-cap: 600px;
-    /* The select's chevron: a native select draws its own, and this one sits where the design puts it. */
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   }
   :root[data-theme="dark"] {
@@ -149,7 +116,6 @@
     color-scheme: light dark;
   }
 
-  /* The app's base size lives on body; html keeps the reader's own (Q44). */
   body {
     background-color: var(--color-page);
     color: var(--color-ink);

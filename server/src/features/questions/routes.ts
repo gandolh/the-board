@@ -11,12 +11,10 @@ import type { Store } from "../../db/store.js";
 import { ApiError, BAD_QUESTION_PATH, notFound } from "../../lib/api-error.js";
 import { DEFAULT_AUTHOR } from "../../lib/author.js";
 
-/** What this feature takes from the app's context. */
 interface QuestionOptions {
   store: Store;
 }
 
-/** The questions for the owner: the open ones across the board, and an answer to one. */
 export const questionRoutes: FastifyPluginAsyncZod<QuestionOptions> = async (app, { store }) => {
   app.get(
     "/api/questions",

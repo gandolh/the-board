@@ -25,7 +25,6 @@ import type { Db } from "../../db.js";
 import { ApiError, BAD_TICKET_KEY, notFound, refused, syncOwned } from "../../lib/api-error.js";
 import { DEFAULT_AUTHOR } from "../../lib/author.js";
 
-/** What this feature takes from the app's context. */
 interface TicketOptions {
   db: Db;
   store: Store;
@@ -33,7 +32,6 @@ interface TicketOptions {
 
 const config = { badParams: BAD_TICKET_KEY };
 
-/** A ticket by its key: read it, file it, move it, start it, release it, tag it, comment on it. */
 export const ticketRoutes: FastifyPluginAsyncZod<TicketOptions> = async (app, { db, store }) => {
   app.get(
     "/api/tickets/:key",
@@ -72,7 +70,6 @@ export const ticketRoutes: FastifyPluginAsyncZod<TicketOptions> = async (app, { 
       const created = db.transaction(() => {
         const existing = store.getTicket(key);
         if (existing) {
-          // Never the status: an upsert describes the ticket, a move changes it.
           store.updateTicket(key, {
             title: fields.title,
             summary: fields.summary,
@@ -92,7 +89,6 @@ export const ticketRoutes: FastifyPluginAsyncZod<TicketOptions> = async (app, { 
             via: "move",
           });
         }
-        // Left out, the tags stay: re-filing a ticket must not undo `tag`.
         if (fields.tags !== undefined) store.setTags(key, project, fields.tags);
         store.touchRun(key);
         return !existing;
@@ -180,7 +176,6 @@ export const ticketRoutes: FastifyPluginAsyncZod<TicketOptions> = async (app, { 
       const fields = request.body;
       const ticket = store.getTicket(key);
       if (!ticket) throw notFound(key);
-      // Tags are the one write a Backlog ticket (sync's) and a closed sprint's ticket take: sync never sets them.
       const changed = db.transaction(() =>
         store.changeTags(key, ticket.project, {
           add: fields.add,

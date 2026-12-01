@@ -1,10 +1,6 @@
 import { test, type Page } from "@playwright/test";
 import { BASE, stubBoard, type StubOptions } from "./fixtures";
 
-/**
- * `SHOTS_DIR=<dir> npx playwright test shots` writes one screenshot per screen, width and theme,
- * named `<screen>-<theme>-<width>.png`. Without SHOTS_DIR the spec is skipped.
- */
 const DIR = process.env.SHOTS_DIR;
 test.skip(!DIR, "SHOTS_DIR is not set");
 
@@ -12,16 +8,11 @@ interface Screen {
   name: string;
   path: string;
   stub?: StubOptions;
-  /** Clicks a card or a row first. */
   open?: string;
-  /** Hovers a card first. */
   hover?: string;
-  /** Viewport height, where the screen is a stage of its own. */
   height?: (width: number) => number;
   full?: boolean;
-  /** Types a wrong password into Link Ward first, so the refusal shows. */
   linkError?: boolean;
-  /** Keeps the Needs you queue folded. */
   folded?: boolean;
 }
 
@@ -76,7 +67,6 @@ for (const theme of ["light", "dark"] as const) {
   }
 }
 
-// The folds: the board at each width the layout changes at, light.
 for (const width of [1240, 1100, 1099, 720, 719, 360]) {
   test(`board folds ${width}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

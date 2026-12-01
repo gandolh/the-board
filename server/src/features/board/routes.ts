@@ -9,12 +9,10 @@ import {
 import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import type { Store } from "../../db/store.js";
 
-/** What this feature takes from the app's context. */
 interface BoardOptions {
   store: Store;
 }
 
-/** The lanes, the Done tickets past the board's window, and what needs the owner. */
 export const boardRoutes: FastifyPluginAsyncZod<BoardOptions> = async (app, { store }) => {
   app.get(
     "/api/board",

@@ -1,9 +1,5 @@
 import { defineConfig } from "@playwright/test";
 
-/**
- * The browser tests run against Vite alone, with every GET stubbed from `e2e/fixtures.ts` (a made-up
- * board, a frozen clock): no API, no account, nothing from a real board. Headless Chromium, two workers.
- */
 export default defineConfig({
   testDir: "e2e",
   workers: 2,

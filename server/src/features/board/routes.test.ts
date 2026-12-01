@@ -49,7 +49,6 @@ describe("older Done", () => {
   const DAY = 24 * 60 * 60 * 1000;
   const keys = async (query = "") => (await olderDone(query)).tickets.map((t) => t.key);
   const onBoard = async (query = "") => (await board(query)).lanes.flatMap((lane) => lane.tickets.map((t) => t.key));
-  /** Done at the clock's time, then the clock moves on `days`. */
   const doneThen = async (key: string, days: number, tags: string[] = []) => {
     await put(key, { tags });
     for (const [to, message] of PATH_TO.done) await move(key, to, message);

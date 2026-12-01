@@ -3,22 +3,16 @@ import { Rejected, UsageError } from "../errors.js";
 import { ago, label, leftoverLines, refusal } from "../format.js";
 import { statusArg, type Runtime } from "../runtime.js";
 
-/** `-m`, and `--question` as often as there are questions for the owner. */
 const MESSAGE_OPTIONS = {
   message: { type: "string", short: "m" },
   question: { type: "string", multiple: true },
 } as const;
 
-/** "asked question 1", "asked questions 2, 3": the numbers to quote when the owner answers. */
 function asked(rt: Runtime, key: string, questions: Question[] | undefined): void {
   if (!questions?.length) return;
   rt.out(`${key}: asked question${questions.length === 1 ? "" : "s"} ${questions.map((q) => q.number).join(", ")}`);
 }
 
-/**
- * Check the move locally first, so an agent reads the rules from the CLI, not
- * from a 400. A move that ends a run prints what the run still held.
- */
 async function moveTo(
   rt: Runtime,
   key: string,
@@ -37,14 +31,6 @@ async function moveTo(
   asked(rt, key, result.questions);
 }
 
-/**
- * `start <ticket> [-m <message>]`. To Do and Blocked move to In Progress (a
- * Blocked ticket needs -m, as the table says), and a run opens. A ticket
- * already In Progress is a resume: a new session picking the work up, a
- * comment and not an error, and the open run passes to this author. When that
- * run was fresh and someone else's, a warning names it; the start still goes
- * ahead, because a run is a record, not a lock.
- */
 export async function start(rt: Runtime, args: string[]): Promise<void> {
   const { values, positionals } = rt.parse(args, MESSAGE_OPTIONS);
   const key = rt.ticketKey(positionals[0], values.project);
@@ -70,7 +56,6 @@ export async function start(rt: Runtime, args: string[]): Promise<void> {
   asked(rt, key, result.questions);
 }
 
-/** `move <ticket> <status> [-m <message>] [--question <q>]...` */
 export async function move(rt: Runtime, args: string[]): Promise<void> {
   const { values, positionals } = rt.parse(args, MESSAGE_OPTIONS);
   if (positionals.length < 2) throw new UsageError("move <ticket> <status> [-m <message>] [--question <q>]...");
@@ -78,7 +63,6 @@ export async function move(rt: Runtime, args: string[]): Promise<void> {
   await moveTo(rt, key, statusArg(positionals[1]), values.message, rt.author(values.author), values.question);
 }
 
-/** `comment <ticket> -m <message> [--question <q>]...` */
 export async function comment(rt: Runtime, args: string[]): Promise<void> {
   const { values, positionals } = rt.parse(args, MESSAGE_OPTIONS);
   const key = rt.ticketKey(positionals[0], values.project);

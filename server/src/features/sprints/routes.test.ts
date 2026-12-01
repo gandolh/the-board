@@ -17,8 +17,6 @@ import {
 useTestBoard();
 
 describe("sprints", () => {
-  // The migration dates Sprint 1 and Sprint 2 with SQLite's today, so the
-  // clock starts there: a sprint cannot close before it started.
   beforeEach(() => {
     setClock(new Date());
   });
@@ -88,7 +86,6 @@ describe("sprints", () => {
       "p-05",
     ]);
     expect((await sprints()).closed.map((sprint) => sprint.number)).toEqual([2, 1]);
-    // A closed sprint's Done tickets, by project, newest Done first.
     expect((await sprintDetail(2)).tickets.map((ticket) => ticket.key)).toEqual(["p-07", "p-06", "q-01"]);
     expect((await detail("p-06")).ticket).toMatchObject({ status: "done", sprint: 2 });
   });
@@ -155,7 +152,6 @@ describe("sprints", () => {
     }
     expect(await detail("p-01")).toEqual(before);
 
-    // Tags are the exception: they only group tickets, and nothing else on the ticket changes.
     const tagged = await call({ method: "POST", url: "/api/tickets/p-01/tags", payload: { add: ["feature"] } });
     expect(tagged.statusCode).toBe(200);
     const after = await detail("p-01");

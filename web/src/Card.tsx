@@ -4,17 +4,8 @@ import { TAG } from "./looks";
 import { endedRunLine, runLine } from "./runs";
 import { since, when } from "./time";
 
-/**
- * One ticket on the board: key, title, labels, and how long it has sat in its
- * column. A todo's card shows its slug where a brief's shows its key: the lane
- * already names the project. An In Progress card shows its run, or says it
- * has none; a card elsewhere, how long its last run took. A card with open questions for the owner shows how many, in any
- * column. A card whose brief or todo is in a `blocked/` folder says what it
- * waits on, in full.
- */
 export function Card({ ticket, now, onOpen }: { ticket: Ticket; now: Date; onOpen: (key: string) => void }) {
   const todo = ticket.number === null ? parseTodoKey(ticket.key) : null;
-  // In Progress: the open run, or "no run". Elsewhere: how long the last run took, if one ran.
   const run =
     ticket.status === "in_progress"
       ? runLine(openRun(ticket), now)
@@ -63,7 +54,6 @@ export function Card({ ticket, now, onOpen }: { ticket: Ticket; now: Date; onOpe
   );
 }
 
-/** "Blocked by: a stronger machine": what the brief or todo waits on, in full. Not the Blocked status. */
 function BlockedBadge({ condition }: { condition: string }) {
   const text = `Blocked by: ${condition}`;
   return (
@@ -76,7 +66,6 @@ function BlockedBadge({ condition }: { condition: string }) {
   );
 }
 
-/** "2 questions": open questions waiting for the owner's answer. */
 function QuestionBadge({ count }: { count: number }) {
   const text = `${count} ${count === 1 ? "question" : "questions"}`;
   return (

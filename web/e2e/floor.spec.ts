@@ -1,18 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { BASE, stubBoard, type StubOptions } from "./fixtures";
 
-/**
- * The Floor, on every screen and in all three themes: a visible focus ring on each Tab stop, no
- * running animation or transition under reduced motion, and no sideways scroll at 390 px (and 360).
- * The theme switch, and light on a first visit, are tested on the account page.
- */
 interface Screen {
   name: string;
   path: string;
   stub?: StubOptions;
-  /** A button to click first (a card), to open the detail panel. */
   open?: string;
-  /** Keeps the Needs you queue folded, as a reload would. */
   folded?: boolean;
 }
 
@@ -166,7 +159,6 @@ test("the chevron folds the Needs you rows, keeps the totals, and a reload keeps
   await toggle.click();
   await expect(queue.getByRole("button", { name: "Show the queue" })).toHaveAttribute("aria-expanded", "false");
   await expect(rows).toHaveCount(0);
-  // The totals stay and still narrow the board.
   const radios = queue.getByRole("radiogroup", { name: "Needs you" }).getByRole("radio");
   await radios.first().click();
   await expect(queue.getByRole("button", { name: "Show all" })).toBeVisible();
@@ -187,7 +179,6 @@ test("a first visit starts with the Needs you queue open", async ({ page }) => {
 test("folded, the phone's queue has no Show all N button", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await stubBoard(page);
-  // Six rows, so the phone stops at four until "Show all 6".
   const needs = Array.from({ length: 6 }, (_, n) => ({
     kind: "ready_for_deploy",
     key: `almanac-${n + 1}`,

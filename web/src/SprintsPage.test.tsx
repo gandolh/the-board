@@ -31,7 +31,6 @@ const ticket = (fields: Partial<Ticket>): Ticket => ({
   ...fields,
 });
 
-/** No control that could write: no form, no field, no select. */
 const writeControls = /<(form|input|textarea|select)\b/;
 
 describe("the header", () => {
@@ -87,7 +86,6 @@ describe("the Sprints page", () => {
       />,
     );
     expect([...html.matchAll(/aria-label="Project ([^"]+)"/g)].map((match) => match[1])).toEqual(["alpha", "beta"]);
-    // Under the sprint's own heading.
     expect(html).toMatch(/<h4[^>]*>alpha <span[^>]*>2<\/span><\/h4>/);
     expect([...html.matchAll(/<li[^>]*><button[^>]*aria-label="([^"]+)"/g)].map((match) => match[1])).toEqual([
       "alpha-07: Seventh",
@@ -100,7 +98,6 @@ describe("the Sprints page", () => {
   it("has no control that writes", () => {
     const html = list(closed, new Set([1]));
     expect(html).not.toMatch(writeControls);
-    // The only buttons open a sprint or a ticket.
     for (const button of html.match(/<button[^>]*>/g) ?? []) expect(button).toMatch(/aria-expanded|aria-label=/);
   });
 });

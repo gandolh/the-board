@@ -13,7 +13,6 @@ afterEach(() => {
   vi.resetModules();
 });
 
-/** Loads the store fresh, since it reads storage once when the module loads. */
 async function loadStore(stored: Record<string, string>) {
   const writes: [string, string][] = [];
   vi.resetModules();

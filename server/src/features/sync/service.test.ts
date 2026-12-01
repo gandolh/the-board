@@ -4,12 +4,6 @@ import { openDatabase, type Db } from "../../db.js";
 import { Store } from "../../db/store.js";
 import { runSync } from "./service.js";
 
-/**
- * Sync and sprints: sync acts on the active sprint's tickets only, and a
- * ticket in a closed sprint is never written. The rest of sync is tested
- * through the route in app.test.ts.
- */
-
 let db: Db;
 let store: Store;
 
@@ -33,7 +27,6 @@ const todo = (slug: string): SyncTodo => ({ slug, title: slug, summary: "", path
 const sync = (briefs: SyncBrief[], todos?: SyncTodo[]) =>
   runSync(store, { projects: [{ project: "p", briefs, ...(todos && { todos }) }] });
 
-/** Everything stored about a ticket: its row and every row hanging off it. */
 const everything = (key: string) => ({
   ticket: db.prepare("SELECT * FROM tickets WHERE key = ?").get(key),
   ...Object.fromEntries(
@@ -44,7 +37,6 @@ const everything = (key: string) => ({
   ),
 });
 
-/** p-01 Done and p-02 In Progress, then the next sprint: p-01 stays in the closed one. */
 function closedSprintWithDone(): void {
   sync([brief(1), brief(2)]);
   store.move("p-01", "in_progress", undefined, "ana");
@@ -103,7 +95,6 @@ describe("sync after a sprint start", () => {
   it("removes a gone todo's ticket from the active sprint only", () => {
     sync([], [todo("old"), todo("kept")]);
     expect(store.startSprint(3, store.today()).ok).toBe(true);
-    // A todo's ticket never stays behind in a closed sprint; put one there to see sync leave it.
     db.prepare("UPDATE tickets SET sprint = 2 WHERE key = 'p:kept'").run();
     const before = everything("p:kept");
     const result = sync([], [todo("new")]);
@@ -111,7 +102,6 @@ describe("sync after a sprint start", () => {
     expect(store.getTicket("p:old")).toBeNull();
     expect(everything("p:kept")).toEqual(before);
     expect(store.getTicket("p:new")?.sprint).toBe(3);
-    // And one in the payload is left as it is, with a warning, not made twice.
     const again = sync([], [todo("new"), todo("kept")]);
     expect(again.warnings).toEqual(["p:kept is in sprint 2, which is closed; nothing changed"]);
     expect(everything("p:kept")).toEqual(before);

@@ -55,7 +55,6 @@ describe("the CLI's token", () => {
         const right = await guarded.inject({ ...route, headers: { authorization: `Bearer ${TOKEN}` } });
         expect(right.statusCode, `${route.name} with the token`).toBeLessThan(300);
       }
-      // Behind the browser's prefix too.
       expect((await guarded.inject({ url: "/brief-board-api/api/board" })).statusCode).toBe(401);
     } finally {
       await guarded.close();
@@ -186,7 +185,6 @@ describe("linking Ward", () => {
   const PASSWORD = "p".repeat(12);
   const ISSUER = "https://ward.test/ward-api/oidc";
 
-  /** A Ward client whose only server is a fetch stub that serves the discovery document. */
   function wardOptions() {
     const jwk = generateKeyPairSync("ed25519").privateKey.export({ format: "jwk" });
     const clientKey = Buffer.from(JSON.stringify({ ...jwk, kid: "test-key" })).toString("base64url");

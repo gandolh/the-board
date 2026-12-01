@@ -4,14 +4,6 @@ import { appBase } from "./base";
 import { BRAND, BUTTON, BUTTON_PRIMARY, FIELD, GATE, GATE_CARD, NOTICE } from "./looks";
 import { loginMessage, sessionReasonMessage, wardSignInMessage } from "./messages";
 
-/**
- * The login page: username, password and "Sign in", and "Sign in with Ward"
- * under them when the server has Ward. No sign-up link: the owner's account
- * comes from the seed (`npm run seed`), and anyone else through Ward once
- * the owner grants them brief-board there. A Ward round trip that failed comes
- * back as `?ward_error=`, which the hooks turn into the message under the
- * Ward button.
- */
 export function LoginPage() {
   const session = useSession();
   const { login, pending, error } = useLogin();
@@ -41,7 +33,6 @@ export function LoginPage() {
     }
     void login(name, password).then((signedIn) => {
       if (signedIn) {
-        // A Ward failure the page was showing is moot now.
         ward.reset();
         return;
       }

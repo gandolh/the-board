@@ -2,20 +2,6 @@ import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import Database from "better-sqlite3";
 
-/**
- * The board's SQLite file. Tickets, their labels, comments, history, runs,
- * what each run holds, and questions. The schema is versioned with
- * `PRAGMA user_version`: each migration runs once, in order, inside a
- * transaction, and bumps the version.
- *
- * A ticket's key is its primary key, in canonical form (`atrium-03`), and
- * `(project, number)` is unique too: one ticket per brief. A todo's ticket
- * (`atrium:night-mode`) has no number and always sits in Backlog; since
- * 2026-11-07 a brief's ticket sits there too while its brief is in
- * `blocked/`, with `blocked_by` holding what it waits on. Since 2026-11-10
- * every ticket sits in one sprint (`tickets.sprint`, `sprints`). Since
- * 2026-11-12 a tag added or taken off later is a row in `tag_events`.
- */
 export type Db = Database.Database;
 
 export const MIGRATIONS: string[] = [
@@ -62,8 +48,6 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX history_by_ticket ON history (ticket_key, id);
   `,
-  // 2026-11-03: Backlog, and todo tickets with no number. SQLite cannot change
-  // a CHECK in place, so the table is rebuilt: copy, drop, rename.
   `
   CREATE TABLE tickets_new (
     key TEXT PRIMARY KEY,
@@ -86,8 +70,6 @@ export const MIGRATIONS: string[] = [
   DROP TABLE tickets;
   ALTER TABLE tickets_new RENAME TO tickets;
   `,
-  // 2026-11-06: runs. One agent session working one ticket, at most one open
-  // per ticket. Whether a run is stale is worked out on read, never stored.
   `
   CREATE TABLE runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -104,7 +86,6 @@ export const MIGRATIONS: string[] = [
   CREATE UNIQUE INDEX runs_one_open ON runs (ticket_key) WHERE ended_at IS NULL;
   CREATE INDEX runs_by_ticket ON runs (ticket_key, id);
   `,
-  // 2026-11-06: questions for the owner, numbered per ticket, open until answered.
   `
   CREATE TABLE questions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -121,9 +102,6 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX questions_open ON questions (answered_at, asked_at);
   `,
-  // 2026-11-06: holds. What a run declares it started (a port, a pid, a
-  // container, a path), free text, checked against nothing. A drop deletes
-  // the row; what is left when the run ends stays on it as its leftovers.
   `
   CREATE TABLE holds (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -135,10 +113,6 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX holds_by_value ON holds (kind, value);
   `,
-  // 2026-11-07: a brief or todo in a blocked/ folder. Its ticket waits in
-  // Backlog with the condition in blocked_by, so a ticket with a number may
-  // now sit in Backlog too; one without a number still always does. The CHECK
-  // changes, so the table is rebuilt as in the second migration.
   `
   CREATE TABLE tickets_new (
     key TEXT PRIMARY KEY,
@@ -162,14 +136,6 @@ export const MIGRATIONS: string[] = [
   DROP TABLE tickets;
   ALTER TABLE tickets_new RENAME TO tickets;
   `,
-  // 2026-11-10: sprints. Every ticket belongs to one; exactly one sprint is
-  // active (no end date), the rest are closed. Sprint 1 closes on the day this
-  // runs with every ticket that is Done then, and Sprint 2 starts that day with
-  // the rest; on a fresh board Sprint 1 is closed and empty, so the numbers
-  // match everywhere. The unique index is on a constant for the active row,
-  // since SQLite counts NULLs as distinct in a unique index. ADD COLUMN needs a
-  // default for NOT NULL and, with foreign keys on, a NULL one for REFERENCES;
-  // the keys are off while migrations run and checked before this commits.
   `
   CREATE TABLE sprints (
     number INTEGER PRIMARY KEY,
@@ -182,8 +148,6 @@ export const MIGRATIONS: string[] = [
   INSERT INTO sprints (number, started_on, ended_on) VALUES (1, date('now'), date('now')), (2, date('now'), NULL);
   UPDATE tickets SET sprint = 1 WHERE status = 'done';
   `,
-  // 2026-11-12: tag changes. A tag added to a ticket or taken off it after it
-  // was filed, by whom and when. History stays status changes only.
   `
   CREATE TABLE tag_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -197,7 +161,6 @@ export const MIGRATIONS: string[] = [
   `,
 ];
 
-/** Open (or create) the database at `path`, or `:memory:`, and bring its schema up to date. */
 export function openDatabase(path: string): Db {
   if (path !== ":memory:") mkdirSync(dirname(path), { recursive: true });
   const db = new Database(path);
@@ -207,13 +170,6 @@ export function openDatabase(path: string): Db {
   return db;
 }
 
-/**
- * Foreign keys are off while migrations run, as SQLite's own recipe for
- * rebuilding a table says: with them on, dropping the old `tickets` would
- * cascade into every tag, comment and history row. The pragma is a no-op
- * inside a transaction, so it wraps the run, and each migration checks the
- * keys before it commits.
- */
 function migrate(db: Db): void {
   const current = db.pragma("user_version", { simple: true }) as number;
   if (current >= MIGRATIONS.length) return;

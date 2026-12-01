@@ -1,12 +1,5 @@
 import { z } from "zod";
 
-/**
- * The columns, in board order (decisions.md "Six columns, two of them the
- * owner's"). Ready for test and Ready for deploy hold work waiting for the
- * owner. Backlog, first since 2026-11-03, holds one ticket per open todo, and
- * only sync puts tickets there or takes them off. The ids are the API's; the
- * labels are what the board shows.
- */
 export const STATUSES = [
   "backlog",
   "todo",

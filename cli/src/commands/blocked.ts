@@ -3,12 +3,6 @@ import { UsageError } from "../errors.js";
 import { ticketLine } from "../format.js";
 import type { Runtime } from "../runtime.js";
 
-/**
- * `blocked [--project <name>]`: every blocked brief and todo, across
- * projects or in one, grouped by the condition it waits on. These wait in
- * Backlog for something outside the work, not on the owner this session, so
- * `needs` leaves them out. Exit 0 whether or not anything is blocked.
- */
 export async function blocked(rt: Runtime, args: string[]): Promise<void> {
   const { values, positionals } = rt.parse(args, {});
   if (positionals.length > 0) throw new UsageError("blocked takes no arguments: blocked [--project <name>]");

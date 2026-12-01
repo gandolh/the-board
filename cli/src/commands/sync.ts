@@ -4,12 +4,6 @@ import { Unreachable, UsageError } from "../errors.js";
 import type { Runtime } from "../runtime.js";
 import { projectsDir, readProjects } from "../sync/read.js";
 
-/**
- * `sync [--project <name>] [--dry-run]`: make the board match the
- * corpora. It runs only when someone runs it (decisions.md "Sync runs only by
- * hand"). It reads every project's briefs and open todos here, on this
- * machine, and sends them in one request; the server applies the rules.
- */
 export async function sync(rt: Runtime, args: string[]): Promise<void> {
   const { values, positionals } = rt.parse(args, { "dry-run": { type: "boolean" } });
   if (positionals.length > 0) throw new UsageError("sync takes no arguments: sync [--project <name>] [--dry-run]");
@@ -43,18 +37,11 @@ export async function sync(rt: Runtime, args: string[]): Promise<void> {
       `Todo tickets, for ${todos} open todo(s): ${t.created} created, ${t.updated} updated, ${t.unchanged} unchanged, ${t.removed} removed.`,
     );
   } else {
-    // A board from before Backlog drops the todos without a word.
     rt.out("warning: the board ignored the todos; it needs the update that added Backlog");
   }
   for (const warning of [...readWarnings, ...result.warnings]) rt.out(`warning: ${warning}`);
 }
 
-/**
- * One project's line in a dry run: counts by state, the open briefs by
- * number, and its open todos. Blocked briefs and todos are counted only
- * where there are some, so the line reads as before until a project has a
- * `blocked/` folder.
- */
 function describe({ project, briefs, todos = [] }: SyncProject): string {
   const count = (state: string) => briefs.filter((b) => b.state === state).length;
   const todo = briefs.filter((b) => b.state === "todo").map((b) => b.number);
@@ -65,10 +52,6 @@ function describe({ project, briefs, todos = [] }: SyncProject): string {
   }${todos.length ? `; ${todos.length} open todo(s)${blockedTodos ? `, ${blockedTodos} blocked` : ""}` : ""}`;
 }
 
-/**
- * The todo tickets a real run would create and remove, from the board as it
- * is. A dry run only reads, so a board it cannot reach leaves just the counts.
- */
 async function todoChanges(rt: Runtime, projects: SyncProject[]): Promise<string[]> {
   let lanes: Lane[];
   try {

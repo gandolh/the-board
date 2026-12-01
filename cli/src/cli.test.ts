@@ -8,11 +8,6 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { boardToken, boardUrl, DEFAULT_BOARD_URL, type Context } from "./context.js";
 import { main } from "./main.js";
 
-/**
- * Every command against a real board: the server's `buildApp` on a random port.
- * It is imported by URL rather than by name so the CLI's TypeScript project
- * does not take in the server's sources; Vitest compiles it all the same.
- */
 interface Server {
   listen(options: { host: string; port: number }): Promise<string>;
   close(): Promise<void>;
@@ -24,12 +19,10 @@ const { buildApp } = (await import(serverApp)) as {
 
 const PACKAGE_ROOT = new URL("../", import.meta.url);
 
-/** The test board's token: it is behind the same guard as the real one, so every command sends it. */
 const TOKEN = "k".repeat(44);
 
 let server: Server;
 let url: string;
-/** How far the board's clock is from the real one: a write made with it set back is that much older. */
 let clockOffset = 0;
 let scratch: string;
 let repo: string;
@@ -45,7 +38,6 @@ afterAll(async () => {
 
 beforeEach(() => {
   scratch = mkdtempSync(join(tmpdir(), "brief-board-cli-"));
-  // A project repo like any under ~/projects: the directory name is the project.
   repo = join(scratch, "sports-app");
   mkdirSync(join(repo, "corpus", "briefs", "todo"), { recursive: true });
   mkdirSync(join(repo, "corpus", "briefs", "done"), { recursive: true });
@@ -71,7 +63,6 @@ async function run(argv: string[], options: { env?: NodeJS.ProcessEnv; cwd?: str
   return { code, out: out.join("\n"), err: err.join("\n"), errLines: err.flatMap((l) => l.split("\n")) };
 }
 
-/** A unique brief number per test, since the board outlives each test. */
 let next = 100;
 async function ticket(): Promise<string> {
   const number = next++;
@@ -170,7 +161,6 @@ describe("start, move and comment", () => {
 
 describe("runs", () => {
   const HOUR = 60 * 60 * 1000;
-  /** Run a command as if it happened `ms` ago on the board. */
   async function earlier<T>(ms: number, action: () => Promise<T>): Promise<T> {
     clockOffset = -ms;
     try {
@@ -208,7 +198,6 @@ describe("runs", () => {
     const show = (await run(["show", key])).out;
     expect(show).toContain("Run:     run by bo");
     expect(show).toContain("The run passes from ana to bo.");
-    // bo resuming its own run, and anyone taking over a stale one, warn about nothing.
     expect((await run(["start", key, "--author", "bo"])).err).toBe("");
     await earlier(5 * HOUR, () => run(["comment", key, "-m", "last word", "--author", "bo"]));
     expect((await run(["start", key, "--author", "cy"])).err).toBe("");
@@ -274,7 +263,6 @@ describe("runs", () => {
 });
 
 describe("holds", () => {
-  // The board outlives each test, so every test holds values of its own.
   it("hold and drop on the open run; show lists what it holds", async () => {
     const key = await ticket();
     await run(["start", key, "--author", "ana"]);
@@ -335,7 +323,6 @@ describe("holds", () => {
     expect(show).toMatch(
       /ana: moved to Ready for test, took <1m, ended [^;\n]+; leftovers: port 5204, container vite-5204/,
     );
-    // A move that ends no run prints none.
     expect((await run(["move", key, "done"])).out).toBe(`${key}: Ready for test → Done`);
   });
 
@@ -401,7 +388,6 @@ describe("questions", () => {
     expect((await run(["answer", key, "first", "-m", "x"])).code).toBe(1);
     const show = (await run(["show", key])).out;
     expect(show).toContain("Questions (2 open, 1 answered):");
-    // Open ones first, then the answered one with its answer.
     expect(show.indexOf("#3 [")).toBeLessThan(show.indexOf("#2 ["));
     expect(show).toMatch(/answered by owner \[[^\]]+\]: Yes, both\./);
     expect(show).toContain("Answered question 2: Two?");
@@ -621,7 +607,6 @@ describe("errors and exit codes", () => {
 });
 
 describe("a corpus nested in a repo", () => {
-  /** A corpus one folder inside the repo, named in its board-name, like churchix in presentation-sites. */
   function nested(number: number): string {
     const dir = join(repo, "site");
     mkdirSync(join(dir, "corpus", "briefs", "todo"), { recursive: true });
@@ -744,7 +729,6 @@ describe("the board address", () => {
 
   it("reaches the board through the repo's .env with nothing in the environment", async () => {
     writeFileSync(join(repo, ".env"), `BRIEF_BOARD_URL=${url}\n`);
-    // The token is never a repo's: it comes from the user config.
     mkdirSync(join(home, ".config", "brief-board"), { recursive: true });
     writeFileSync(join(home, ".config", "brief-board", "env"), `BRIEF_BOARD_TOKEN=${TOKEN}\n`);
     expect((await run(["list", "--all"], { env: {} })).code).toBe(0);
@@ -845,7 +829,6 @@ describe("blocked/ folders", () => {
 
     const listed = await run(["blocked", "--project", "waiting-room"], { env });
     expect(listed.out.split("\n")[0]).toBe("3 blocked, waiting on 2 conditions.");
-    // One group for both spellings, named by the first it meets.
     expect(listed.out).toMatch(/\na stronger machine \(2\):\n {2}waiting-room-14 .*\n {2}waiting-room:bitwarden /);
     expect(listed.out).toContain("not given (1):\n  waiting-room:sonarr");
     expect(listed.out.indexOf("a stronger machine")).toBeLessThan(listed.out.indexOf("not given"));
@@ -859,7 +842,6 @@ describe("blocked/ folders", () => {
     expect(started.code).toBe(2);
     expect(started.err).toContain("its brief is in blocked/");
 
-    // The condition is met: the brief goes back to todo/ and its line goes.
     rmSync(join(root, "corpus/briefs/blocked/14-sonar.md"));
     writeFileSync(join(root, "corpus/briefs/todo/14-sonar.md"), "# Task 14: SonarQube on the box\n");
     expect((await run(["sync"], { env })).code).toBe(0);
@@ -878,7 +860,6 @@ describe("blocked/ folders", () => {
 });
 
 describe("sprints", () => {
-  // A board of its own, so closing a sprint leaves the other tests' board alone.
   let sprintServer: Server;
   let sprintUrl: string;
   beforeAll(async () => {
@@ -894,7 +875,6 @@ describe("sprints", () => {
   it("names the active sprint, starts the next on a fresh number only, and lists a closed one with --sprint", async () => {
     const fresh = await on(["sprint"]);
     expect(fresh.code).toBe(0);
-    // The migration dates Sprint 2 with SQLite's today, the same day as this test's unless it ran across midnight.
     expect(fresh.out).toMatch(/^Sprint 2, since \d{4}-\d{2}-\d{2}, 0 tickets$/);
     for (const [number, title] of [
       ["7", "Plan a run"],
@@ -923,7 +903,6 @@ describe("sprints", () => {
     }
     expect((await on(["sprint"])).out).toMatch(/^Sprint 3, /);
 
-    // `list` is the active sprint; --sprint lists another, closed or not.
     const active = (await on(["list"])).out;
     expect(active).toContain("sports-app-07");
     expect(active).not.toContain("sports-app-03");
@@ -937,7 +916,6 @@ describe("sprints", () => {
     expect(missing.err).toBe("brief-board: no sprint 9; the active sprint is 3");
     expect((await on(["list", "--sprint", "two"])).code).toBe(1);
 
-    // A closed sprint's ticket is still shown by its key, and refuses a write.
     expect((await on(["show", "3"])).out).toContain("Status:  Done");
     const late = await on(["comment", "3", "-m", "late"]);
     expect(late.code).toBe(2);

@@ -1,10 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { BASE, stubBoard } from "./fixtures";
 
-/**
- * Linking Ward asks for the account's password again. The server's answers are stubbed: a wrong
- * password is refused beside the field, and the right one reaches Ward with the password in the call.
- */
 test("Link Ward sends the typed password and shows a refusal beside the field", async ({ page }) => {
   await stubBoard(page);
   const bodies: unknown[] = [];

@@ -7,10 +7,6 @@ const THEMES: { value: Theme; label: string }[] = [
   { value: "system", label: "System" },
 ];
 
-/**
- * Light, Dark or System, kept on this device. A radio group, because nothing is saved to the server:
- * the board only reads.
- */
 export function ThemeSwitch() {
   return (
     <RadioGroup<Theme>

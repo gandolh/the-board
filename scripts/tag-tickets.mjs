@@ -1,14 +1,7 @@
-// Tag every ticket, in every sprint and in Backlog, with its kind, by corpus/wiki/tags.md. A dry run by default: it prints
-// the plan and changes nothing. With --apply it adds each planned tag through the board's tags route.
-// It talks to the board `brief-board` reaches from this folder, with the CLI's own address and token
-// lookups, so run it after building the CLI (`npm run build -w @brief-board/cli`).
-//
-//   node scripts/tag-tickets.mjs [--dry-run | --apply] [--project <name>] [--author <name>]
 import { parseArgs } from "node:util";
 import { ApiRejected, BoardClient } from "../cli/dist/client.js";
 import { boardToken, boardUrl, repoRoot } from "../cli/dist/context.js";
 
-/** The kinds, by corpus/wiki/tags.md. A ticket that carries one of these is left alone. */
 const KINDS = [
   "feature",
   "fix",
@@ -25,16 +18,10 @@ const KINDS = [
   "skill",
 ];
 
-/** The skills library's board name: its tickets are `skill` unless a rule above that one says otherwise. */
 const SKILLS_LIBRARY = "my-personal-skills";
 
-/** The deploy repo's board name: what no other rule names there is infrastructure. */
 const DEPLOY_REPO = "vps-deploy";
 
-/**
- * The rules, first match wins, tried on the title and then on the brief's file name. Each is
- * [kind, why, test(text, project)].
- */
 const RULES = [
   ["tracker", "(tracker)", (text) => /\(tracker\)/i.test(text)],
   ["tracker", "an estate run's board", (text) => /^the estate\b.*\bboard$/i.test(text)],
@@ -62,7 +49,6 @@ const RULES = [
   ["infra", "the deploy repo", (_text, project) => project === DEPLOY_REPO],
 ];
 
-/** The kind for a ticket, and why: by its title, then its brief's file name, else the default. */
 function kindOf(ticket) {
   const file = (ticket.briefPath.split("/").pop() ?? "").replace(/^\d+-/, "").replace(/\.md$/, "").replace(/-/g, " ");
   for (const text of [ticket.title, file]) {
@@ -95,7 +81,6 @@ const client = new BoardClient(url, boardToken(ctx));
 console.log(`Board: ${url} (from the ${source})`);
 console.log(apply ? `Applying, as ${author}.` : "Dry run: nothing changes. Pass --apply to tag.");
 
-// Every sprint, the active one first, then the closed ones newest first. Backlog sits in the active one.
 const tickets = [];
 try {
   const { active, closed } = await client.sprints();
@@ -148,7 +133,6 @@ for (const row of rows) {
     const result = await client.tags(row.ticket.key, { add: [row.kind], author });
     console.log(`${row.ticket.key}: ${result.added.length ? `tagged ${row.kind}` : "already tagged"}`);
   } catch (err) {
-    // A refusal is this ticket's: too many tags, a ticket gone since the read, a board older than tags.
     if (!(err instanceof ApiRejected)) {
       console.error(err.message);
       process.exit(err.exitCode ?? 1);

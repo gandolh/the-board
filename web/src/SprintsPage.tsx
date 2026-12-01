@@ -8,14 +8,6 @@ import { COUNT, EMPTY, MAIN } from "./looks";
 import { BottomBar, TopBar } from "./TopBar";
 import { usePolling } from "./usePolling";
 
-/**
- * The closed sprints, newest first, each a heading with its dates and Done
- * count that opens to its Done tickets by project. Read only like every page:
- * the list comes from `GET /api/sprints`, polled, and a sprint's tickets from
- * `GET /api/sprints/:number` the first time it opens (a closed sprint never
- * changes). The newest starts open. A row opens the board's detail panel.
- * Starting a sprint is the CLI's, on the owner's ask; nothing here writes.
- */
 export function SprintsPage() {
   const sprints = usePolling(fetchSprints);
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -54,10 +46,6 @@ export function SprintsPage() {
   );
 }
 
-/**
- * The closed sprints, newest first whatever order they come in. The newest
- * starts open; `toggled` holds the ones the owner flipped from how they started.
- */
 export function SprintList({
   closed,
   toggled,
@@ -82,12 +70,10 @@ export function SprintList({
   );
 }
 
-/** "2026-10-09 to 2026-11-10": a closed sprint's days, as stored. */
 export function sprintDates(sprint: Pick<Sprint, "startedOn" | "endedOn">): string {
   return `${sprint.startedOn} to ${sprint.endedOn ?? "now"}`;
 }
 
-/** One closed sprint: its heading, and once open, its tickets, fetched the first time. */
 function SprintSection({
   sprint,
   open,
@@ -149,7 +135,6 @@ function SprintSection({
   );
 }
 
-/** A sprint's Done tickets by project, as the older Done page lists them; an empty sprint says so. */
 export function SprintTickets({ tickets, onOpen }: { tickets: readonly Ticket[]; onOpen: (key: string) => void }) {
   if (tickets.length === 0) return <p className={EMPTY}>No Done tickets.</p>;
   return <DoneList tickets={tickets} tag="" onOpen={onOpen} projectHeading="h4" />;

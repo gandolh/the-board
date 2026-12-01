@@ -4,7 +4,6 @@ import { UsageError } from "../errors.js";
 import { ticketDetail, ticketLine } from "../format.js";
 import { statusArg, type Runtime } from "../runtime.js";
 
-/** `show <ticket>`: everything about it, as plain text. */
 export async function show(rt: Runtime, args: string[]): Promise<void> {
   const { values, positionals } = rt.parse(args, {});
   const key = rt.ticketKey(positionals[0], values.project);
@@ -13,12 +12,6 @@ export async function show(rt: Runtime, args: string[]): Promise<void> {
 
 const LIST_USAGE = "list [--status <s>] [--tag <tag>] [--all] [--sprint <n>]";
 
-/**
- * `list [--status <s>] [--tag <tag>] [--all] [--sprint <n>]`: this project's
- * tickets, or every project's; with `--tag`, only those carrying it. Without `--sprint` it is the board, which shows the active
- * sprint; with it, every ticket in sprint n that is not hidden, a closed
- * sprint's included. A sprint that does not exist is a usage mistake, exit 1.
- */
 export async function list(rt: Runtime, args: string[]): Promise<void> {
   const { values, positionals } = rt.parse(args, {
     status: { type: "string" },
@@ -40,7 +33,6 @@ export async function list(rt: Runtime, args: string[]): Promise<void> {
     const tickets = lane.tickets.filter(
       (ticket) => (!status || ticket.status === status) && (!tag || ticket.tags.includes(tag)),
     );
-    // Board order: by column, then number, and a todo's tickets (no number) by key.
     tickets.sort(
       (a, b) =>
         statusSchema.options.indexOf(a.status) - statusSchema.options.indexOf(b.status) ||
@@ -63,7 +55,6 @@ export async function list(rt: Runtime, args: string[]): Promise<void> {
   }
 }
 
-/** Sprint `number`'s tickets as lanes, a project each in the order the board sends them. */
 async function sprintLanes(rt: Runtime, number: number): Promise<Lane[]> {
   let tickets: Lane["tickets"];
   try {

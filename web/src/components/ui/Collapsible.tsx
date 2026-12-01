@@ -5,11 +5,8 @@ import { cn } from "../../lib/cn";
 export interface CollapsibleProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** The section's name for screen readers. */
   label: string;
-  /** What the trigger shows beside its chevron. */
   trigger: ReactNode;
-  /** Set when the trigger sits in a heading of this level. */
   heading?: "h3";
   className?: string;
   headingClassName?: string;
@@ -18,10 +15,6 @@ export interface CollapsibleProps {
   children?: ReactNode;
 }
 
-/**
- * A section that opens and closes from its trigger, drawn as a `<section>`.
- * The trigger is a button with a chevron that turns when the panel is open.
- */
 export function Collapsible({
   open,
   onOpenChange,

@@ -10,12 +10,10 @@ import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import type { Store } from "../../db/store.js";
 import { ApiError, BAD_SPRINT } from "../../lib/api-error.js";
 
-/** What this feature takes from the app's context. */
 interface SprintOptions {
   store: Store;
 }
 
-/** The active sprint and the closed ones, one sprint's tickets, and starting the next. */
 export const sprintRoutes: FastifyPluginAsyncZod<SprintOptions> = async (app, { store }) => {
   app.get("/api/sprints", { schema: { response: { 200: sprintsResponseSchema } } }, () => ({
     active: store.activeSprint(),

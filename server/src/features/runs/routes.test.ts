@@ -109,7 +109,6 @@ describe("runs", () => {
     expect(body.comment.body).toContain("Released the run by ana: it ended unfinished");
     expect(body.comment.body).toContain("Vite left on 5173");
     expect((await runs()).map((entry) => entry.key)).toEqual([]);
-    // Nothing left to release, and a release needs a message.
     expect((await release("p-01", "again")).json<ErrorBody>().code).toBe("no_open_run");
     expect((await release("p-01")).json<ErrorBody>().code).toBe("invalid_request");
     expect((await release("p-02", "none")).statusCode).toBe(404);
@@ -124,7 +123,6 @@ describe("runs", () => {
     expect(res.comment?.body).toBe("Resumed in a new session.\n\nThe run passes from ana to bo.");
     expect(res.ticket.run).toMatchObject({ author: "bo", lastHeardAt: clock.toISOString(), ended: null });
     expect((await detail("p-01")).runs).toHaveLength(1);
-    // The same author resuming is heard from, and nothing passes.
     expect((await start("p-01", "bo", "Back after lunch")).json<StartResponse>()).toMatchObject({
       resumed: true,
       passedFrom: null,
@@ -210,7 +208,6 @@ describe("runs", () => {
     const { ticket } = await detail("p-01");
     expect(ticket).toMatchObject({ status: "in_progress", run: { ended: null } });
     expect(ticket.briefPath).toContain("/done/");
-    // The run's end move still goes through.
     expect((await move("p-01", "ready_for_deploy", "deploy it")).statusCode).toBe(200);
   });
 
@@ -279,7 +276,6 @@ describe("holds", () => {
     const { ticket, runs } = await detail("p-01");
     expect(ticket.run?.lastHeardAt).toBe(clock.toISOString());
     expect(holdsOf(runs[0]!.holds)).toEqual(["container vite-dev"]);
-    // The board's tickets carry the plain run.
     expect((await board()).lanes[0]?.tickets[0]?.run).not.toHaveProperty("holds");
   });
 
@@ -310,12 +306,10 @@ describe("holds", () => {
     await start("q-01", "bo");
     const res = (await hold("q-01", "port", "5173")).json<HoldResponse>();
     expect(res.held).toBe(true);
-    // The ended run on r-01 still lists it as a leftover, but only open runs clash.
     expect(res.clashes.map((entry) => [entry.key, entry.run.author, holdsOf(entry.run.holds)])).toEqual([
       ["p-01", "ana", ["port 5173"]],
     ]);
     expect((await hold("q-01", "container", "5173")).json<HoldResponse>().clashes).toEqual([]);
-    // Both hold it now: the record, not a lock.
     const { runs } = (await call({ url: "/api/runs" })).json<RunsResponse>();
     expect(runs.map((entry) => [entry.key, holdsOf(entry.run.holds)])).toEqual([
       ["p-01", ["port 5173"]],
@@ -347,7 +341,6 @@ describe("holds", () => {
     const res = (await move("p-01", "ready_for_test", "open :5173")).json<MoveResponse>();
     expect(res.endedRun).toMatchObject({ author: "ana", ended: "moved", endedTo: "ready_for_test" });
     expect(holdsOf(res.endedRun!.holds)).toEqual(["port 5173"]);
-    // A move that ends no run returns none.
     expect((await move("p-01", "in_progress", "fails on tabs")).json<MoveResponse>().endedRun).toBeNull();
     const { runs } = await detail("p-01");
     expect(runs.map((run) => [run.ended, holdsOf(run.holds)])).toEqual([

@@ -69,7 +69,6 @@ describe("the Blocked by page", () => {
   it("opens the detail panel from a row", () => {
     const opened: string[] = [];
     const element = BlockedList({ tickets: [ticket({})], tag: "", onOpen: (key) => opened.push(key) });
-    // The row's button carries the click handler; walk the tree for it.
     const findButton = (node: unknown): { props: { onClick: () => void } } | null => {
       if (!node || typeof node !== "object") return null;
       const el = node as { type?: unknown; props?: { children?: unknown; onClick?: () => void } };

@@ -7,7 +7,6 @@ import { navigate, pathOf, type Page } from "./route";
 import { clock } from "./time";
 import type { Polled } from "./usePolling";
 
-/** The pages the tabs and the phone's bottom bar link to, in order. */
 const TABS: { page: Page; label: string }[] = [
   { page: "board", label: "Board" },
   { page: "done", label: "Older Done" },
@@ -15,20 +14,12 @@ const TABS: { page: Page; label: string }[] = [
   { page: "blocked", label: "Blocked by" },
 ];
 
-/** A tag select's choices and the owner's choice, for the pages that filter. */
 export interface TagChoice {
   tags: readonly string[];
   value: string;
   onChange: (tag: string) => void;
 }
 
-/**
- * The header the board's pages share: the name, the active sprint when the page knows it, how many
- * tickets are blocked when it counts them, the tabs, when it last heard from the API, the tag filter
- * when the page has one, and the account link. From 1240 px it is one 56 px row; from 720 px the tabs
- * take a second row with the tag select; under 720 px the tabs and the account link move to a bottom
- * bar (`BottomBar`). Under the header, the banner while the API isn't answering.
- */
 export function TopBar({
   page,
   polled,
@@ -38,9 +29,7 @@ export function TopBar({
 }: {
   page: Page;
   polled: Polled<unknown>;
-  /** The active sprint, from the page's own poll; left out where the page has none. */
   sprint?: Pick<Sprint, "number" | "startedOn"> | undefined;
-  /** The board-wide count of Blocked tickets, where the page has it. */
   blocked?: number;
   tag?: TagChoice;
 }) {
@@ -50,11 +39,8 @@ export function TopBar({
         <div
           className={cn(
             "relative mx-auto grid max-w-360 items-center gap-x-5 px-6 phone:gap-x-3 phone:px-4",
-            // Two rows from 720 px: the name, sprint and chip, the clock and the account; then the tabs and the tag select.
             "[grid-template-columns:auto_auto_auto_1fr_auto_auto] [grid-template-areas:'mark_sprint_chip_._upd_acct''tabs_tabs_tabs_._tag_tag']",
-            // One row from 1240 px.
             "min-[1240px]:[grid-template-columns:auto_auto_auto_auto_1fr_auto_auto_auto] min-[1240px]:gap-x-6 min-[1240px]:[grid-template-areas:'mark_sprint_chip_tabs_._upd_tag_acct']",
-            // The phone: the name and the chip, then the sprint and the clock beside the tag select.
             "mid:after:absolute mid:after:inset-x-6 mid:after:top-14 mid:after:h-px mid:after:bg-line mid:after:content-[''] phone:after:hidden",
             "phone:[grid-template-columns:auto_1fr_auto] phone:gap-y-1 phone:py-3 phone:[grid-template-areas:'mark_._chip''sprint_._tag''upd_._tag']",
           )}
@@ -110,7 +96,6 @@ export function TopBar({
   );
 }
 
-/** "1 blocked": a pill, in the danger colours while any ticket is Blocked, quiet at zero. */
 function BlockedChip({ count }: { count: number }) {
   return (
     <span
@@ -126,7 +111,6 @@ function BlockedChip({ count }: { count: number }) {
   );
 }
 
-/** The active sprint next to the name: "Sprint 2 · since 2026-11-10", the day as stored (UTC). */
 export function SprintName({ sprint }: { sprint: Pick<Sprint, "number" | "startedOn"> }) {
   return (
     <span className="text-ink-muted tabular-nums">
@@ -135,11 +119,6 @@ export function SprintName({ sprint }: { sprint: Pick<Sprint, "number" | "starte
   );
 }
 
-/**
- * The tag filter. Its options are the tags on this page's tickets, plus the
- * chosen one when none of them carry it: the choice carries from one page
- * to the other, so the owner can always see and clear it.
- */
 function TagFilter({ tags, value, onChange }: TagChoice) {
   const options = value && !tags.includes(value) ? [...tags, value].sort() : tags;
   return (
@@ -165,7 +144,6 @@ function TagFilter({ tags, value, onChange }: TagChoice) {
   );
 }
 
-/** A link to another page of the board, followed without a reload unless the owner asks for a new tab. */
 function PageLink({
   page,
   current,
@@ -173,7 +151,6 @@ function PageLink({
   children,
 }: {
   page: Page;
-  /** The page the owner is on: marked for assistive technology, and drawn by the caller's `aria-[current=page]` classes. */
   current?: boolean;
   className?: string;
   children: ReactNode;
@@ -212,7 +189,6 @@ const PersonIcon = () => (
   </svg>
 );
 
-/** The signed-in user's name in the header, leading to the account page. */
 function AccountLink() {
   const session = useSession();
   const name = session.status === "signed_in" ? session.user.username : "Account";
@@ -227,7 +203,6 @@ function AccountLink() {
   );
 }
 
-/** What each phone bar item draws: the board's columns, a check in a circle, a calendar, a slashed circle, a person. */
 const BAR_ICONS: Record<Page, ReactNode> = {
   board: (
     <svg {...ICON}>
@@ -257,10 +232,6 @@ const BAR_ICONS: Record<Page, ReactNode> = {
   login: null,
 };
 
-/**
- * Under 720 px: Board, Older Done, Sprints, Blocked by and the account in a bar on the bottom edge. The current
- * page has an ink bar across the top of its item.
- */
 export function BottomBar({ page }: { page: Page }) {
   const session = useSession();
   const name = session.status === "signed_in" ? session.user.username : "Account";

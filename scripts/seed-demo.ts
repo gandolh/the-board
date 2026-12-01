@@ -1,16 +1,3 @@
-/**
- * Demo data for the board: tickets across three made-up projects,
- * in every status, with comments of every role, all through the API.
- *
- * Point it at a dev board, never at the real one under data/:
- *
- *   BRIEF_BOARD_DB=/tmp/brief-board-demo.sqlite npm start      # one terminal
- *   node scripts/seed-demo.ts                                   # another
- *
- * It refuses to run if the board already holds any project that isn't one of
- * its own, so it cannot mix demo tickets into a real board. `BRIEF_BOARD_URL`
- * picks the board (default http://127.0.0.1:8806). Node runs this file as is.
- */
 import { boardResponseSchema, type MoveRequest, type Status } from "@brief-board/shared";
 
 const BASE = (process.env.BRIEF_BOARD_URL ?? "http://127.0.0.1:8806").replace(/\/+$/, "");
@@ -92,8 +79,6 @@ const DEMOS: Demo[] = [
     steps: [["in_progress"], ["done", "Moved the attribution above the buttons."]],
   },
   {
-    // Five of the six roles. Confirmation and conclusion both need a move into
-    // Done, and nothing leaves Done, so no ticket can carry all six.
     key: "paper-kite-21",
     title: "Import notes from the old app",
     summary: "Read the old **JSON export** and keep:\n\n1. titles\n2. tags\n3. created dates",

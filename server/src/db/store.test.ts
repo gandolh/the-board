@@ -3,12 +3,6 @@ import type { Status } from "@brief-board/shared";
 import { openDatabase, type Db } from "../db.js";
 import { SprintClosedError, Store } from "./store.js";
 
-/**
- * Sprints in the store: starting one, the frozen closed sprint, and the reads
- * that cover the active sprint only. The clock is the real one, as the
- * migration dates Sprint 1 and Sprint 2 with SQLite's own today.
- */
-
 let db: Db;
 let store: Store;
 
@@ -20,7 +14,6 @@ afterEach(() => {
   db.close();
 });
 
-/** The moves from To Do to each status, through the table. */
 const PATH_TO: Partial<Record<Status, [Status, string?][]>> = {
   todo: [],
   in_progress: [["in_progress"]],
@@ -47,7 +40,6 @@ function brief(key: string, status: Status, blockedBy: string | null = null): vo
   for (const [to, message] of PATH_TO[status] ?? []) expect(store.move(key, to, message, "ana")?.ok).toBe(true);
 }
 
-/** A board with a ticket in every column, a run, holds, questions and comments, and a hidden Done ticket. */
 function aBoard(): void {
   brief("p:night-mode", "backlog");
   brief("p-01", "backlog", "a stronger machine");
@@ -98,11 +90,9 @@ describe("starting a sprint", () => {
     expect(sprintOf("p-08")).toBe(2);
     expect(store.getTicket("p-01")).toMatchObject({ status: "backlog", blockedBy: "a stronger machine" });
 
-    // What hangs off a ticket goes with it, untouched: the open run and its hold, questions, comments.
     for (const key of ["p-03", "p-07"] as const) expect(children(key), key).toEqual(before[key]);
     expect(store.openRun("p-03")).not.toBeNull();
     expect(store.runs("p-03")[0]?.holds).toMatchObject([{ kind: "port", value: "5173" }]);
-    // The sprint is a column, not an event.
     expect(historyCount()).toBe(events);
     expect(store.getTicket("p-02")?.updatedAt).toBe(updatedAt);
 
@@ -120,7 +110,6 @@ describe("starting a sprint", () => {
     for (const stale of [1, 2, 4])
       expect(store.startSprint(stale, today)).toMatchObject({ ok: false, active: { number: 2 } });
     expect(store.startSprint(3, today).ok).toBe(true);
-    // The same command again starts no second sprint.
     expect(store.startSprint(3, today)).toMatchObject({ ok: false, active: { number: 3, endedOn: null } });
     expect(store.sprints().map((sprint) => sprint.number)).toEqual([3, 2, 1]);
   });
@@ -182,7 +171,6 @@ describe("a closed sprint", () => {
 
   it("leaves the board, older Done, needs, runs and questions, and is still found by its key", () => {
     aBoard();
-    // Long Done, so it would be on the older Done page in the active sprint.
     db.prepare("UPDATE tickets SET status_changed_at = '2026-01-01T00:00:00.000Z' WHERE key = 'p-07'").run();
     expect(store.olderDone(14).map((ticket) => ticket.key)).toEqual(["p-07"]);
     expect(store.openQuestions().map((entry) => entry.key)).toEqual(["p-03", "p-07"]);

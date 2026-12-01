@@ -3,12 +3,6 @@ import { ApiRejected } from "../client.js";
 import { Rejected, UsageError } from "../errors.js";
 import type { Runtime } from "../runtime.js";
 
-/**
- * `tag` and `untag`: change the tags of a ticket that exists. Idempotent: a
- * tag the ticket carries, or one it lacks, changes nothing. The board records
- * each real change, by the author, in the ticket's history.
- */
-
 function tagArgs(rt: Runtime, verb: "tag" | "untag", args: string[]) {
   const { values, positionals } = rt.parse(args, {});
   const [ticket, ...rest] = positionals;
@@ -23,7 +17,6 @@ async function send(key: string, call: () => Promise<TagsResponse>): Promise<Tag
     return await call();
   } catch (err) {
     if (!(err instanceof ApiRejected)) throw err;
-    // A board deployed before tags could change has no such route.
     if (err.status === 404 && err.body.message.startsWith("no route "))
       throw new Rejected(
         `brief-board: the board's server doesn't take tag changes yet; ${key} is unchanged. Tell the owner it needs a deploy.`,
@@ -35,7 +28,6 @@ async function send(key: string, call: () => Promise<TagsResponse>): Promise<Tag
 
 const list = (tags: readonly string[]) => (tags.length ? tags.join(", ") : "none");
 
-/** `tag <ticket> <tag>...` */
 export async function tag(rt: Runtime, args: string[]): Promise<void> {
   const { key, tags, author } = tagArgs(rt, "tag", args);
   const bad = tags.filter((one) => one.length > 50 || !TAG_PATTERN.test(one));
@@ -51,7 +43,6 @@ export async function tag(rt: Runtime, args: string[]): Promise<void> {
   );
 }
 
-/** `untag <ticket> <tag>...` */
 export async function untag(rt: Runtime, args: string[]): Promise<void> {
   const { key, tags, author } = tagArgs(rt, "untag", args);
   const result = await send(key, () => rt.client().tags(key, { remove: tags, author }));

@@ -5,7 +5,6 @@ import { Board, CELL_CARDS, cellTickets, orderLanes, withoutBlockedBy } from "./
 import { Card } from "./Card";
 import { runEnding, runLine } from "./runs";
 
-/** The board as markup: no DOM needed to see which column holds which card. */
 const now = new Date("2026-11-03T12:00:00.000Z");
 const ticket = (fields: Partial<Ticket>): Ticket => ({
   key: "p-01",

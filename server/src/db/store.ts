@@ -24,30 +24,8 @@ import {
 import { DEFAULT_STALE_HOURS } from "../config.js";
 import type { Db } from "../db.js";
 
-/**
- * Reads and writes for tickets, comments, history, tag changes, runs, holds and questions.
- * Every write that touches more than one row runs in a transaction. Only
- * `sync.ts` changes a status without the move table.
- *
- * A run opens with any move into In Progress and ends with any move out of
- * it; `release` and sync end it too. Every write on its ticket but a tag
- * change keeps it fresh. Whether an open run is stale is worked out here on
- * every read, from its last write and `staleMs`. A run's holds
- * belong to it: when it ends, what it still holds stays on it as leftovers,
- * and the next run starts with none.
- *
- * Every ticket sits in one sprint. The reads the board, the CLI and the owner
- * work from (the board, older Done, needs, open runs, open questions) cover
- * the active sprint only; a ticket by its key is found in any. A closed
- * sprint's tickets are frozen: every write on one but a tag change throws
- * `SprintClosedError`, from one check (`writable`), which the API answers as
- * 409 `sprint_closed`.
- */
-
-/** The active sprint's number, as SQL: the one sprint with no end date. */
 const ACTIVE_SPRINT = "(SELECT number FROM sprints WHERE ended_on IS NULL)";
 
-/** A write on a ticket in a closed sprint, which nothing may change. */
 export class SprintClosedError extends Error {
   readonly key: string;
   readonly sprint: number;
@@ -136,9 +114,7 @@ interface HistoryRow {
 
 export class Store {
   readonly db: Db;
-  /** The clock, so tests can age a ticket past `doneDays` or a run past `staleMs`. */
   private readonly clock: () => Date;
-  /** A run with no write on its ticket for longer than this is stale. */
   private readonly staleMs: number;
 
   constructor(db: Db, clock: () => Date = () => new Date(), staleMs: number = DEFAULT_STALE_HOURS * 60 * 60 * 1000) {
@@ -183,10 +159,6 @@ export class Store {
     };
   }
 
-  /**
-   * Refuse a write on a ticket in a closed sprint. Every write method calls
-   * it first; a key with no ticket passes, for the caller to answer.
-   */
   private writable(key: string): void {
     const row = this.db
       .prepare("SELECT t.sprint, s.ended_on FROM tickets t JOIN sprints s ON s.number = t.sprint WHERE t.key = ?")
@@ -194,7 +166,6 @@ export class Store {
     if (row && row.ended_on !== null) throw new SprintClosedError(key, row.sprint, row.ended_on);
   }
 
-  /** Today, as a calendar day in UTC from the store's clock: a sprint's dates. */
   today(): string {
     return this.now().slice(0, 10);
   }
@@ -203,7 +174,6 @@ export class Store {
     return { number: row.number, startedOn: row.started_on, endedOn: row.ended_on, doneCount: row.done_count };
   }
 
-  /** Sprints with their Done count (hidden tickets aside), matching `where`. */
   private sprintRows(where: string, params: unknown[] = []): SprintRow[] {
     return this.db
       .prepare(
@@ -214,20 +184,16 @@ export class Store {
       .all(...params) as SprintRow[];
   }
 
-  /** The active sprint. The migration makes one and the schema allows no second. */
   activeSprint(): Sprint {
     const row = this.sprintRows("s.ended_on IS NULL")[0];
     if (!row) throw new Error("the board has no active sprint");
     return this.toSprint(row);
   }
 
-  /** Every sprint, the newest first. */
   sprints(): Sprint[] {
     return this.sprintRows("1").map((row) => this.toSprint(row));
   }
 
-  /** Sprint `number`, or null when there is none. */
-  /** A sprint known to exist, such as one this transaction just made. */
   private requireSprint(number: number): Sprint {
     const sprint = this.sprint(number);
     if (!sprint) throw new Error(`sprint ${number} is missing`);
@@ -239,11 +205,6 @@ export class Store {
     return row ? this.toSprint(row) : null;
   }
 
-  /**
-   * A sprint's tickets, not hidden, by project as the board orders its lanes
-   * and the newest status change first in each: for a closed sprint, its Done
-   * tickets newest Done first, as the older Done page orders them.
-   */
   sprintTickets(number: number): Ticket[] {
     const rows = this.db
       .prepare(
@@ -254,15 +215,6 @@ export class Store {
     return rows.map((row) => this.toTicket(row));
   }
 
-  /**
-   * Close the active sprint on `today` and start the next, `expected`, which
-   * must be the active number plus one, so a repeated request starts one
-   * sprint, not two. Every ticket that is not Done moves to the new sprint,
-   * hidden ones too, with its runs, questions, comments and history, which
-   * hang off the ticket; the Done ones stay, frozen. A ticket's sprint is a
-   * column, not an event: no history row, and `updated_at` stays. `moved`
-   * counts what moved and is not hidden.
-   */
   startSprint(
     expected: number,
     today: string,
@@ -300,14 +252,12 @@ export class Store {
     };
   }
 
-  /** Every question on the ticket, by number. */
   questions(key: string): Question[] {
     return (
       this.db.prepare("SELECT * FROM questions WHERE ticket_key = ? ORDER BY number").all(key) as QuestionRow[]
     ).map((row) => this.toQuestion(row));
   }
 
-  /** Every open question in the active sprint, across projects or in one project, oldest first. */
   openQuestions(project?: string): OpenQuestionEntry[] {
     const rows = this.db
       .prepare(
@@ -325,14 +275,6 @@ export class Store {
     }));
   }
 
-  /**
-   * What waits on the owner, grouped by kind in the order the owner reads it
-   * (open questions, Blocked, stale runs, Ready for test, Ready for deploy),
-   * oldest first in each, in the active sprint. Questions and stale runs
-   * count wherever their ticket is, as `questions` and `runs` list them; the
-   * three columns count only tickets on the board, not those hidden by a
-   * superseded brief.
-   */
   needs(project?: string): Need[] {
     const inProject = (candidate: string) => project === undefined || candidate === project;
     const questions: Need[] = this.openQuestions(project).map((entry) => ({
@@ -369,7 +311,6 @@ export class Store {
       rows
         .filter((row) => row.status === status)
         .map((row) => {
-          // The message of the move that put it there, and who made that move.
           const message = this.db
             .prepare("SELECT body, author FROM comments WHERE ticket_key = ? AND move_to = ? ORDER BY id DESC LIMIT 1")
             .get(row.key, status) as { body: string; author: string } | undefined;
@@ -396,7 +337,6 @@ export class Store {
     ];
   }
 
-  /** Ask questions on the ticket, numbered on from its last. */
   ask(key: string, texts: readonly string[] | undefined, author: string): Question[] {
     if (!texts?.length) return [];
     this.writable(key);
@@ -414,11 +354,6 @@ export class Store {
     });
   }
 
-  /**
-   * Close question `number` with the owner's answer, and say so in a comment.
-   * When it isn't open (answered already, or no such number), the numbers of
-   * the ones that are.
-   */
   answer(
     key: string,
     number: number,
@@ -465,21 +400,18 @@ export class Store {
     };
   }
 
-  /** The ticket's latest run, open or ended. */
   private latestRun(key: string): Run | null {
     const row = this.db.prepare("SELECT * FROM runs WHERE ticket_key = ? ORDER BY id DESC LIMIT 1").get(key) as
       RunRow | undefined;
     return row ? this.toRun(row) : null;
   }
 
-  /** The ticket's open run, if it has one. */
   openRun(key: string): Run | null {
     const row = this.db.prepare("SELECT * FROM runs WHERE ticket_key = ? AND ended_at IS NULL").get(key) as
       RunRow | undefined;
     return row ? this.toRun(row) : null;
   }
 
-  /** What run `id` holds, or held when it ended, in the order it took them. */
   private holds(id: number): Hold[] {
     return (
       this.db.prepare("SELECT kind, value, held_at FROM holds WHERE run_id = ? ORDER BY id").all(id) as HoldRow[]
@@ -494,23 +426,16 @@ export class Store {
     return { ...this.toRun(row), holds: this.holds(row.id) };
   }
 
-  /** Every run on the ticket, oldest first, each with its holds or leftovers. */
   runs(key: string): RunWithHolds[] {
     return (this.db.prepare("SELECT * FROM runs WHERE ticket_key = ? ORDER BY id").all(key) as RunRow[]).map((row) =>
       this.toRunWithHolds(row),
     );
   }
 
-  /** The run with this id, with its holds. */
   private runById(id: number): RunWithHolds {
     return this.toRunWithHolds(this.db.prepare("SELECT * FROM runs WHERE id = ?").get(id) as RunRow);
   }
 
-  /**
-   * Every open run in the active sprint, stalest (the oldest last write) first,
-   * with what each holds. With `holding`, only the runs that hold that kind
-   * and value.
-   */
   openRuns(holding?: { kind: HoldKind; value: string }): OpenRunEntry[] {
     const rows = this.db
       .prepare(
@@ -531,12 +456,6 @@ export class Store {
     }));
   }
 
-  /**
-   * `hold`: the ticket's open run holds `kind` `value`, a write on the run.
-   * Holding what it holds already changes nothing. `clashes` are the other
-   * open runs holding the same, as they stood before this write; the hold
-   * goes ahead regardless. Null when the ticket has no open run.
-   */
   hold(
     key: string,
     kind: HoldKind,
@@ -555,11 +474,6 @@ export class Store {
     })();
   }
 
-  /**
-   * `drop`: the ticket's open run no longer holds `kind` `value`, a write on
-   * the run. `no_open_run` when there is no open run; `not_held`, with what
-   * it does hold, when it doesn't hold that.
-   */
   drop(
     key: string,
     kind: HoldKind,
@@ -581,7 +495,6 @@ export class Store {
     })();
   }
 
-  /** Open a run. The caller has made sure none is open: the schema allows one per ticket. */
   openNewRun(key: string, author: string, message: string | null): void {
     this.writable(key);
     const at = this.now();
@@ -590,13 +503,11 @@ export class Store {
       .run(key, author, message, at, at);
   }
 
-  /** A write on the ticket: its open run, if any, was heard from now. */
   touchRun(key: string): void {
     this.writable(key);
     this.db.prepare("UPDATE runs SET last_heard_at = ? WHERE ticket_key = ? AND ended_at IS NULL").run(this.now(), key);
   }
 
-  /** The open run passes to `author`, as a new session resumes the work. */
   passRun(key: string, author: string): void {
     this.writable(key);
     this.db
@@ -604,7 +515,6 @@ export class Store {
       .run(author, this.now(), key);
   }
 
-  /** End the open run, if any. A `moved` run keeps the column its ticket went to. */
   endRun(key: string, how: RunEnding, to: Status | null = null): void {
     this.writable(key);
     this.db
@@ -612,7 +522,6 @@ export class Store {
       .run(this.now(), how, to, key);
   }
 
-  /** A ticket known to exist, such as one this transaction just wrote. */
   requireTicket(key: string): Ticket {
     const ticket = this.getTicket(key);
     if (!ticket) throw new Error(`ticket ${key} is missing`);
@@ -624,18 +533,12 @@ export class Store {
     return row ? this.toTicket(row) : null;
   }
 
-  /**
-   * A project's tickets in every sprint, each carrying its sprint: its todos'
-   * (no number) first by key, then its briefs' by number. Sync acts on the
-   * active sprint's only, and needs the rest to leave them be.
-   */
   projectTickets(project: string): Ticket[] {
     return (
       this.db.prepare("SELECT * FROM tickets WHERE project = ? ORDER BY number, key").all(project) as TicketRow[]
     ).map((row) => this.toTicket(row));
   }
 
-  /** Replace a ticket's labels. The project is its project tag, never a label. */
   setTags(key: string, project: string, tags: readonly string[]): void {
     this.writable(key);
     const labels = [...new Set(tags.map((tag) => tag.trim()).filter((tag) => tag && tag !== project))];
@@ -644,17 +547,6 @@ export class Store {
     for (const tag of labels) insert.run(key, tag);
   }
 
-  /**
-   * `tag` and `untag`: add `add` and take off `remove`, recording a tag event
-   * for each one that really changes, by `author`. The project's name is never
-   * a tag. It leaves the open run as it was, so a pass that tags many tickets
-   * cannot make a stale run look fresh. Null when it would leave the ticket
-   * with more than `max` tags, which changes nothing.
-   *
-   * The one write a closed sprint's ticket takes: tags only group tickets,
-   * and the owner wants the old work grouped too. It changes no column of the
-   * ticket, so the frozen record stays as it was.
-   */
   changeTags(
     key: string,
     project: string,
@@ -681,19 +573,12 @@ export class Store {
     return { added: added.sort(), removed: removed.sort() };
   }
 
-  /** Every tag change on the ticket, oldest first. */
   tagEvents(key: string): TagEvent[] {
     return this.db
       .prepare("SELECT tag, change, author, at FROM tag_events WHERE ticket_key = ? ORDER BY id")
       .all(key) as TagEvent[];
   }
 
-  /**
-   * A new ticket, in the active sprint: a brief's in To Do, a todo's (no
-   * number) in Backlog, and a blocked brief's in Backlog too, since it waits
-   * on its condition. The schema holds that a ticket with no number is in
-   * Backlog.
-   */
   insertTicket(fields: {
     key: string;
     project: string;
@@ -731,13 +616,11 @@ export class Store {
     this.addHistory(fields.key, null, status, fields.author, fields.via);
   }
 
-  /** Remove a ticket with its labels, comments and history. Only sync does, for a todo that is gone. */
   deleteTicket(key: string): void {
     this.writable(key);
     this.db.prepare("DELETE FROM tickets WHERE key = ?").run(key);
   }
 
-  /** Update the fields given; bumps `updated_at`. A `blockedBy` of null clears the condition. */
   updateTicket(
     key: string,
     fields: Partial<{
@@ -765,7 +648,6 @@ export class Store {
       .run(...set.map(([, value]) => value), key);
   }
 
-  /** Change the status and record it. The caller has already decided it is allowed. */
   setStatus(key: string, from: Status, to: Status, author: string, via: "move" | "sync"): void {
     this.writable(key);
     const at = this.now();
@@ -820,11 +702,6 @@ export class Store {
     );
   }
 
-  /**
-   * A move through the table: check it, change the status, record the
-   * history, and keep the message as a comment with the row's role. A move
-   * out of In Progress ends the open run as `moved`; a move into it opens one.
-   */
   move(
     key: string,
     to: Status,
@@ -842,7 +719,6 @@ export class Store {
       const check = checkMove(ticket.status, to, message);
       if (!check.ok) return { ok: false as const, check };
       const body = message?.trim();
-      // The run's last write is the move that ends it; a move into In Progress opens the next.
       const open = ticket.status === "in_progress" ? this.openRun(key) : null;
       if (open) {
         this.touchRun(key);
@@ -864,12 +740,6 @@ export class Store {
     })();
   }
 
-  /**
-   * `start`: To Do or Blocked moves to In Progress through the table, which
-   * opens a run. A ticket already In Progress is a resume, recorded as a
-   * comment: a run opens if none is, or the open run passes to this author
-   * (`passedFrom` is the run as it stood), or this author's is heard from.
-   */
   start(
     key: string,
     message: string | undefined,
@@ -928,12 +798,6 @@ export class Store {
     })();
   }
 
-  /**
-   * `release`: end the open run without a move, for an agent that was
-   * stopped. The ticket stays In Progress, and a comment says the run ended
-   * unfinished and why. The run comes back with what it still held. Null
-   * when the ticket has no open run.
-   */
   release(
     key: string,
     message: string,
@@ -954,12 +818,6 @@ export class Store {
     })();
   }
 
-  /**
-   * The board: the active sprint, one lane per project with anything
-   * visible, alphabetically. Hidden tickets never show; Done ones only for
-   * `doneDays` after they got there. With `tag`, only tickets carrying that
-   * label.
-   */
   board(doneDays: number, tag?: string): Lane[] {
     const cutoff = this.doneCutoff(doneDays);
     const rows = this.db
@@ -980,13 +838,6 @@ export class Store {
     return lanes;
   }
 
-  /**
-   * The older Done page: the active sprint's Done tickets, not hidden, that
-   * got there before the cutoff `olderThanDays` back. The board keeps those at or after the same
-   * cutoff, so with the same days a ticket is on one of the two, never both.
-   * By project as the board orders its lanes, newest Done first in each.
-   * With `tag`, only tickets carrying that label.
-   */
   olderDone(olderThanDays: number, tag?: string): Ticket[] {
     const rows = this.db
       .prepare(
@@ -1001,7 +852,6 @@ export class Store {
     return rows.map((row) => this.toTicket(row));
   }
 
-  /** The instant `days` back from now that splits the board's Done from the older Done page. */
   private doneCutoff(days: number): string {
     return new Date(this.clock().getTime() - days * 24 * 60 * 60 * 1000).toISOString();
   }

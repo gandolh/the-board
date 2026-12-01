@@ -6,12 +6,6 @@ import { COUNT, EMPTY, MAIN } from "./looks";
 import { BottomBar, TopBar } from "./TopBar";
 import { usePolling } from "./usePolling";
 
-/**
- * Blocked by: the tickets waiting on a condition outside the work, which the board does not draw.
- * It reads the board's own response, so it is the active sprint's tickets, and lists them as
- * `brief-board blocked` does. A row opens the board's detail panel; the tag filter works here as
- * it does on the board.
- */
 export function BlockedPage({ tag, onTag }: { tag: string; onTag: (tag: string) => void }) {
   const board = usePolling(fetchBoard);
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -40,11 +34,6 @@ export function BlockedPage({ tag, onTag }: { tag: string; onTag: (tag: string) 
   );
 }
 
-/**
- * The list itself: the tickets carrying `tag` (all of them without one) that wait on a condition,
- * under the CLI's summary line, a section per condition with its count and a row per ticket with its
- * key, its project and its title. With none, it says so.
- */
 export function BlockedList({
   tickets: all,
   tag,

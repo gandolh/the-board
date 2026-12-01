@@ -2,21 +2,12 @@ import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { useRef, type ReactNode } from "react";
 
 export interface PanelProps {
-  /** The panel's name for screen readers until its `PanelTitle` is on screen. */
   label: string;
-  /** What sits beside the close button, at the top. */
   top?: ReactNode;
   onClose: () => void;
   children?: ReactNode;
 }
 
-/**
- * The board's side panel: a non-modal dialog that stays mounted while it is
- * shown. The board behind it stays usable, only Escape or the close button
- * dismiss it (a click on another card switches the ticket instead), and focus
- * goes to the close button on open and back to the card on close. Under 720 px
- * it is a sheet on the bottom edge, with the top of the screen dimmed above it.
- */
 export function Panel({ label, top, onClose, children }: PanelProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   return (
@@ -29,7 +20,6 @@ export function Panel({ label, top, onClose, children }: PanelProps) {
       }}
     >
       <BaseDialog.Portal>
-        {/* The phone's sheet leaves the top of the screen showing, dimmed. It only dims: the board stays usable. */}
         <div
           className="pointer-events-none fixed inset-x-0 top-0 z-9 hidden h-19 bg-scrim/55 dark:bg-scrim/60 phone:block"
           aria-hidden="true"
@@ -59,7 +49,6 @@ export function Panel({ label, top, onClose, children }: PanelProps) {
   );
 }
 
-/** The panel's heading. Once it is on screen it names the panel, in place of the label. */
 export function PanelTitle({ className, children }: { className?: string; children: ReactNode }) {
   return <BaseDialog.Title className={className}>{children}</BaseDialog.Title>;
 }

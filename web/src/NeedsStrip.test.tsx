@@ -15,7 +15,6 @@ const need = (kind: Need["kind"], key: string): Need => ({
   since: "2026-11-06T10:00:00.000Z",
 });
 
-/** The strip's radios in order: their text and `aria-checked`. */
 const radios = (html: string) =>
   [...html.matchAll(/<span ([^>]*role="radio"[^>]*)>([^<]+)<\/span>/g)].map((m) => ({
     text: m[2],

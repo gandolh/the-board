@@ -10,12 +10,10 @@ import type { FastifyPluginAsyncZod } from "@fastify/type-provider-zod";
 import type { Store } from "../../db/store.js";
 import { ApiError, BAD_TICKET_KEY, noRunToHold, notFound, syncOwned } from "../../lib/api-error.js";
 
-/** What this feature takes from the app's context. */
 interface RunOptions {
   store: Store;
 }
 
-/** The open runs, and what a run holds: ports, pids, containers and paths an agent started. */
 export const runRoutes: FastifyPluginAsyncZod<RunOptions> = async (app, { store }) => {
   app.get("/api/runs", { schema: { response: { 200: runsResponseSchema } } }, () => ({ runs: store.openRuns() }));
 

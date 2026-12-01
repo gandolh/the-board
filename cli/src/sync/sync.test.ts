@@ -18,11 +18,6 @@ import {
 import { findProjects, projectsDir, readProject, readProjects, readTodos } from "./read.js";
 
 const FIXTURES = fileURLToPath(new URL("../../test/fixtures/projects/", import.meta.url));
-/**
- * Group folders: a flat project beside them, one a group folder down, an empty
- * group, a corpus inside a grouped repo and a repo in a plain folder (both at
- * depth three, each with a board-name), one too deep, one under a dot-directory.
- */
 const GROUPED = fileURLToPath(new URL("../../test/fixtures/grouped/", import.meta.url));
 
 describe("brief titles", () => {

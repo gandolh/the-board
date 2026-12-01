@@ -7,12 +7,6 @@ import { BottomBar, TopBar } from "./TopBar";
 import { day, when } from "./time";
 import { usePolling } from "./usePolling";
 
-/**
- * Older Done: the Done tickets the board no longer shows, those that reached
- * Done more than `DEFAULT_DONE_DAYS` days ago. Polled like the board, read
- * only like the board, and a row opens the board's detail panel. The tag
- * filter works here as it does on the board, on the tickets this page polled.
- */
 export function DonePage({ tag, onTag }: { tag: string; onTag: (tag: string) => void }) {
   const done = usePolling(fetchDone);
   const [openKey, setOpenKey] = useState<string | null>(null);
@@ -44,14 +38,6 @@ export function DonePage({ tag, onTag }: { tag: string; onTag: (tag: string) => 
   );
 }
 
-/**
- * The list itself: the tickets carrying `tag` (all of them without one), a
- * group per project in the order they come (the API's: projects
- * alphabetical, newest Done first in each), a row per ticket with its key,
- * title and the day it reached Done. With nothing to list, it says why.
- * `projectHeading` is the level of each project's heading: an `h4` where the
- * list sits under a heading of its own, as a sprint's does.
- */
 export function DoneList({
   tickets: all,
   tag,

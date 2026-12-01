@@ -16,7 +16,6 @@ import { MarkdownText } from "./MarkdownText";
 import { runEnding, runLine } from "./runs";
 import { when } from "./time";
 
-/** A status's chip, as whole class strings so Tailwind sees them: its colour on the page's surface, edged in it. */
 const STATUS_CHIP: Record<Status, string> = {
   backlog: "border-backlog text-backlog",
   todo: "border-todo text-todo",
@@ -27,7 +26,6 @@ const STATUS_CHIP: Record<Status, string> = {
   done: "border-done text-done",
 };
 
-/** A comment's role badge: the colour of the status the role belongs to, on its wash where there is one. */
 const ROLE_BADGE: Record<MessageRole, string> = {
   block_reason: "border-danger bg-danger-wash text-danger",
   test_notes: "border-ready_for_test bg-test-wash text-ready_for_test",
@@ -44,24 +42,10 @@ const roleBadge = (role: MessageRole | null) => {
   return cn(ROLE_BADGE_BASE, tint);
 };
 
-/** The line above a comment: who, what and when. */
 const HEAD = "mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-small font-normal";
 
-/** One section of the panel: a rule above it, and its heading. */
 const SECTION_BOX = "border-t border-line pt-4";
 
-/**
- * A ticket's detail, in a side panel. Read-only: the only buttons copy text
- * (the owner pastes a key into a new session) or close the panel. A todo's
- * ticket names its todo file where a brief's names the brief, and says how it
- * leaves Backlog. It reloads
- * whenever the board does, so it never shows an older state than the cards.
- *
- * A non-modal Base UI dialog, mounted while a ticket is open: the board stays
- * usable beside it, and only Escape or the close button dismiss it, so a click
- * on another card switches the ticket. App keys it by ticket, so each ticket
- * opens fresh: focus goes to the close button, and back to its card on close.
- */
 export function DetailPanel({
   ticketKey,
   refreshedAt,
@@ -92,7 +76,6 @@ export function DetailPanel({
   const run =
     shown && (open || shown.ticket.status === "in_progress") ? runLine(open, refreshedAt ?? new Date()) : null;
   const ended = shown?.runs.filter((candidate) => candidate.endedAt !== null) ?? [];
-  // Open questions first: those are the ones waiting for the owner.
   const questions = shown
     ? [...shown.questions.filter((q) => q.answeredAt === null), ...shown.questions.filter((q) => q.answeredAt !== null)]
     : [];
@@ -293,7 +276,6 @@ export function DetailPanel({
   );
 }
 
-/** A section heading with how many it holds beside it. */
 function SectionHead({ count, children }: { count: number; children: string }) {
   return (
     <div className="mb-2 flex items-baseline gap-2">

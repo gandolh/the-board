@@ -8,12 +8,6 @@ import { navigate } from "./route";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { BottomBar } from "./TopBar";
 
-/**
- * The account page: who is signed in and how, "Link Ward" when the server
- * has Ward and this account has none, and sign-out. Nothing here changes the
- * board; the board only reads (decisions.md). A Ward link comes back here as
- * `?ward=linked` or `?ward_error=…`, which `useWardResult` reads.
- */
 export function AccountPage() {
   const session = useSession();
   const link = useWardLink();

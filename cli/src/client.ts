@@ -31,15 +31,8 @@ import {
 } from "@brief-board/shared";
 import { Rejected, Unreachable } from "./errors.js";
 
-/**
- * How long the board gets before the CLI calls it down. The board may sleep: the
- * first request then waits for it to start (Sablier's `blocking` strategy, about
- * 3.3 s measured on 2026-11-05), so this is ten times that and well under the one
- * minute Sablier holds a request.
- */
 export const DEFAULT_TIMEOUT_MS = 30_000;
 
-/** A refusal from the board, with its error body. */
 export class ApiRejected extends Rejected {
   readonly status: number;
   readonly body: ErrorBody;
@@ -51,10 +44,6 @@ export class ApiRejected extends Rejected {
   }
 }
 
-/**
- * The board turned the CLI's token away (or got none). Exit 3, like a board
- * that can't be reached: the agent tells the owner once and carries on.
- */
 export class TokenRefused extends Error {
   readonly exitCode = 3;
   constructor() {
@@ -64,11 +53,6 @@ export class TokenRefused extends Error {
   }
 }
 
-/**
- * The board's API, as the CLI uses it. A refused or silent connection is
- * `Unreachable`; a 401 is `TokenRefused`; another 4xx is `ApiRejected`. With a
- * token, every request carries `Authorization: Bearer <token>`.
- */
 export class BoardClient {
   readonly url: string;
   private readonly token: string | undefined;
@@ -106,7 +90,6 @@ export class BoardClient {
     const error = parsed as Partial<ErrorBody> | undefined;
     if (res.status === 401 && error?.code === UNAUTHORIZED) throw new TokenRefused();
     if (res.status >= 500 || !error?.code) {
-      // Something answered, but not the board as the contract describes it.
       if (res.status >= 500)
         throw new ApiRejected(res.status, { code: "internal", message: `the board failed (${res.status})` });
       throw new Unreachable(this.url);

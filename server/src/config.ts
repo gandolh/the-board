@@ -3,55 +3,29 @@ import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { wardClientOptionsFromEnv, type WardClientOptions } from "../vendor/ward/ward-auth.js";
 
-/** The repo root. `src/` (tsx in dev) and `dist/` (built) sit at the same depth, so this resolves the same from both. */
 const REPO_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 
-/** Hours without a write on its ticket before a run reads as stale. */
 export const DEFAULT_STALE_HOURS = 4;
 
-/** Where the auth plugin's routes sit as Fastify sees them; the browser reaches them under the API prefix. */
 export const AUTH_ROUTE_PREFIX = "/auth";
 
-/** The Ward callback, under the API prefix: `WARD_OIDC_REDIRECT_URI` is the origin, the prefix, then this. */
 export const WARD_CALLBACK_PATH = `${AUTH_ROUTE_PREFIX}/ward/callback`;
 
-/** The shortest `BRIEF_BOARD_TOKEN` the server accepts: `openssl rand -base64 32` makes 44 characters. */
 export const MIN_TOKEN_LENGTH = 32;
 
-/** The server's settings, read once at startup from the environment (and the repo's `.env`). */
 export interface Config {
   host: string;
   port: number;
-  /** `BRIEF_BOARD_DB` as given, or undefined for the repo's `data/brief-board.sqlite`. */
   dbPath: string | undefined;
-  /** The board's own origin as the browser sees it, bare. Default is the Vite dev server. */
   publicOrigin: string;
-  /** The API prefix as the browser sees it, and the session cookie's path. Default `/brief-board-api`. */
   apiPrefix: string;
-  /** The board's base path, with a trailing slash. Default `/brief-board/` (the web build's `BRIEF_BOARD_BASE`). */
   webBase: string;
-  /**
-   * "Sign in with Ward": the five `WARD_OIDC_*` settings, or `undefined` when
-   * `WARD_OIDC_ISSUER` is unset, and then only local accounts work and the
-   * login page shows no Ward button. `clientKey` is a secret: never log it.
-   */
   ward: WardClientOptions | undefined;
-  /**
-   * `AUTH_TRUSTED_PROXIES`, comma-separated: the peers besides loopback whose
-   * `X-Forwarded-For` the login lockout believes. Empty is right locally; in a
-   * container it is the network the host's proxy reaches it from.
-   */
   trustedProxies: string[];
-  /**
-   * `BRIEF_BOARD_TOKEN`: the CLI's shared secret. Unset, the CLI is shut out
-   * and only a signed-in browser reads the board. A secret: never log it.
-   */
   token: string | undefined;
-  /** `BRIEF_BOARD_STALE_HOURS`: hours without a write on its ticket before a run reads as stale. Default 4. */
   staleHours: number;
 }
 
-/** The environment cannot run the server. The message names every variable at fault. */
 export class ConfigError extends Error {
   constructor(message: string) {
     super(message);
@@ -59,7 +33,6 @@ export class ConfigError extends Error {
   }
 }
 
-/** An empty value (`KEY=` copied from `.env.example`) counts as not set. */
 const optional = <T extends z.ZodType>(schema: T) =>
   z.preprocess((value) => (typeof value === "string" && value.trim() === "" ? undefined : value), schema.optional());
 
@@ -104,13 +77,6 @@ function describe(issue: z.core.$ZodIssue): string {
   return issue.message.startsWith(key) ? issue.message : `${key}: ${issue.message}`;
 }
 
-/**
- * The Ward settings, read by the library's own reader so the rules are its
- * (an empty `WARD_OIDC_ISSUER` means off; with it set, the client id, key and
- * redirect URI must be too). On top: the redirect URI must be the callback
- * under the API prefix, where the session cookie and the dev proxy are.
- * Messages never repeat the key.
- */
 function wardSettings(
   env: NodeJS.ProcessEnv,
   apiPrefix: string | undefined,
@@ -135,7 +101,6 @@ function wardSettings(
   return ward;
 }
 
-/** `AUTH_TRUSTED_PROXIES`, comma-separated, blanks dropped. The plugin checks each entry when it registers. */
 function trustedProxies(value: string | undefined): string[] {
   return (value ?? "")
     .split(",")
@@ -143,10 +108,6 @@ function trustedProxies(value: string | undefined): string[] {
     .filter((entry) => entry !== "");
 }
 
-/**
- * The settings from `env`, or a `ConfigError` naming every variable that is
- * wrong. Nothing here talks to Ward: the server starts while Ward is down.
- */
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const problems: string[] = [];
   const parsed = envSchema.safeParse(env);
@@ -169,14 +130,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   };
 }
 
-/** The built board, at the repo root's `web/dist`. */
 export const WEB_DIST = resolve(REPO_ROOT, "web/dist");
 
-/**
- * Load the repo root's `.env` into the environment, for what the environment
- * leaves unset (Ward's local seed writes its `WARD_OIDC_*` values there). No
- * file is fine: on the VPS the container's environment is the settings.
- */
 export function loadEnvFile(): void {
   try {
     process.loadEnvFile(`${REPO_ROOT}.env`);
@@ -185,19 +140,16 @@ export function loadEnvFile(): void {
   }
 }
 
-/** The database file: `BRIEF_BOARD_DB`, else `data/brief-board.sqlite` under the repo root. One rule for the server and the seed. */
 export function resolveDbPath(configured: string | undefined): string {
   return configured ? resolve(configured) : resolve(REPO_ROOT, "data/brief-board.sqlite");
 }
 
-/** The seed command's settings: the username and password it was given, either of which may be empty (a terminal is asked then). */
 export interface SeedConfig {
   username: string;
   password: string;
   dbPath: string;
 }
 
-/** `SEED_USERNAME`, `SEED_PASSWORD` and the database path, from `env`. A password is taken as typed, spaces and all. */
 export function loadSeedConfig(env: NodeJS.ProcessEnv = process.env): SeedConfig {
   return {
     username: env.SEED_USERNAME?.trim() ?? "",

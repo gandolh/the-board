@@ -5,11 +5,6 @@ import { cn } from "./lib/cn";
 import { setNeedsOpen, useNeedsOpen } from "./lib/needsOpen";
 import { usePhone } from "./lib/usePhone";
 
-/**
- * Each kind's look, as whole class strings so Tailwind sees them: the colour of its total in the
- * head line, and of its pill on a row. The pairs: a question is `in_progress` blue, a stale run is
- * `warn`, to test and to deploy are their statuses' colours, blocked is `danger`.
- */
 const KIND_LOOK: Record<NeedKind, { total: string; pill: string; label: string }> = {
   question: { total: "text-in_progress", pill: "border-in_progress text-in_progress", label: "Question" },
   blocked: { total: "text-danger", pill: "border-danger text-danger", label: "Blocked" },
@@ -26,21 +21,10 @@ const KIND_LOOK: Record<NeedKind, { total: string; pill: string; label: string }
   },
 };
 
-/** The rows' id, for the toggle's `aria-controls`. */
 const LIST_ID = "needs-rows";
 
-/** How many rows a phone shows before "Show all N". */
 const PHONE_ROWS = 4;
 
-/**
- * What waits on the owner, above the lanes, as a queue: a head line with one total per kind, in the
- * order the owner reads them ("3 questions · 1 blocked · 2 to test · 7 to deploy"), and a row per
- * need under it (a pill for its kind, the key, the title, the API's own reason). The totals are
- * a `RadioGroup`: each shows only its tickets on the board, the rows of the chosen kind are drawn
- * pressed, and "Show all" shows them all again. A row is no control of its own. On a phone the queue
- * stops at four rows until "Show all N" (a phone is told by `usePhone`). Nothing at all when nothing waits. It only reads, like the
- * rest of the board.
- */
 export function NeedsStrip({
   needs,
   selected,
@@ -55,7 +39,6 @@ export function NeedsStrip({
   const open = useNeedsOpen();
   const groups = groupNeeds(needs);
   if (groups.length === 0) return null;
-  // The rows in the same order as the totals: question first, then the rest.
   const rows = groups.flatMap((group) => group.needs);
   const shown = phone && !expanded ? rows.slice(0, PHONE_ROWS) : rows;
   return (
@@ -152,7 +135,6 @@ export function NeedsStrip({
   );
 }
 
-/** The keys of the tickets one kind holds, or null for no filter (none chosen, or the kind emptied since). */
 export function needKeys(needs: readonly Need[], kind: NeedKind | null): ReadonlySet<string> | null {
   if (!kind) return null;
   const keys = new Set(needs.filter((need) => need.kind === kind).map((need) => need.key));

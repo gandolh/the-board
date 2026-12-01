@@ -158,10 +158,8 @@ describe("the API contract", () => {
   });
 });
 
-/** The kinds of node that make a schema run one way only, which the server's reply encoding cannot undo. */
 const ONE_WAY = new Set(["transform", "pipe", "default", "prefault", "catch"]);
 
-/** Every one-way node under a zod schema, by walking its definition. */
 function oneWayNodes(schema: unknown, seen = new Set<unknown>()): string[] {
   const def = (schema as { _zod?: { def?: Record<string, unknown> } } | null)?._zod?.def;
   if (def === undefined || seen.has(schema)) return [];
@@ -190,8 +188,6 @@ describe("the response schemas", () => {
     expect(responses.length).toBeGreaterThanOrEqual(16);
   });
 
-  // The server's type provider encodes each reply with its schema, and throws on a transform or a
-  // default there: a `.transform()` here would turn every reply into a 500.
   it.each(responses)("%s holds nothing that only decodes", (_name, schema) => {
     expect(oneWayNodes(schema)).toEqual([]);
   });

@@ -13,13 +13,6 @@ import { SprintsPage } from "./SprintsPage";
 import { BottomBar, TopBar } from "./TopBar";
 import { usePolling } from "./usePolling";
 
-/**
- * brief-board in the browser, behind the sign-in gate (`AuthGate.tsx`): the
- * board, older Done, the closed sprints, or the account page. Nothing here writes; the owner
- * asks an agent to make any move (decisions.md). The tag filter is one
- * choice for the board, older Done and the Blocked by page, kept while the owner moves
- * between them.
- */
 export function App() {
   const page = usePage();
   const [tag, setTag] = useState("");
@@ -32,7 +25,6 @@ export function App() {
 
 type LaneTicket = LaneData["tickets"][number];
 
-/** One board, the active sprint's: a lane per project, seven columns, and what needs the owner above them. */
 function BoardPage({ tag, onTag }: { tag: string; onTag: (tag: string) => void }) {
   const board = usePolling(fetchBoard);
   const needs = usePolling(fetchNeeds);

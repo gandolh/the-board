@@ -6,7 +6,6 @@ import { label } from "../format.js";
 
 const BRIEF_DIRS = ["todo", "done", "superseded"] as const;
 
-/** `corpus/briefs/{todo,done,superseded}/<NN>-*.md`, relative to the repo root. */
 export function findBrief(root: string, number: number): string | null {
   for (const dir of BRIEF_DIRS) {
     let names: string[];
@@ -24,7 +23,6 @@ export function findBrief(root: string, number: number): string | null {
   return null;
 }
 
-/** `create <number> --title <t> --summary <s> [--tag <label>]... [--brief <path>]` */
 export async function create(rt: Runtime, args: string[]): Promise<void> {
   const { values, positionals } = rt.parse(args, {
     title: { type: "string" },
@@ -51,9 +49,6 @@ export async function create(rt: Runtime, args: string[]): Promise<void> {
       );
   }
 
-  // The contract's PUT carries no author: a ticket's creation is recorded as
-  // the board's default author. Without --tag it sends no tags, so filing an
-  // existing ticket again keeps the ones `tag` added.
   const { created, ticket } = await rt.client().upsert(key, {
     title: values.title,
     summary: values.summary,

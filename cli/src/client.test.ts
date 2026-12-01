@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { BoardClient, DEFAULT_TIMEOUT_MS } from "./client.js";
 import { Unreachable } from "./errors.js";
 
-/** A board that answers `/api/board` after `delayMs`, or never when `delayMs` is null. */
 async function slowBoard(delayMs: number | null): Promise<{ url: string; server: Server }> {
   const server = createServer((_req, res) => {
     if (delayMs === null) return;

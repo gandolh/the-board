@@ -16,14 +16,6 @@ import type { Context } from "./context.js";
 import { Rejected, Unreachable, UsageError } from "./errors.js";
 import { Runtime } from "./runtime.js";
 
-/**
- * `brief-board`: how agents read and move tickets. It runs inside
- * any project's repo with no setup there. Exit codes: 0 success, 1 a usage
- * mistake, 2 the board (or the local move check) refused, 3 the board is not
- * reachable or refused the token, which an agent reports once and then works
- * on without the board.
- */
-
 const USAGE = `brief-board: track corpus briefs on the board.
 
   create <number> --title <t> --summary <s> [--tag <label>]... [--brief <path>]
@@ -77,7 +69,6 @@ const COMMANDS: Record<string, Command> = {
   guide,
 };
 
-/** Run one invocation and return its exit code. `packageRoot` is the cli package's directory. */
 export async function main(argv: string[], ctx: Context, packageRoot: URL): Promise<number> {
   const [name, ...args] = argv;
   if (!name || name === "help" || name === "--help" || name === "-h") {

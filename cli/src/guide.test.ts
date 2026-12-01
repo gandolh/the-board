@@ -119,8 +119,6 @@ describe("the guide", () => {
   });
 
   it("stays short enough to read before every brief", () => {
-    // 80 until runs, the section for a session that runs other agents, the report lines and holds;
-    // 115 until blocked/ folders; 125 until sprints.
     expect(guide.split("\n").length).toBeLessThanOrEqual(130);
   });
 });

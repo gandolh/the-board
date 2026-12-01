@@ -3,11 +3,6 @@ import type { useWardLink } from "../vendor/ward/ward-auth-react.js";
 import { BUTTON, FIELD } from "./looks";
 import { accountMessage } from "./messages";
 
-/**
- * "Link Ward": the account's password, typed again, and the button that
- * sends the browser to Ward with it. A refusal (a wrong password, too many
- * tries) stays here, beside the field, and the field keeps focus.
- */
 export function LinkWard({ link }: { link: ReturnType<typeof useWardLink> }) {
   const [password, setPassword] = useState("");
   const [missing, setMissing] = useState(false);

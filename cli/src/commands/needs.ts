@@ -11,18 +11,11 @@ const HEADINGS: Record<NeedKind, string> = {
   ready_for_deploy: "Ready for deploy",
 };
 
-/** The first line of a reason, cut to fit one line of the list. */
 function firstLine(text: string): string {
   const line = text.trim().split("\n")[0]?.trim() ?? "";
   return line.length > 100 ? `${line.slice(0, 99)}…` : line;
 }
 
-/**
- * `needs [--project <name>]`: everything waiting on the owner, grouped by
- * kind in the order the owner reads it, oldest first in each: open
- * questions, Blocked tickets, stale runs, Ready for test, Ready for deploy.
- * Exit 0 whether or not anything waits.
- */
 export async function needs(rt: Runtime, args: string[]): Promise<void> {
   const { values, positionals } = rt.parse(args, {});
   if (positionals.length > 0) throw new UsageError("needs takes no arguments: needs [--project <name>]");

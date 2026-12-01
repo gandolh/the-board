@@ -1,10 +1,5 @@
 import type { Page, Route } from "@playwright/test";
 
-/**
- * A made-up board for the browser tests: the data of the approved comps, word for word (almanac-6,
- * wicket-15, shelfmark-31...), served by `page.route` in place of the API, and a clock frozen at
- * 10:30:06 UTC on 11 Nov 2026. Nothing here is a real ticket.
- */
 const NOW = new Date("2026-11-11T10:30:06.000Z");
 export const BASE = "/brief-board/";
 const API = "**/brief-board-api/**";
@@ -285,23 +280,17 @@ function detail(key: string) {
 }
 
 export interface StubOptions {
-  /** Answer the session question as signed out, or fail the board's GETs. */
   signedOut?: boolean;
   apiDown?: boolean;
-  /** An empty board. */
   empty?: boolean;
-  /** Hold the session question open, so the gate's loading state stays on screen. */
   hang?: boolean;
-  /** Hold the board's GETs open, so a page's loading state stays on screen. */
   hangData?: boolean;
-  /** Fail the session question: the gate's "can't be reached" state. */
   sessionDown?: boolean;
 }
 
 const json = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
 
-/** Stub the session and every GET the board makes, and freeze the clock. Call before `page.goto`. */
 export async function stubBoard(page: Page, options: StubOptions = {}): Promise<void> {
   await page.clock.setFixedTime(NOW);
   await page.route(API, async (route) => {

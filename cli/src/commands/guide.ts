@@ -2,13 +2,6 @@ import { readFileSync } from "node:fs";
 import { MOVES, type MessageRole } from "@brief-board/shared";
 import type { Runtime } from "../runtime.js";
 
-/**
- * `guide`: the rules agents follow. Every project's CLAUDE.md
- * points here instead of copying them, so a change to the rules is one edit
- * to `src/guide.md`. The move table is rendered from `shared`, the same table
- * the server enforces, so the guide cannot drift from it.
- */
-
 const ROLE_WORDS: Record<MessageRole, string> = {
   conclusion: "conclusion",
   block_reason: "block reason",
@@ -18,7 +11,6 @@ const ROLE_WORDS: Record<MessageRole, string> = {
   comment: "comment",
 };
 
-/** One line per allowed move, using the status ids `move` takes. */
 export function renderMoves(): string {
   const width = Math.max(...MOVES.map((rule) => `${rule.from} -> ${rule.to}`.length));
   return MOVES.map((rule) => {

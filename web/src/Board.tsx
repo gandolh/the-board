@@ -3,22 +3,6 @@ import { Card } from "./Card";
 import { Collapsible } from "./components/ui/Collapsible";
 import { cn } from "./lib/cn";
 
-/**
- * The board: one status row, Backlog first, with the board-wide count of each status (from 1100 px
- * it is the column header for every lane, sticky at the top of the screen), and a lane per project
- * tag under it. Lanes with open tickets come first, then the rest, each group alphabetical. A lane
- * with nothing open starts collapsed. Tickets waiting on a condition are not drawn (`withoutBlockedBy`). From 1100 px
- * a lane is a band with seven wells hanging from it; a cell holding more than `CELL_CARDS` cards
- * stops at about that many cards' height and scrolls inside (`CELL_LONG`); one holding that many or
- * fewer is as tall as its cards. Below 1100 px the same cells stack: each non-empty status is a
- * heading with its cards, in columns 300 px wide, and the empty ones fold into one line. Nothing
- * scrolls sideways.
- */
-
-/**
- * Each status's colour, as whole class strings so Tailwind sees them: the bar across the top of its
- * total in the status row, its name there, and the bar beside its name in a stacked lane.
- */
 const STATUS_LOOK: Record<Ticket["status"], { bar: string; name: string; tick: string }> = {
   backlog: { bar: "border-t-backlog", name: "text-backlog", tick: "bg-backlog" },
   todo: { bar: "border-t-todo", name: "text-todo", tick: "bg-todo" },
@@ -29,28 +13,17 @@ const STATUS_LOOK: Record<Ticket["status"], { bar: string; name: string; tick: s
   done: { bar: "border-t-done", name: "text-done", tick: "bg-done" },
 };
 
-/**
- * A cell past `CELL_CARDS` cards stops at about five cards' height and scrolls inside, from 1100 px
- * (below it a status is a heading with its cards in the page's own flow). The scroll padding keeps a
- * card tabbed to clear of the edge, focus ring included.
- */
 const CELL_LONG =
   "max-h-(--cell-cap) scroll-py-2 overflow-x-hidden overflow-y-auto [scrollbar-width:thin] narrow:max-h-none narrow:overflow-visible";
 
-/** How many cards a cell shows before it scrolls. */
 export const CELL_CARDS = 5;
 
 const isOpen = (ticket: Ticket) => ticket.status !== "done";
 
-/** A cell's cards in the server's order. */
 export function cellTickets(tickets: readonly Ticket[], status: Ticket["status"]): Ticket[] {
   return tickets.filter((ticket) => ticket.status === status);
 }
 
-/**
- * The lanes without the tickets waiting on a condition (`blockedBy`): they show on the Blocked by
- * page, not on the board. A lane left with no ticket at all goes too.
- */
 export function withoutBlockedBy(lanes: readonly LaneData[]): LaneData[] {
   return lanes
     .map((lane) => ({ ...lane, tickets: lane.tickets.filter((ticket) => ticket.blockedBy === null) }))
@@ -73,7 +46,6 @@ export function Board({
 }: {
   lanes: LaneData[];
   now: Date;
-  /** Lanes the owner has flipped from their starting state. */
   toggled: ReadonlySet<string>;
   onToggle: (project: string) => void;
   onOpen: (key: string) => void;
