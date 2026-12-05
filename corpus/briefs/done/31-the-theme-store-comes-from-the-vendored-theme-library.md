@@ -94,6 +94,5 @@ build the boot script with `themeBootScript` and keep their expectations; the "i
   not written by `npm run vendor -- theme brief-board/web`. It is wicket's vendored theme 1.0.0 (wicket's
   `web/vendor/theme/`, written by that script on 2026-12-04), byte for byte, with the README's "Vendored with" line
   naming `brief-board/web`, the one line the script writes per consumer.
-- **Owner steps:** from the libraries checkout, `npm run vendor -- theme brief-board/web` (it refuses a folder holding
-  other files, so move `web/vendor/theme/` aside first), then `git diff --stat web/vendor/theme` here should be
-  empty. Then `node cli.ts brief-board deploy` from the vps-deploy checkout (the web build only).
+- **Owner steps:** from the libraries checkout, `npm run vendor -- theme brief-board/web`, then
+  `git diff --stat web/vendor/theme` here should be empty. Then `node cli.ts brief-board deploy` from the vps-deploy checkout (the web build only).
