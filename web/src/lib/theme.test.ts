@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getTheme, setTheme, THEME_KEY } from "./theme";
+import { themeBootScript } from "../../vendor/theme/theme.js";
+import { getTheme, setTheme } from "./theme";
 
 const fakeDocument = () => ({ documentElement: { dataset: {} as Record<string, string> } });
 const fakeStorage = (stored: Record<string, string> = {}, writes: string[] = []) => ({
@@ -35,7 +36,7 @@ describe("the theme store", () => {
     for (const theme of ["dark", "system", "light"] as const) {
       setTheme(theme);
       expect(doc.documentElement.dataset.theme).toBe(theme);
-      expect(stored[THEME_KEY]).toBe(theme);
+      expect(stored["brief-board.theme"]).toBe(theme);
       expect(getTheme()).toBe(theme);
     }
   });
@@ -57,10 +58,6 @@ describe("the theme store", () => {
 });
 
 describe("the stored choice at start-up", () => {
-  it("keeps the choice under brief-board.theme", () => {
-    expect(THEME_KEY).toBe("brief-board.theme");
-  });
-
   it("prefers brief-board.theme over the bare theme key", async () => {
     const stored = { "brief-board.theme": "light", theme: "dark" };
     const { getTheme: read, writes } = await loadStore(stored);
@@ -105,19 +102,19 @@ describe("the stored choice at start-up", () => {
   });
 });
 
-describe("the boot script in index.html", () => {
-  const source = /<script>([\s\S]*?)<\/script>/.exec(
-    readFileSync(new URL("../../index.html", import.meta.url), "utf8"),
-  )?.[1];
+describe("the boot script", () => {
+  const source = themeBootScript({ app: "brief-board", carryOverBareKey: true });
   const boot = (storage: unknown): string | undefined => {
     const doc = fakeDocument();
-    new Function("localStorage", "document", source ?? "")(storage, doc);
+    new Function("localStorage", "document", source)(storage, doc);
     return doc.documentElement.dataset.theme;
   };
   const key = "brief-board.theme";
 
-  it("is there", () => {
-    expect(source).toBeTruthy();
+  it("comes from the theme library, not an inline script in index.html", () => {
+    expect(readFileSync(new URL("../../index.html", import.meta.url), "utf8")).not.toMatch(
+      /<script(?![^>]*\bsrc=)[^>]*>/,
+    );
   });
 
   it("maps each stored choice to the attribute", () => {

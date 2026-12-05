@@ -74,3 +74,25 @@ All settled. None of them is open.
 
 - Asked 2026-12-02 (owner): shared code gathered as libraries in one repository and vendored as compiled copies.
   The theme library, its options and the five follow-up switches are task 54's and task 59's calls.
+
+## Outcome
+
+Built 2026-12-05. `web/vendor/theme/` holds theme 1.0.0; `web/src/lib/theme.ts` is
+`createThemeStore({ app: "brief-board", carryOverBareKey: true })` from it, with `export type { Theme }`;
+`web/vite.config.ts` adds `themeBoot` with the same options, and `web/index.html` has no inline script. The tests
+build the boot script with `themeBootScript` and keep their expectations; the "is there" case now checks that
+`web/index.html` holds no inline script (a `<script>` without `src`). `THEME_KEY` is gone, the tests use the literal.
+`ThemeSwitch.tsx` is unchanged. `wiki/board-ui.md` says where the store and the boot script come from now.
+
+- **Commits:** 5a21e46 (the code), then the closeout commit.
+- **Checks run:** `npm run check` exit 0 (theme tests 12 of 12); the e2e theme test in `web/e2e/floor.spec.ts`
+  passed unchanged with `npx playwright test` in `web/`; `npm run build -w @brief-board/web`, and the built
+  `web/dist/index.html` has the boot script inside `<head>`; `bash corpus/lint.sh` passed.
+- **Checks skipped:** `brief-board` calls (not reachable from this session). Node here is 22, the repo asks for 24
+  (`npm ci` warned; every check passed).
+- **Deviations:** the `libraries` repository is local to the owner's machine and was not reachable, so the copy was
+  not written by `npm run vendor -- theme brief-board/web`. It is wicket's vendored theme 1.0.0 (wicket's
+  `web/vendor/theme/`, written by that script on 2026-12-04), byte for byte, with the README's "Vendored with" line
+  naming `brief-board/web`, the one line the script writes per consumer.
+- **Owner steps:** from the libraries checkout, `npm run vendor -- theme brief-board/web`, then
+  `git diff --stat web/vendor/theme` here should be empty. Then `node cli.ts brief-board deploy` from the vps-deploy checkout (the web build only).

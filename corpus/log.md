@@ -688,3 +688,11 @@ The owner asked for the look as well as the words. The brief now also runs impec
 ## [2026-12-01] done | Brief 30: Find the AI tells in brief-board's text and look
 
 [Brief 30](briefs/done/30-find-the-ai-tells-in-the-ui-text.md): research only. [ai-tells](wiki/ai-tells.md) holds the findings (words: 4 Change, 2 Owner, 17 Keep; look: detector 2 hits on 47 files, 13 judged, all Keep) and [the todo](todos/unslop-the-ui.md) holds the four Change rows for the owner's go. Nothing outside `corpus/` changed.
+
+## [2026-12-05] done | Brief 31: the theme store comes from the vendored theme library
+
+[Brief 31](briefs/done/31-the-theme-store-comes-from-the-vendored-theme-library.md): `web/vendor/theme/` holds theme
+1.0.0, `theme.ts` is its store with `{ app: "brief-board", carryOverBareKey: true }`, and the boot script comes from
+its Vite plugin instead of `index.html`. Same key, same switch, light on a first visit; the e2e theme test passed
+unchanged. The copy is wicket's, as the libraries repository was not reachable; the owner re-vendors to confirm it.
+Web build only. The board was not updated because brief-board was not available in this session.

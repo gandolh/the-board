@@ -100,13 +100,16 @@ reset took from react-markdown's elements.
 
 Light, Dark and System are a `RadioGroup` on the account page
 (`ThemeSwitch.tsx`), kept in `localStorage` and never sent to the API, so the
-board still only reads. `web/src/lib/theme.ts` sets `data-theme` on `<html>`; the boot
-script in `web/index.html` does the same before the first paint, light when
-nothing is stored. `color-scheme` follows the attribute, so System tracks the
+board still only reads. `web/src/lib/theme.ts` is the vendored theme library's store
+(`web/vendor/theme/`, theme 1.0.0, `createThemeStore({ app: "brief-board", carryOverBareKey: true })`) and sets
+`data-theme` on `<html>`; the library's `themeBoot` plugin in `web/vite.config.ts` puts the boot script, built with
+the same options, in the page's `<head>`, where it does the same before the first paint, light when nothing is
+stored. `color-scheme` follows the attribute, so System tracks the
 operating system in CSS, with no listener. The choice is kept under `brief-board.theme`: the board shares one
 `localStorage` with the other apps on the domain, so a bare `theme` would be one setting for all of them. When
 `brief-board.theme` holds nothing valid, the store and the boot script read the bare `theme` once
-(`LEGACY_THEME_KEY`), copy a valid value to `brief-board.theme` and never write or delete the bare key.
+(`LEGACY_THEME_KEY`), copy a valid value to `brief-board.theme` and never write or delete the bare key. The
+vendored copy is never edited: a newer version is vendored over it from the `libraries` repository.
 
 The Needs you queue's open or folded state is kept the same way, on the device only, under `brief-board.needs-open`
 (`"true"` or `"false"`); a first visit or any other value starts it open.
