@@ -1,12 +1,13 @@
 ---
-summary: What an unslop pass would change in brief-board's UI text and look, researched 2026-12-01 (brief 30, nothing changed). The words are nearly clean (4 Change, 2 Owner, 17 Keep of 23 findings; no AI vocabulary, no em dash, no exclamation mark, no emoji, no curly quote). The look is clean (detector 2 hits on 47 files, both Keep; 13 judged findings, 13 Keep, 0 Change, 0 Owner). The Change rows wait in the todo for the owner's go.
-updated: 2026-12-01
+summary: What an unslop pass would change in brief-board's UI text and look, researched 2026-12-01 (brief 30, nothing changed). The words are nearly clean (4 Change, 2 Owner, 17 Keep of 23 findings; no AI vocabulary, no em dash, no exclamation mark, no emoji, no curly quote). The look is clean (detector 2 hits on 47 files, both Keep; 13 judged findings, 13 Keep, 0 Change, 0 Owner). Built 2026-12-05 as brief 32, both owner calls kept.
+updated: 2026-12-05
 ---
 
 # AI tells in brief-board's text and look
 
 Research for [brief 30](../briefs/done/30-find-the-ai-tells-in-the-ui-text.md). Nothing outside `corpus/` changed. The four
-Change findings are in [the todo](../todos/unslop-the-ui.md), which waits for the owner's go. Quoted strings below are
+Change findings are in [the todo](../todos/unslop-the-ui.md). The owner approved them on 2026-12-05 and
+[brief 32](../briefs/done/32-unslop-the-ui.md) built them, keeping both owner calls as recommended. Quoted strings below are
 copied from the source as of 2026-12-01.
 
 ## Summary

@@ -696,3 +696,7 @@ The owner asked for the look as well as the words. The brief now also runs impec
 its Vite plugin instead of `index.html`. Same key, same switch, light on a first visit; the e2e theme test passed
 unchanged. The copy is wicket's, as the libraries repository was not reachable; the owner re-vendors to confirm it.
 Web build only. The board was not updated because brief-board was not available in this session.
+
+## [2026-12-05] done | Brief 32: Unslop brief-board's UI text
+
+The owner approved the unslop pass on 2026-12-05, each owner call at its recommendation. Four strings changed: Ward's paused sign-in says Ward "isn't answering right now", the linked note drops "from now on", and the two Backlog notes say "while its todo is open" and "while its brief is in blocked/". "carry the tag" and "Showing what it said at" stay. Web build only. See [briefs/done/32-unslop-the-ui.md](briefs/done/32-unslop-the-ui.md).
