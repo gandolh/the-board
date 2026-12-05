@@ -180,21 +180,21 @@ deployed: one Tailwind stylesheet, the Light / Dark / System switch, `check-base
 is built (2026-11-11), not deployed: features and plugins with a schema on every route, `server.ts` as the entry
 (the container's `CMD` changes), one zod copy, `check-structure` strict.
 No bump brief: `@base-ui/react` is pinned at 1.9.0 and the lockfile resolves it.
-The rest of this list is built: [08, a ticket knows the run that works it](../briefs/done/08-a-ticket-knows-the-run-that-works-it.md),
-[09, the hand-back goes on the board](../briefs/done/09-the-hand-back-goes-on-the-board.md),
-[10, a run shows how long it took](../briefs/done/10-a-run-shows-how-long-it-took.md)
-and [11, one list of what needs the owner](../briefs/done/11-one-list-of-what-needs-the-owner.md)
-are built (2026-11-06), merged into main the same day.
-[12, a run lists what it holds](../briefs/done/12-a-run-lists-what-it-holds.md)
-is built (2026-11-06).
-[13, @fastify/static moves to 10.1.9](../briefs/done/13-fastify-static-moves-to-10-1-9.md)
-is built (2026-11-07, at 10.1.10).
-[14, a blocked brief or todo waits in Backlog](../briefs/done/14-a-blocked-brief-or-todo-waits-in-backlog.md)
-is built (2026-11-07); 08 to 14 are deployed (confirmed 2026-11-09).
+The rest of this list is built: [08, a ticket knows the run that works
+it](../briefs/done/08-a-ticket-knows-the-run-that-works-it.md), [09, the hand-back goes on the
+board](../briefs/done/09-the-hand-back-goes-on-the-board.md), [10, a run shows how long it
+took](../briefs/done/10-a-run-shows-how-long-it-took.md) and [11, one list of what needs the
+owner](../briefs/done/11-one-list-of-what-needs-the-owner.md) are built (2026-11-06), merged into main the same day.
+[12, a run lists what it holds](../briefs/done/12-a-run-lists-what-it-holds.md) is built (2026-11-06). [13,
+@fastify/static moves to 10.1.9](../briefs/done/13-fastify-static-moves-to-10-1-9.md) is built (2026-11-07, at 10.1.10).
+[14, a blocked brief or todo waits in Backlog](../briefs/done/14-a-blocked-brief-or-todo-waits-in-backlog.md) is built
+(2026-11-07); 08 to 14 are deployed (confirmed 2026-11-09).
 [15, a long cell scrolls and older Done gets a page](../briefs/done/15-a-long-cell-scrolls-and-older-done-gets-a-page.md)
 is built (2026-11-09), not deployed.
 [27, the colour mode is kept under brief-board's own key](../briefs/done/27-the-colour-mode-is-kept-under-its-own-key.md)
 is built (2026-11-26), not deployed: `brief-board.theme`, the old bare `theme` read once; web build only.
+[31, the theme store comes from the vendored theme library](../briefs/done/31-the-theme-store-comes-from-the-vendored-theme-library.md)
+is built (2026-12-05), not deployed: theme 1.0.0 vendored, the boot script from its Vite plugin; web build only.
 
 ## Todos
 
