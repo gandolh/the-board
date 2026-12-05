@@ -64,7 +64,7 @@ export function AccountPage() {
 
         {result.result === "linked" && (
           <p className={cn("my-3.5", NOTICE)} role="status">
-            Ward is linked. You can sign in with it from now on.
+            Ward is linked. You can sign in with it.
           </p>
         )}
         {failure && (

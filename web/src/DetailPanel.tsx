@@ -151,11 +151,12 @@ export function DetailPanel({
           {shown.ticket.status === "backlog" &&
             (shown.ticket.number === null ? (
               <p className="text-ink-muted">
-                Sync keeps this ticket to its todo. It leaves Backlog when the todo is promoted to a brief.
+                Sync keeps this ticket while its todo is open. It leaves Backlog when the todo is promoted to a brief.
               </p>
             ) : (
               <p className="text-ink-muted">
-                Sync keeps this ticket to its brief in blocked/. It leaves Backlog when the brief goes back to todo/.
+                Sync keeps this ticket while its brief is in blocked/. It leaves Backlog when the brief goes back to
+                todo/.
               </p>
             ))}
 

@@ -47,7 +47,7 @@ export function wardSignInMessage(error: AuthError): string {
 export function sessionReasonMessage(reason: string | undefined): string | null {
   switch (reason) {
     case "ward_unavailable":
-      return "Ward is unreachable right now, so your Ward sign-in has paused. Sign in with your password.";
+      return "Ward isn't answering right now, so your Ward sign-in has paused. Sign in with your password.";
     case "ward_session_ended":
       return "Your Ward session ended. Sign in again.";
     case "ward_misconfigured":
