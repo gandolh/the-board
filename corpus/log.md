@@ -700,3 +700,7 @@ Web build only. The board was not updated because brief-board was not available 
 ## [2026-12-05] done | Brief 32: Unslop brief-board's UI text
 
 The owner approved the unslop pass on 2026-12-05, each owner call at its recommendation. Four strings changed: Ward's paused sign-in says Ward "isn't answering right now", the linked note drops "from now on", and the two Backlog notes say "while its todo is open" and "while its brief is in blocked/". "carry the tag" and "Showing what it said at" stay. Web build only. See [briefs/done/32-unslop-the-ui.md](briefs/done/32-unslop-the-ui.md).
+
+## [2026-12-11] done | Brief 33: dependency install scripts run only when approved
+
+1ec3129. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. root: approved `better-sqlite3@13.0.3`; denied `esbuild`. See [the brief](briefs/done/33-house-style-1-7-0-install-scripts-run-only-when-approved.md).
