@@ -704,3 +704,7 @@ The owner approved the unslop pass on 2026-12-05, each owner call at its recomme
 ## [2026-12-11] done | Brief 33: dependency install scripts run only when approved
 
 1ec3129. house-style 1.7.0: `npm ci` fails on an install script `package.json` has not reviewed. root: approved `better-sqlite3@13.0.3`; denied `esbuild`. See [the brief](briefs/done/33-house-style-1-7-0-install-scripts-run-only-when-approved.md).
+
+## [2026-12-12] todo | Brief 34 filed: security updates: Node 24.24.0, SQLite and the request parser
+
+The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. brief-board's image runs a Node two security releases old, and `npm audit` reports 12 findings. [Brief 34](briefs/todo/34-security-updates-node-24-24-0-sqlite-and-the-request-parser.md) has the versions, the reasons and the checks. The new versions were only resolved in a copy of the lockfile; nothing was installed or changed here.
