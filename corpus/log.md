@@ -711,8 +711,12 @@ The owner asked for an audit of every dependency, not only npm's, with upgrades 
 
 ## [2026-12-12] todo | Brief 35 filed: Node 26.15.0 and npm 11.21.3
 
-The owner asked to move every repo to Node 26, and npm with it. [Brief 35](briefs/todo/35-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md) has the files and the versions; it comes after Brief 34. npm 11.21.3 comes with Node 26, and npm 12 waits for Node 27. A trial run in a container passed. No code or version changed here.
+The owner asked to move every repo to Node 26, and npm with it. [Brief 35](briefs/done/35-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md) has the files and the versions; it comes after Brief 34. npm 11.21.3 comes with Node 26, and npm 12 waits for Node 27. A trial run in a container passed. No code or version changed here.
 
 ## [2026-12-14] done | Brief 34: security updates
 
 Built in 162247e, 3837a78 and 121abe6. house-style 1.9.0, `better-sqlite3` 13.2.0, the request parser and glob/minimatch moved in the lockfile, image Node 24.24.0. `npm audit` 0 (was 12); 414 tests in 36 files. Owner step: deploy `brief-board`, with Brief 35. See [the brief](briefs/done/34-security-updates-node-24-24-0-sqlite-and-the-request-parser.md).
+
+## [2026-12-14] done | Brief 35: Node 26.15.0 and npm 11.21.3
+
+Built in 8422bbb. `.nvmrc`, `engines`, `@types/node` 26.6.12 and the image on Node 26.15.0. `npm ci` and `npm run check` pass on it, 414 tests as before Brief 34's count. Owner step: deploy `brief-board`, with Brief 34. See [the brief](briefs/done/35-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md).

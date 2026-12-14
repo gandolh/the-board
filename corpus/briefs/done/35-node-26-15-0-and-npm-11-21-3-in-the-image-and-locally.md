@@ -66,3 +66,11 @@ All settled. None is open.
 - The controller's image build passes, the container answers its health check, and `node --version` in it says v26.15.0.
 - The outcome names the owner step: deploy `brief-board`, once for this and Brief 34 together.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+Built in 8422bbb. `.nvmrc` says 26.15.0; the image's three stages use `node:26.15.0-alpine`; `engines` is `node >=26` and `npm >=11.21.3`; `@types/node` is 26.6.12 (the lockfile moved `undici-types` with it, nothing else). README and `docs/getting-started.md` say Node 26. `nvm exec npm --version` at the root prints "Running node v26.15.0 (npm v11.21.3)".
+
+**Checks run (Node 26.15.0, npm 11.21.3):** `npm ci` and `npm run check`, both exit 0. 414 tests in 36 files, the same as Brief 34's 414 in 36. No test hit the `localStorage` break, so the Vitest config has no `--no-experimental-webstorage` option. No app source changed. On the machine's default Node 24.22.1 the linked `brief-board show` still prints a ticket.
+**Checks skipped:** the image build, its health check and `node --version` in it (the controller's step).
+**Owner step:** from the vps-deploy checkout, `node cli.ts brief-board server`, once for Brief 34 and 35 together.
