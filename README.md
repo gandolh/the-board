@@ -39,7 +39,7 @@ brief-board list
 
 ## Run it locally
 
-Requires Node 24 or later.
+Requires Node 26 or later.
 
 ```bash
 npm install
