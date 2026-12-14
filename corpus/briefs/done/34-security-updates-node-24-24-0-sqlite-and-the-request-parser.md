@@ -71,3 +71,12 @@ All settled. None is open.
 - The controller's image build passes, its container answers its health check, and `node --version` in it says v24.24.0.
 - The outcome names the owner step: deploy `brief-board`.
 - `bash corpus/lint.sh` is clean.
+
+## Outcome (2026-12-14)
+
+Built in 162247e (house-style 1.9.0, `eslint` 10.17.0, `typescript-eslint` 8.75.0), 3837a78 (`better-sqlite3` 13.2.0, the lockfile) and 121abe6 (image Node 24.24.0). The lockfile now holds `fast-uri` 3.1.9 and 4.2.4, `glob` 14.0.9, `minimatch` 11.0.13 and `cross-spawn` 7.1.2. SQLite in the binding reports 3.54.1. `npm install-scripts deny better-sqlite3` replaced the old `better-sqlite3@13.0.3: true` line; `npm ci` passes with install scripts blocked. No app source changed. The newer lint finds nothing new (24 warnings, as before). No dated doc line named 24.22.1.
+
+**npm audit:** root 0 (was 12).
+**Tests (full check, exit 0):** 414 tests in 36 files: cli 97 in 4, server 156 in 14, shared 86 in 6, web 75 in 12. Brief 35 compares to this.
+**Checks skipped:** the image build, its health check and `node --version` in it (the controller's step). A `brief-board sync` against the new build was not run; the ticket moves in this run went through the board.
+**Owner step:** from the vps-deploy checkout, `node cli.ts brief-board server`, once for Brief 34 and 35 together.

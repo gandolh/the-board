@@ -143,9 +143,8 @@ from 2026-10-13. Brief numbering restarted at 01 on 2026-11-02 (see
 - `scripts/seed-demo.ts` sends no `Authorization` header, so since the
   CLI's token (2026-11-02) the board refuses it with a 401. Found while
   walking brief 15 on 2026-11-09; that walk used a scratch seed instead.
-- `npm audit` lists `fast-uri` under Fastify (moderate) and `minimatch`
-  through eslint (moderate, dev only). The zod finding closed on 2026-11-11
-  with zod 4.6.7 (brief 19). No todo yet; see brief 13's outcome.
+- `npm audit` reports 0 since 2026-12-14 (brief 34: fast-uri, glob, minimatch and
+  cross-spawn moved in the lockfile, eslint 10.17.0). The zod finding closed on 2026-11-11.
 
 ## First sync
 

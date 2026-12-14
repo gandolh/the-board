@@ -707,8 +707,12 @@ The owner approved the unslop pass on 2026-12-05, each owner call at its recomme
 
 ## [2026-12-12] todo | Brief 34 filed: security updates: Node 24.24.0, SQLite and the request parser
 
-The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. brief-board's image runs a Node two security releases old, and `npm audit` reports 12 findings. [Brief 34](briefs/todo/34-security-updates-node-24-24-0-sqlite-and-the-request-parser.md) has the versions, the reasons and the checks. The new versions were only resolved in a copy of the lockfile; nothing was installed or changed here.
+The owner asked for an audit of every dependency, not only npm's, with upgrades where there is a known fault, the end of support or a fix we need. brief-board's image runs a Node two security releases old, and `npm audit` reports 12 findings. [Brief 34](briefs/done/34-security-updates-node-24-24-0-sqlite-and-the-request-parser.md) has the versions, the reasons and the checks. The new versions were only resolved in a copy of the lockfile; nothing was installed or changed here.
 
 ## [2026-12-12] todo | Brief 35 filed: Node 26.15.0 and npm 11.21.3
 
 The owner asked to move every repo to Node 26, and npm with it. [Brief 35](briefs/todo/35-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md) has the files and the versions; it comes after Brief 34. npm 11.21.3 comes with Node 26, and npm 12 waits for Node 27. A trial run in a container passed. No code or version changed here.
+
+## [2026-12-14] done | Brief 34: security updates
+
+Built in 162247e, 3837a78 and 121abe6. house-style 1.9.0, `better-sqlite3` 13.2.0, the request parser and glob/minimatch moved in the lockfile, image Node 24.24.0. `npm audit` 0 (was 12); 414 tests in 36 files. Owner step: deploy `brief-board`, with Brief 35. See [the brief](briefs/done/34-security-updates-node-24-24-0-sqlite-and-the-request-parser.md).
