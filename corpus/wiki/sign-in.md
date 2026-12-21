@@ -1,5 +1,5 @@
 ---
-summary: How the board decides who gets in, as built 2026-11-02 and moved to ward-auth 0.7.0 on 2026-11-03 and to 1.1.0 on 2026-11-19 (Link Ward asks for the password). The vendored plugin as the one guard, its rename route off; a local account from the seed or Sign in with Ward; the CLI's bearer token; read-only browser sessions (read_only_session); the 401 rewritten into the API's error shape; the settings in config.ts and .env; the login and account pages; and how the local Ward check went.
+summary: How the board decides who gets in, as built 2026-11-02 and moved to ward-auth 0.7.0 on 2026-11-03, to 1.1.0 on 2026-11-19 (Link Ward asks for the password) and to 1.3.0 on 2026-12-21 (the shared sign-in words and form hook). The vendored plugin as the one guard, its rename route off; a local account from the seed or Sign in with Ward; the CLI's bearer token; read-only browser sessions (read_only_session); the 401 rewritten into the API's error shape; the settings in config.ts and .env; the login and account pages; and how the local Ward check went.
 updated: 2026-11-19
 ---
 
@@ -13,8 +13,8 @@ it disagree.
 ## The guard
 
 `server/src/plugins/auth/index.ts` (registered first by `app.ts`) registers the vendored `wardAuth` plugin
-(`server/vendor/ward/`, ward-auth 1.1.0, vendored from `wzd_auth` on
-2026-11-19; 0.7.0 from 2026-11-03, 0.3.1 before, copied from almanac) before any
+(`server/vendor/ward/`, ward-auth 1.3.0, vendored from `wzd_auth` on
+2026-12-21; 1.1.0 from 2026-11-19, 0.7.0 from 2026-11-03, 0.3.1 before, copied from almanac) before any
 route, so no route authenticates itself:
 
 - cookie `brief_board_session`, path `/brief-board-api` (the browser-visible
@@ -70,7 +70,8 @@ needs `http://127.0.0.1:8806`, or the plugin refuses the login as cross-site.
 ## The board's pages
 
 `web/src/AuthGate.tsx` wraps the board on the vendored React hooks
-(`web/vendor/ward/`, the same 1.1.0 copy): loading, the login page when
+(`web/vendor/ward/`, the same 1.3.0 copy; the sign-in words come from its `authMessages("brief-board")`
+in `web/src/messages.ts`, and the login page's form from `useSignInForm`): loading, the login page when
 signed out (the address becomes `/brief-board/login`), the board or the
 account page when signed in. `route.ts` is a three-page router: board,
 `login`, `account`. A 401 from `api.ts` asks the hooks about the session

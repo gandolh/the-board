@@ -28,13 +28,13 @@ describe("Link Ward", () => {
     const error: AuthError = { code: "invalid_credentials" };
     const html = renderToStaticMarkup(<LinkWard link={link({ error })} />);
     expect(html).toContain('aria-invalid="true"');
-    expect(html).toContain(accountMessage(error));
+    expect(html).toContain(accountMessage(error).replace("'", "&#x27;"));
   });
 });
 
 describe("what a refused link says", () => {
   it("names a wrong password", () => {
-    expect(accountMessage({ code: "invalid_credentials" })).toContain("password is wrong");
+    expect(accountMessage({ code: "invalid_credentials" })).toContain("isn't your current password");
   });
   it("says how long to wait", () => {
     expect(accountMessage({ code: "too_many_attempts", retryAfterSeconds: 45 })).toBe(

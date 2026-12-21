@@ -22,7 +22,7 @@ test("Link Ward sends the typed password and shows a refusal beside the field", 
 
   await field.fill("wrong-password");
   await page.getByRole("button", { name: "Link Ward" }).click();
-  await expect(page.getByRole("alert")).toHaveText("That password is wrong. Type your brief-board password again.");
+  await expect(page.getByRole("alert")).toHaveText("That isn't your current password.");
   await expect(field).toBeFocused();
   expect(bodies).toEqual([{ currentPassword: "wrong-password" }]);
 
