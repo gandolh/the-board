@@ -84,3 +84,12 @@ All settled. None is open.
 
 - 2026-12-21, owner: one set of sign-in words for every app, with the app's name in them; a sign-in cancelled
   at Ward reads "Sign-in cancelled.". The form hook and the origin check are task 15's technical calls.
+
+## Outcome (2026-12-21)
+
+Built in 4e55005. ward-auth 1.3.0 is vendored in `server/vendor/ward/` and `web/vendor/ward/` (README names 1.3.0). `web/src/messages.ts` is one line on `authMessages("brief-board")`, no `switch`; `LoginPage.tsx` takes its state from `useSignInForm({ pending, login, onSignedIn: ward.reset })`. The wrong-password sentence on the account page is now "That isn't your current password."; tests changed: `LinkWard.test.tsx` (the sentence, and the rendered-HTML check escapes the apostrophe as `&#x27;`) and `e2e/account.spec.ts`.
+
+**Checks run:** `npm run check` exit 0 (414 tests in 36 files, as before), `npm run build` exit 0, `npm run test:e2e -w @brief-board/web -- account.spec.ts` passes.
+**Deviation:** the hook's result is destructured in `LoginPage.tsx`, not kept as one `form` object: the React compiler lint rule reports "Cannot access refs during render" on every `form.x` read, because the object holds refs.
+**Checks skipped:** image build and health check (the controller's step). Check: sign in page shows, wrong password shows "Wrong username or password.", empty field focuses and marks.
+**Owner step:** from the vps-deploy checkout, `node cli.ts brief-board all`.

@@ -720,3 +720,7 @@ Built in 162247e, 3837a78 and 121abe6. house-style 1.9.0, `better-sqlite3` 13.2.
 ## [2026-12-14] done | Brief 35: Node 26.15.0 and npm 11.21.3
 
 Built in 8422bbb. `.nvmrc`, `engines`, `@types/node` 26.6.12 and the image on Node 26.15.0. `npm ci` and `npm run check` pass on it, 414 tests as before Brief 34's count. Owner step: deploy `brief-board`, with Brief 34. See [the brief](briefs/done/35-node-26-15-0-and-npm-11-21-3-in-the-image-and-locally.md).
+
+## [2026-12-21] done | Brief 36: the sign-in words and the sign-in form come from Ward 1.3.0
+
+Built in 4e55005. ward-auth 1.3.0 vendored in server and web; `messages.ts` is `authMessages("brief-board")`, `LoginPage.tsx` uses `useSignInForm`. One sentence changed: a wrong current password on the account page reads "That isn't your current password.". 414 tests in 36 files. Owner step: `node cli.ts brief-board all` from the vps-deploy checkout. See [the brief](briefs/done/36-the-sign-in-words-and-the-sign-in-form-come-from-ward-1-3-0.md).
