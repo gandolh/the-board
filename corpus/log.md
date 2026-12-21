@@ -724,3 +724,7 @@ Built in 8422bbb. `.nvmrc`, `engines`, `@types/node` 26.6.12 and the image on No
 ## [2026-12-21] done | Brief 36: the sign-in words and the sign-in form come from Ward 1.3.0
 
 Built in 4e55005. ward-auth 1.3.0 vendored in server and web; `messages.ts` is `authMessages("brief-board")`, `LoginPage.tsx` uses `useSignInForm`. One sentence changed: a wrong current password on the account page reads "That isn't your current password.". 414 tests in 36 files. Owner step: `node cli.ts brief-board all` from the vps-deploy checkout. See [the brief](briefs/done/36-the-sign-in-words-and-the-sign-in-form-come-from-ward-1-3-0.md).
+
+## [2026-12-21] done | Brief 37: house-style 1.10.0, the vendored check and fast check
+
+`vendor/house-style/` synced to 1.10.0; `check` and `check:fast` call the vendored runners, and the repo's own `scripts/check.mjs` and `scripts/check-fast.mjs` are gone. The gate's result is unchanged. See [the brief](briefs/done/37-house-style-1-10-0-the-vendored-check-and-fast-check.md).
