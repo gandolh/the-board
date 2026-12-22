@@ -736,3 +736,12 @@ From 8.3.5. GHSA-p4f5-76q4-ffq7 (critical): a dev server reachable from the netw
 ## [2026-12-22] todo | Brief 38 filed: a checked model of tickets and runs, and charts of the main flows
 
 My-personal-skills read this repo for code whose steps can happen in more than one order. What qualifies: tickets and runs. The reading left two suspicions, none run yet. The brief also asks for `docs/user-flows.md` and takes house-style 1.11.0. See [the brief](briefs/todo/38-a-checked-model-of-tickets-and-runs.md).
+
+## [2026-12-22] todo | Briefs 39 to 44 filed: the Rooms page
+
+The owner saw a streamer's pixel-art page of AI agents in office rooms and asked for one here. Research
+([research-agent-rooms.md](wiki/research-agent-rooms.md)) showed that a room per agent would leave 12 of 14 empty, so the
+grill settled on a room per project, a lounge, and characters that walk between them. The design and its decisions are in
+[rooms.md](wiki/rooms.md); Room, Lounge and Visit are in the glossary. Brief 39 draws one room and waits for the
+owner's yes. The page goes live with 41. Brief 81 in my-personal-skills makes the skills report visits after 42. No code
+changed.

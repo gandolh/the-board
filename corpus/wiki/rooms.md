@@ -1,0 +1,80 @@
+---
+summary: The Rooms page as agreed in the grill of 2026-12-22, not built yet (briefs 39 to 44) - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), and the seven owner decisions with what was rejected and why. Read before changing anything about the page. The research behind it is research-agent-rooms.md.
+updated: 2026-12-22
+---
+
+# The Rooms page
+
+Agreed with the owner on 2026-12-22, not built. The briefs are
+[39](../briefs/todo/39-one-finished-room-day-and-night.md),
+[40](../briefs/todo/40-the-rooms-page-a-map-of-every-project.md),
+[41](../briefs/todo/41-the-lounge-and-the-first-two-characters.md),
+[42](../briefs/todo/42-visits-an-agent-on-a-ticket-without-a-run.md),
+[43](../briefs/todo/43-the-other-agents-get-their-gestures.md) and
+[44](../briefs/todo/44-each-project-gets-its-own-object.md), plus brief 81 in my-personal-skills, which makes the
+skills report visits. The page goes live with brief 41. The measurements are in
+[research-agent-rooms.md](research-agent-rooms.md).
+
+## What it is
+
+A page of the board, "Rooms", that shows a small village of angled pixel-art rooms you drag and zoom. Each project with
+a ticket in the active sprint has a room. Idle agents sit in the lounge. When an agent starts a brief, its character
+walks from the lounge to that project's room, works on the room's object, and walks back when the run ends.
+
+The cast is the skills library's 13 agents and the main session, which signs its runs `controller`. An agent whose run
+has any other name is drawn as a plain helper.
+
+## Rules every brief follows
+
+- **Only labels claim facts.** A label says what the board knows: the author, the ticket, how long, when it was last
+  heard from. What a character does with its hands is for show, because the board doesn't know whether an agent is
+  reading or testing.
+- **One figure per open run.** An agent with no open run is drawn once, at its desk in the lounge. An agent with three
+  open runs is drawn three times, in the rooms of those projects.
+- **Walking follows a change the page saw.** On the first load, after the tab was hidden, under reduced motion and
+  while motion is paused, figures are placed where they belong without a walk.
+- **An agent that never reported is never called idle.** Its label says "Never reported".
+- **An empty room shows its last run**: the ticket, how it ended and how long ago.
+- **The page reads, and that is all.** A click opens the detail panel the board already has.
+- **The map is never the only way.** A plain list of agents and projects sits beside it and says the same things.
+- **Motion can be paused**, stops under reduced motion and stops while the tab is hidden.
+
+## Decisions
+
+All 2026-12-22, by the owner in the grill, unless a line says otherwise.
+
+- **It is for fun, and everything on it is true.** Rejected: a status tool, since Needs you and the terminal's agent
+  panel cover most of that; a showpiece, which would need made-up data.
+- **Rooms are projects, with a lounge for idle agents.** Rejected: a room per agent, the first idea. The same kind of
+  agent works in two or more projects in 58% of the minutes when any agent runs, and one room can't show that; it would
+  also leave 12 of 14 rooms empty. Rejected too: projects alone, which leaves the agents no home.
+- **Angled pixel rooms** (2:1, drawn, not 3D). Rejected: front-view rooms, which look flat; true 3D, which loads the
+  most and needs models, or flat figures that look like cardboard.
+- **The main session reports the agents it sends out**, as a visit (brief 42). Rejected: a Claude Code hook, because it
+  carries the agent's type but no ticket, so the page couldn't pick a room; showing only the builder and the main
+  session, because the design team would never be seen working.
+- **An activity is the agent's job done on the project's own object** ("agent job, but specific to the project"). The
+  gesture and the object are separate drawings that combine, so 14 gestures and 29 objects cover every pair. A crate
+  stands in until a project's object is drawn. Rejected: one shared set of activities; activities per project only.
+- **Day and night follow the board's theme.** Rejected: the real clock, which can put a bright scene in a dark board;
+  always night, a dark block in the light theme.
+- **The whole map goes live with a small cast.** The builder and the main session move first; reporting, gestures and
+  objects follow. Rejected: waiting for the whole cast or for every object, which would show last whether the page is
+  fun.
+
+The controller's calls, reported to the owner the same day:
+
+- **The art is our own, stored as text grids.** Rejected: LimeZu's office packs, the closest to the look, because their
+  licence says "You CAN'T resell or distribute the asset to others" and the files would sit in this repo.
+- **The map is ordinary HTML moved by `react-zoom-pan-pinch`** (16 KB gzipped). Rejected: PixiJS (up to 198 KB) and
+  three.js (139 KB), which draw to a canvas and need a second page for the keyboard and screen readers; React Flow
+  (86 KB), whose extra is a minimap this page doesn't need.
+- **The tab is on the desktop header; the phone gets an icon in the header**, because the bottom bar holds five items
+  at 360 px.
+
+## What it changes elsewhere
+
+- "Nothing on the board scrolls sideways" ([decisions.md](decisions.md)) has one exception: the map pans inside its own
+  box. The page around it doesn't scroll sideways.
+- `web/DESIGN.md` allows almost no motion. The Rooms page is the exception, inside the map only.
+- A visit is a new record beside the run. It isn't a run, and it never moves a ticket.
