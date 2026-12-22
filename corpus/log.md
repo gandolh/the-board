@@ -728,3 +728,7 @@ Built in 4e55005. ward-auth 1.3.0 vendored in server and web; `messages.ts` is `
 ## [2026-12-21] done | Brief 37: house-style 1.10.0, the vendored check and fast check
 
 `vendor/house-style/` synced to 1.10.0; `check` and `check:fast` call the vendored runners, and the repo's own `scripts/check.mjs` and `scripts/check-fast.mjs` are gone. The gate's result is unchanged. See [the brief](briefs/done/37-house-style-1-10-0-the-vendored-check-and-fast-check.md).
+
+## [2026-12-22] security | Vite 8.3.8
+
+From . GHSA-p4f5-76q4-ffq7 (critical): a dev server reachable from the network could be made to run code. Only the dev server and the build use Vite, so nothing needs a deploy. `npm run check` and the build pass.
