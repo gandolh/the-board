@@ -158,6 +158,7 @@ brief.
 
 ## Open briefs
 
+[45, `create` finds a blocked brief](../briefs/todo/45-create-finds-a-brief-that-is-blocked.md), not built.
 [38, a checked model of tickets and runs](../briefs/todo/38-a-checked-model-of-tickets-and-runs.md), not built. The
 Rooms page ([rooms.md](rooms.md)), filed 2026-12-22, none built, in this order:
 [39, one finished room](../briefs/todo/39-one-finished-room-day-and-night.md), which the owner approves before the rest;

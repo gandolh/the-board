@@ -745,3 +745,11 @@ grill settled on a room per project, a lounge, and characters that walk between 
 [rooms.md](wiki/rooms.md); Room, Lounge and Visit are in the glossary. Brief 39 draws one room and waits for the
 owner's yes. The page goes live with 41. Brief 81 in my-personal-skills makes the skills report visits after 42. No code
 changed.
+
+## [2026-12-22] todo | Brief 45 filed: an improvements sweep
+
+Agents read this repo on 2026-12-22 for faults, dead code and structure, and each finding was read again in the code
+before it became a brief. Nothing was built.
+
+- [Brief 45](briefs/todo/45-create-finds-a-brief-that-is-blocked.md), create finds a brief that is blocked: the CLI's
+  `create` looked in three of the four brief folders.
