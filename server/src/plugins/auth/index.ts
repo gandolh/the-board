@@ -1,5 +1,6 @@
 import { createHash, timingSafeEqual } from "node:crypto";
 import { UNAUTHORIZED, type ErrorBody } from "@brief-board/shared";
+import type { FastifyRequest } from "fastify";
 import fp from "fastify-plugin";
 import { createWardClient, wardAuth, type Accounts, type WardClientOptions } from "../../../vendor/ward/ward-auth.js";
 import { AUTH_ROUTE_PREFIX } from "../../config.js";
@@ -23,6 +24,14 @@ function isUnder(path: string, prefix: string): boolean {
 
 export function pathOf(url: string): string {
   return url.split("?")[0] ?? "";
+}
+
+const GUARDED_PREFIXES: readonly string[] = ["/api", AUTH_ROUTE_PREFIX];
+
+function guardedPath(request: FastifyRequest): string {
+  const route = request.routeOptions.url;
+  if (route !== undefined && GUARDED_PREFIXES.some((prefix) => isUnder(route, prefix))) return route;
+  return pathOf(request.url);
 }
 
 function digest(value: string): Buffer {
@@ -53,14 +62,14 @@ export const auth = fp<AuthOptions>(
       publicRoutes: PUBLIC_ROUTES,
       allowRename: false,
       isPublic: (request) => {
-        const path = pathOf(request.url);
+        const path = guardedPath(request);
         if (isUnder(path, "/api"))
           return expected !== undefined && bearerMatches(request.headers.authorization, expected);
         if (isUnder(path, AUTH_ROUTE_PREFIX)) return false;
         return true;
       },
       validateSession: (_resolved, request) =>
-        isUnder(pathOf(request.url), "/api") && !SESSION_METHODS.has(request.method)
+        isUnder(guardedPath(request), "/api") && !SESSION_METHODS.has(request.method)
           ? { ok: false, reason: "read_only_session" }
           : { ok: true },
       trustedProxies: options.trustedProxies,
@@ -76,7 +85,7 @@ export const auth = fp<AuthOptions>(
     });
 
     app.addHook("onSend", async (request, reply, payload) => {
-      if (reply.statusCode !== 401 || typeof payload !== "string" || !isUnder(pathOf(request.url), "/api"))
+      if (reply.statusCode !== 401 || typeof payload !== "string" || !isUnder(guardedPath(request), "/api"))
         return payload;
       let body: unknown;
       try {

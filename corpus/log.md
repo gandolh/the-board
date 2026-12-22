@@ -753,3 +753,7 @@ before it became a brief. Nothing was built.
 
 - [Brief 45](briefs/todo/45-create-finds-a-brief-that-is-blocked.md), create finds a brief that is blocked: the CLI's
   `create` looked in three of the four brief folders.
+
+## [2026-12-22] maintenance | The guard reads the matched route
+
+`guardedPath` in `server/src/plugins/auth/index.ts` answers with the route the server matched when that route is under `/api` or `/auth`, and with the request's own path otherwise. The session guard, the read-only rule and the 401 in the API's shape all ask it. 419 tests, up from 414. Owner step: `node cli.ts brief-board all` from vps-deploy; `all` because the page of 2026-12-21 waits for a deploy too.

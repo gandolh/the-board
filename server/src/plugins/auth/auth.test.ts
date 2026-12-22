@@ -1,4 +1,7 @@
 import { generateKeyPairSync } from "node:crypto";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { BoardResponse, ErrorBody, SprintsResponse } from "@brief-board/shared";
 import type { InjectOptions } from "fastify";
@@ -287,6 +290,113 @@ describe("linking Ward", () => {
       );
     } finally {
       await wardApp.close();
+    }
+  });
+});
+
+describe("the guard follows the matched route", () => {
+  const encoded = (path: string) => path.replace(/[^/]/g, (char) => `%${char.charCodeAt(0).toString(16)}`);
+  const upperHex = (path: string) => encoded(path).replace(/%../g, (hex) => hex.toUpperCase());
+  const firstLetter = (path: string) => `/${encoded(path.slice(1, 2))}${path.slice(2)}`;
+
+  const GUARDED = [
+    ["GET", "/api/board"],
+    ["HEAD", "/api/board"],
+    ["GET", "/api/done"],
+    ["GET", "/api/needs"],
+    ["GET", "/api/runs"],
+    ["GET", "/api/questions"],
+    ["GET", "/api/sprints"],
+    ["GET", "/api/sprints/2"],
+    ["POST", "/api/sprints"],
+    ["GET", "/api/tickets/atrium-01"],
+    ["PUT", "/api/tickets/atrium-01"],
+    ["POST", "/api/tickets/atrium-01/moves"],
+    ["POST", "/api/tickets/atrium-01/start"],
+    ["POST", "/api/tickets/atrium-01/release"],
+    ["POST", "/api/tickets/atrium-01/tags"],
+    ["POST", "/api/tickets/atrium-01/comments"],
+    ["POST", "/api/tickets/atrium-01/hold"],
+    ["POST", "/api/tickets/atrium-01/drop"],
+    ["POST", "/api/tickets/atrium-01/questions/1/answer"],
+    ["POST", "/api/sync"],
+  ] as const;
+
+  it("answers a guarded route's own 401 however its path is written", async () => {
+    for (const [method, path] of GUARDED) {
+      const plain = await app.inject({ method, url: path });
+      expect(plain.statusCode, `${method} ${path}`).toBe(401);
+      for (const written of [firstLetter(path), encoded(path), upperHex(path), `${firstLetter(path)}?x=1`]) {
+        for (const url of [written, `/brief-board-api${written}`]) {
+          const res = await app.inject({ method, url });
+          expect(res.statusCode, `${method} ${url}`).toBe(401);
+          expect(res.body, `${method} ${url}`).toBe(plain.body);
+        }
+      }
+    }
+  });
+
+  it("opens nothing for a path that is only close to a route's", async () => {
+    for (const [method, path] of GUARDED) {
+      const last = path.lastIndexOf("/");
+      const letter = firstLetter(path);
+      for (const url of [
+        `${path.slice(0, last)}%2f${path.slice(last + 1)}`,
+        `${firstLetter(path.slice(0, last))}%2F${path.slice(last + 1)}`,
+        letter.replace("%", "%25"),
+        `${letter}/`,
+        `/${letter}`,
+        `${letter.slice(0, last + 2)}/${letter.slice(last + 2)}`,
+      ]) {
+        const res = await app.inject({ method, url });
+        expect([401, 404], `${method} ${url} answered ${res.statusCode}`).toContain(res.statusCode);
+      }
+      const options = await app.inject({ method: "OPTIONS", url: letter });
+      expect([401, 404], `OPTIONS ${letter} answered ${options.statusCode}`).toContain(options.statusCode);
+    }
+  });
+
+  it("reaches the same route with the token", async () => {
+    expect((await call({ url: encoded("/api/board") })).json()).toEqual((await call({ url: "/api/board" })).json());
+  });
+
+  it("keeps a session read-only", async () => {
+    const PASSWORD = "p".repeat(12);
+    await seedUser(accounts, { username: "owner", password: PASSWORD });
+    const login = await app.inject({
+      method: "POST",
+      url: "/auth/login",
+      payload: { username: "owner", password: PASSWORD },
+    });
+    const cookie = String(login.headers["set-cookie"]).split(";")[0] ?? "";
+    expect((await app.inject({ url: encoded("/api/board"), headers: { cookie } })).statusCode).toBe(200);
+    const res = await app.inject({
+      method: "PUT",
+      url: encoded("/api/tickets/atrium-01"),
+      payload: { title: "A", summary: "", briefPath: "corpus/briefs/todo/01-a.md" },
+      headers: { cookie },
+    });
+    expect(res.statusCode).toBe(401);
+    expect(res.json<ErrorBody & { reason?: string }>()).toMatchObject({
+      code: "unauthorized",
+      reason: "read_only_session",
+    });
+    expect((await call({ url: "/api/tickets/atrium-01" })).statusCode).toBe(404);
+  });
+
+  it("keeps health and the page open, and an unknown API path closed", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "brief-board-guard-"));
+    writeFileSync(join(dir, "index.html"), "<title>brief-board</title>");
+    const served = (await buildTestApp({ webDist: dir })).app;
+    try {
+      for (const url of ["/api/health", encoded("/api/health"), "/brief-board/", "/brief-board/login"]) {
+        expect((await served.inject({ url })).statusCode, url).toBe(200);
+      }
+      expect((await served.inject({ url: "/api/nothing-here" })).statusCode).toBe(401);
+      expect((await served.inject({ method: "DELETE", url: "/api/board" })).statusCode).toBe(401);
+    } finally {
+      await served.close();
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 });
