@@ -251,7 +251,11 @@ export const commentRequestSchema = z.object({
 });
 export type CommentRequest = z.infer<typeof commentRequestSchema>;
 
-export const commentResponseSchema = z.object({ comment: commentSchema, questions: z.array(questionSchema) });
+export const commentResponseSchema = z.object({
+  ticket: ticketSchema,
+  comment: commentSchema,
+  questions: z.array(questionSchema),
+});
 export type CommentResponse = z.infer<typeof commentResponseSchema>;
 
 export const startRequestSchema = z.object({

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   MOVES,
+  type CommentResponse,
   type ErrorBody,
   type MoveResponse,
   type NeedsResponse,
@@ -114,6 +115,26 @@ describe("a run of another", () => {
     await post("start", { author: "bo" });
     await post("moves", { to: "ready_for_test", message: "try it", author: "bo" });
     expect((await post("moves", { to: "done", author: "ana" })).statusCode).toBe(200);
+  });
+});
+
+describe("a comment", () => {
+  it("answers with the ticket, its run as it was last heard before this comment", async () => {
+    await ticketIn("p-01", "in_progress");
+    const started = clock.toISOString();
+    setClock(new Date(clock.getTime() + 60 * 60 * 1000));
+    const res = await call({
+      method: "POST",
+      url: "/api/tickets/p-01/comments",
+      payload: { body: "Half done.", author: "ana", questions: ["Tabs too?"] },
+    });
+    expect(res.statusCode).toBe(201);
+    expect(res.json<CommentResponse>()).toMatchObject({
+      comment: { body: "Half done.", author: "ana" },
+      questions: [{ number: 1 }],
+      ticket: { key: "p-01", status: "in_progress", openQuestions: 1, run: { author: "agent", lastHeardAt: started } },
+    });
+    expect((await detail("p-01")).ticket.run?.lastHeardAt).toBe(clock.toISOString());
   });
 });
 

@@ -142,7 +142,7 @@ The rules, for the code as it is:
 |---|---|
 | 1. One open run, only while In Progress | Holds. `no-end` breaks it |
 | 2. A run is ended by its holder, the owner or a sync | Broken, brief 47 |
-| 3. A session that lost its run is told by its next command | Broken, and nobody had suspected it: [brief 48](../todo/48-a-session-that-lost-its-run-is-told.md) |
+| 3. A session that lost its run is told by its next command | Broken, and nobody had suspected it: [brief 48](../done/48-a-session-that-lost-its-run-is-told.md) |
 | 4. A sync never takes a ticket from a session heard in time | Holds, also with a folder it read before the brief moved. `no-wait` breaks it |
 
 A fifth rule was added for the second suspicion, since none of the four speaks of it: a session that takes a run from one

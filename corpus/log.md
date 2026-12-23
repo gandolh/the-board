@@ -764,7 +764,7 @@ before it became a brief. Nothing was built.
 
 ## [2026-12-23] done | Brief 38: a checked model of tickets and runs, and charts of the main flows
 
-house-style 1.11.2 (the newest tag; the brief names 1.11.0), with no new finding. The skill `verify-runs` holds the model: 13 configs, half a minute. Two rules hold: one open run at most, and a sync never takes a live one. Both suspicions are true, and the third fault came out beside them. Each is replayed as an expected failure in `server/src/db/runs.replay.test.ts` and has a brief: [46](briefs/done/46-a-session-without-a-name-gets-its-own.md), two sessions without a name look like one; [47](briefs/done/47-a-move-ends-only-the-run-it-means.md), a move or a release ends another session's run; [48](briefs/todo/48-a-session-that-lost-its-run-is-told.md), a session that lost its run isn't told. `check-models.mjs` is in `check:conventions`. Five charts in `docs/user-flows.md`. No product code changed. See [the brief](briefs/done/38-a-checked-model-of-tickets-and-runs.md).
+house-style 1.11.2 (the newest tag; the brief names 1.11.0), with no new finding. The skill `verify-runs` holds the model: 13 configs, half a minute. Two rules hold: one open run at most, and a sync never takes a live one. Both suspicions are true, and the third fault came out beside them. Each is replayed as an expected failure in `server/src/db/runs.replay.test.ts` and has a brief: [46](briefs/done/46-a-session-without-a-name-gets-its-own.md), two sessions without a name look like one; [47](briefs/done/47-a-move-ends-only-the-run-it-means.md), a move or a release ends another session's run; [48](briefs/done/48-a-session-that-lost-its-run-is-told.md), a session that lost its run isn't told. `check-models.mjs` is in `check:conventions`. Five charts in `docs/user-flows.md`. No product code changed. See [the brief](briefs/done/38-a-checked-model-of-tickets-and-runs.md).
 
 ## [2026-12-23] done | Brief 46: a session without a name gets one of its own
 
@@ -773,3 +773,7 @@ A session that passes no name writes as `agent-` and the first four characters o
 ## [2026-12-23] done | Brief 47: a move ends only the run it means
 
 A move or a release that would end another's run is refused with a 409, `run_of_another`, fresh or stale, until `--of <name>` names the run's author. `start` still takes any run over. This revisits "a run is a record, never a lock" in [decisions.md](wiki/decisions.md). The guide's release is `--of <agent>` now. The CLI is live and the old board ignores `of`. Owner step: `node cli.ts brief-board server` from the vps-deploy checkout. See [the brief](briefs/done/47-a-move-ends-only-the-run-it-means.md).
+
+## [2026-12-23] done | Brief 48: a session that lost its run is told by its next command
+
+`comment`, `hold` and `drop` warn on stderr when the open run is another's, a comment also when none is open, and `start` and `move` when the last run was released. `start` names a stale run it takes over. The exit code stays 0. A comment's answer has the ticket now, its run as it was last heard before the comment. All five rules of `verify-runs` hold, and no finding is open. Owner step: `node cli.ts brief-board server` from the vps-deploy checkout, with 47. See [the brief](briefs/done/48-a-session-that-lost-its-run-is-told.md).

@@ -12,15 +12,13 @@ CONSTANTS
   Named,             \* TRUE: each passes a name of its own (--author or BRIEF_BOARD_AUTHOR).
                      \* FALSE: none does, and the CLI picks one (cli/src/runtime.ts, author)
 
-  \* The code today has these four TRUE.
+  \* The code today has these five TRUE.
   WaitsForFreshRun,  \* a sync leaves a ticket whose run was heard within four hours
   MoveEndsRun,       \* a move out of In Progress ends the open run
   OwnDefaultName,    \* a session that passes no name gets one of its own. FALSE: each is "agent"
   EndsOwnRunOnly,    \* a move or a release by another name than the run's is refused, until --of says
                      \* whose run it means to end (Store.runToEnd)
-
-  \* The code today has this fix FALSE.
-  SaysWhoHolds       \* the answer to every write says so when the open run is not the caller's
+  SaysWhoHolds       \* the answer to every write says so when the open run is not the caller's, or none is open
 
 VARIABLES
   status,  \* tickets.status
@@ -65,7 +63,7 @@ Touch(s) ==
   /\ run' = [run EXCEPT !.stale = FALSE]
   /\ quiet' = (quiet /\ holder # s)
 
-(* Whether an answer to s that has no more to say than today's says that s lost its run. *)
+(* Whether the answer to a write by s says that the open run is another's, or that none is open. *)
 Says(s) == SaysWhoHolds /\ (~Open \/ Theirs(s))
 
 (* s got an answer. told: it says that the run is not (or was not) its own. *)
@@ -101,7 +99,7 @@ StartFrom(s) ==
   /\ UNCHANGED <<brief, read, flags>>
 
 (* `brief-board start` on a ticket In Progress: Store.start opens a run, passes the open one on (passRun) when *)
-(* the name differs, or only freshens it. The CLI warns when the run it took was heard in time.               *)
+(* the name differs, or only freshens it. The CLI warns when it took a run, or found the last one released.   *)
 Resume(s) ==
   /\ status = "in_progress"
   /\ IF ~Open THEN OpenNewRun(s) ELSE run' = [run EXCEPT !.author = Name(s), !.stale = FALSE]
@@ -114,7 +112,8 @@ Resume(s) ==
   /\ quiet' = FALSE
   /\ UNCHANGED <<status, brief, read, wrongEnd, takenInTime>>
 
-(* `brief-board comment`: the comment route calls Store.touchRun and Store.addComment. "comment added". *)
+(* `brief-board comment`: the comment route calls Store.addComment and Store.touchRun. "comment added", and a *)
+(* warning by commentedLines in cli/src/format.ts.                                                            *)
 Comment(s) ==
   /\ s \in began /\ status # "backlog"
   /\ Touch(s)
@@ -123,7 +122,7 @@ Comment(s) ==
   /\ UNCHANGED <<status, brief, read, began, holder, wrongEnd, silentTake, takenInTime>>
 
 (* `brief-board hold` and `drop`: Store.hold and Store.drop write on the open run and freshen it. "the run holds *)
-(* port 5173". With no open run they are refused (Refused).                                                      *)
+(* port 5173", and a warning when the run is another's. With no open run they are refused (Refused).             *)
 Hold(s) ==
   /\ s \in began /\ Open
   /\ Touch(s)
@@ -132,7 +131,7 @@ Hold(s) ==
   /\ UNCHANGED <<status, brief, read, began, holder, wrongEnd, silentTake, takenInTime>>
 
 (* `brief-board move`: Store.move ends the open run, unless it is another's (Refused). The CLI prints the two *)
-(* columns.                                                                                                  *)
+(* columns, and warns when it found the last run released.                                                   *)
 Move(s, to) ==
   /\ s \in began /\ to # "in_progress" /\ <<status, to>> \in Moves
   /\ ~(EndsOwnRunOnly /\ Theirs(s))

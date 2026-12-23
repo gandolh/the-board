@@ -5,8 +5,8 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { app, BEARER, clock, detail, put, setClock, sync, useTestBoard } from "../testing/buildTestApp.js";
 
 // The paths TLC found in the model of tickets and runs (.claude/skills/verify-runs), walked with the real CLI against
-// the real server. Each broken rule is an `it.fails`: it turns red on the day its fix lands, and then loses the
-// `.fails`.
+// the real server. A rule that is found broken gets an `it.fails`: it turns red on the day its fix lands, and then loses
+// the `.fails`.
 
 type Main = (
   argv: string[],
@@ -68,11 +68,11 @@ describe("ana starts the ticket, then bo starts it", () => {
     expect(await whoseRunIsOpen()).toBe("bo");
   });
 
-  it.fails("the answer to ana's comment says that the run is bo's", async () => {
+  it("the answer to ana's comment says that the run is bo's", async () => {
     expect((await ana("comment", TICKET, "-m", "Half done.")).said).toMatch(/\bbo\b/);
   });
 
-  it.fails("the answer to ana's hold says that the run is bo's", async () => {
+  it("the answer to ana's hold says that the run is bo's", async () => {
     expect((await ana("hold", TICKET, "port", "5173")).said).toMatch(/\bbo\b/);
   });
 });
@@ -82,13 +82,13 @@ describe("ana's run ends while ana still works", () => {
     await ana("start", TICKET);
   });
 
-  it.fails("ana is told that the run was released when she starts the ticket again", async () => {
-    await controller("release", TICKET, "-m", "It looked stopped.");
+  it("ana is told that the run was released when she starts the ticket again", async () => {
+    await controller("release", TICKET, "--of", "ana", "-m", "It looked stopped.");
     expect(await whoseRunIsOpen()).toBeNull();
     expect((await ana("start", TICKET)).said).toContain("released");
   });
 
-  it.fails("ana is told that a sync closed the ticket when she comments on it", async () => {
+  it("ana is told that a sync closed the ticket when she comments on it", async () => {
     setClock(new Date(clock.getTime() + 5 * 60 * 60 * 1000));
     await sync("p", [{ number: 1, state: "done" }]);
     expect(await whoseRunIsOpen()).toBeNull();

@@ -1,6 +1,6 @@
 import { checkMove, type Question, type Status } from "@brief-board/shared";
 import { Rejected, UsageError } from "../errors.js";
-import { ago, label, leftoverLines, refusal } from "../format.js";
+import { commentedLines, label, leftoverLines, refusal, releasedLines, takenOverLines } from "../format.js";
 import { statusArg, type Runtime } from "../runtime.js";
 
 const MESSAGE_OPTIONS = {
@@ -27,6 +27,7 @@ async function moveTo(
   const check = checkMove(ticket.status, to, message);
   if (!check.ok) throw new Rejected(refusal(key, ticket.status, to, check).join("\n"));
   const result = await client.move(key, { to, message, author, of, questions });
+  for (const line of releasedLines(ticket, new Date())) rt.ctx.err(line);
   rt.out(`${key}: ${label(ticket.status)} → ${label(result.ticket.status)}`);
   for (const line of leftoverLines(key, result.endedRun)) rt.out(line);
   asked(rt, key, result.questions);
@@ -43,12 +44,9 @@ export async function start(rt: Runtime, args: string[]): Promise<void> {
     if (!check.ok) throw new Rejected(refusal(key, ticket.status, "in_progress", check).join("\n"));
   }
   const result = await client.start(key, { message: values.message, author, questions: values.question });
-  const before = result.passedFrom;
-  if (before && !before.stale) {
-    rt.ctx.err(
-      `brief-board: warning: ${key} had an open run by ${before.author}, heard ${ago(before.lastHeardAt, new Date())} ago. It passes to ${author}; make sure ${before.author} has stopped.`,
-    );
-  }
+  const now = new Date();
+  for (const line of [...releasedLines(ticket, now), ...takenOverLines(key, result.passedFrom, author, now)])
+    rt.ctx.err(line);
   rt.out(
     result.resumed
       ? `${key}: resumed (already In Progress)`
@@ -70,9 +68,10 @@ export async function comment(rt: Runtime, args: string[]): Promise<void> {
   const { values, positionals } = rt.parse(args, MESSAGE_OPTIONS);
   const key = rt.ticketKey(positionals[0], values.project);
   if (!values.message?.trim()) throw new UsageError("comment needs -m <message>");
-  const result = await rt
-    .client()
-    .comment(key, { body: values.message, author: rt.author(values.author), questions: values.question });
+  const author = rt.author(values.author);
+  const result = await rt.client().comment(key, { body: values.message, author, questions: values.question });
+  const lines = result.ticket ? commentedLines(result.ticket, author, new Date()) : [];
+  for (const line of lines) rt.ctx.err(line);
   rt.out(`${key}: comment added`);
   asked(rt, key, result.questions);
 }

@@ -8,15 +8,17 @@
     "cli/src/commands/moves.ts",
     "cli/src/commands/runs.ts",
     "cli/src/commands/holds.ts",
-    "cli/src/commands/sync.ts"
+    "cli/src/commands/sync.ts",
+    "cli/src/format.ts"
   ],
   "runs": {
     "Runs.today.cfg": "holds",
     "Runs.today-no-names.cfg": "holds",
     "Runs.today-ends.cfg": "holds",
-    "Runs.today-told.cfg": "LostRunIsTold",
+    "Runs.today-told.cfg": "holds",
     "Runs.today-takeover.cfg": "holds",
     "Runs.old-ends.cfg": "EndedByItsHolder",
+    "Runs.old-told.cfg": "LostRunIsTold",
     "Runs.old-takeover.cfg": "TakeoverIsTold",
     "Runs.no-wait.cfg": "SyncLeavesALiveRun",
     "Runs.no-end.cfg": "OneRunInProgress",
@@ -24,21 +26,21 @@
     "Runs.fix-ends.cfg": "holds",
     "Runs.fix-told.cfg": "holds",
     "Runs.half-ends.cfg": "EndedByItsHolder",
-    "Runs.half-told.cfg": "LostRunIsTold",
-    "Runs.fixed.cfg": "holds"
+    "Runs.half-told.cfg": "LostRunIsTold"
   },
   "confirmed": {
     "code": {
       "server/src/db/store.ts": "da7961b032a68f7da0456620d227075e07a9e2f2",
       "server/src/features/sync/service.ts": "38c48ba1406985acaca9597973681e98686a0458",
-      "server/src/features/tickets/routes.ts": "654ab7f62e3ae6e2a5d35ea058096288c288e332",
+      "server/src/features/tickets/routes.ts": "67227baa8b7f153beca6742b46f1d22b3dfab9b7",
       "shared/src/moves.ts": "c939ff0bb44aee19ef97e8b46f7bd0331f890056",
       "cli/src/runtime.ts": "568f42d8ac5612f8b68b3ec838f42775759b3069",
-      "cli/src/commands/moves.ts": "d73922666667d1a52cf38e5dbfabd45221b0ff70",
+      "cli/src/commands/moves.ts": "95fdd91fe188655e8b797561750066011fc36221",
       "cli/src/commands/runs.ts": "8f524f1ba4ce5a994d9c074e2b4e9a887e79e2be",
-      "cli/src/commands/holds.ts": "78b0f4157f93c00e39a007be08b04203e5a57323",
-      "cli/src/commands/sync.ts": "524e472682371799b64004a0f6137287afa35b23"
+      "cli/src/commands/holds.ts": "5ef914149be1bebcce13e4f1bb35583e95a5517c",
+      "cli/src/commands/sync.ts": "524e472682371799b64004a0f6137287afa35b23",
+      "cli/src/format.ts": "332a59a2dc8b0d8ba4de4fb388819692093b89ac"
     },
-    "model": "0f6498b11b26d43c5bf3f9262a8d2b5ba85d9b1031e5558909d2958d1411ad16"
+    "model": "34853fa36c339c8cac360b1eddff5187e367216781ded40e86c5692c746d788f"
   }
 }

@@ -1,7 +1,7 @@
 # Brief 48: a session that lost its run is told by its next command
 
-**Depends on:** [46](../done/46-a-session-without-a-name-gets-its-own.md). Build it after
-[47](../done/47-a-move-ends-only-the-run-it-means.md): both change `moves.ts`.
+**Depends on:** [46](46-a-session-without-a-name-gets-its-own.md). Build it after
+[47](47-a-move-ends-only-the-run-it-means.md): both change `moves.ts`.
 
 **Builder:** Sonnet: one more field in one answer, and a line that the CLI prints.
 
@@ -78,3 +78,26 @@ All settled. None is open.
 ## Owner steps
 
 - `node cli.ts brief-board server` from the vps-deploy checkout.
+
+## Outcome (2026-12-23)
+
+Built in the commit that ends in "(brief 48)". The lines are made in `cli/src/format.ts` (`othersRunLines`,
+`commentedLines`, `releasedLines`, `takenOverLines`), and the commands print them on stderr and exit with 0.
+
+- **"heard 3m ago" would have read "heard 0m ago"** every time, because a comment, a hold and a drop freshen the run
+  before the board answers. So the comment route now reads the ticket for its answer just before it freshens the run, and
+  the line after a comment is as written above. The answers to `hold` and `drop` are pinned by a test to the time after
+  the write, so their line leaves the time out: `p-01's run is bo's, not ana's. If you still work on it, …`.
+- **`start` and `move` read the release** from the ticket they fetch first, so that line works with the old board too.
+  So do the ones after `hold` and `drop`.
+- **Two tests changed on purpose:** `start` on a stale run of another warns now, and two holds in `cli.test.ts` are typed
+  by the run's author.
+- **The model:** `SaysWhoHolds` is `TRUE` in the `today` configs, and `today-told` holds. The old code stays as
+  `old-told`. `today` and `today-no-names` check all five rules now, so `fixed` was the same config and is gone. The model
+  covers `cli/src/format.ts` too, where the lines are.
+- **Left as it is:** a `drop` of what the open run doesn't hold is refused without a word on whose run it is. The skill
+  says so.
+
+**Checks run:** `npm run check` exit 0, all 15 configs of the model gave their recorded results, and the new CLI's tests
+ran against the old server: only the four that need 47's or 48's server fail there. **Owner steps:**
+`node cli.ts brief-board server` from the vps-deploy checkout, one deploy for 47 and 48.

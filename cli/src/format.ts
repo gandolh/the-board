@@ -68,6 +68,39 @@ export function ago(iso: string, now: Date): string {
   return `${Math.floor(hours / 24)}d`;
 }
 
+const warning = (text: string) => `brief-board: warning: ${text}`;
+
+export function othersRunLines(key: string, run: Run, author: string, heard = ""): string[] {
+  if (run.author === author) return [];
+  return [
+    warning(
+      `${key}'s run is ${run.author}'s,${heard} not ${author}'s. If you still work on it, agree with the owner who goes on.`,
+    ),
+  ];
+}
+
+export function commentedLines(ticket: Ticket, author: string, now: Date): string[] {
+  const run = openRun(ticket);
+  if (!run) return [warning(`${ticket.key} is ${label(ticket.status)} and has no open run.`)];
+  return othersRunLines(ticket.key, run, author, ` heard ${ago(run.lastHeardAt, now)} ago,`);
+}
+
+export function releasedLines({ key, status, run }: Ticket, now: Date): string[] {
+  if (status !== "in_progress" || !run?.endedAt) return [];
+  return [
+    warning(`${key} had no open run: the last one, by ${run.author}, was released ${ago(run.endedAt, now)} ago.`),
+  ];
+}
+
+export function takenOverLines(key: string, before: Run | null, author: string, now: Date): string[] {
+  if (!before) return [];
+  return [
+    warning(
+      `${key} had ${before.stale ? "a stale run" : "an open run"} by ${before.author}, heard ${ago(before.lastHeardAt, now)} ago. It passes to ${author}; make sure ${before.author} has stopped.`,
+    ),
+  ];
+}
+
 export function openRunText(run: Run, now: Date): string {
   return `${run.stale ? "stale run" : "run"} by ${run.author}, started ${ago(run.startedAt, now)} ago, heard ${ago(run.lastHeardAt, now)} ago, ${runDurationText(run, now)}`;
 }

@@ -208,9 +208,11 @@ export const ticketRoutes: FastifyPluginAsyncZod<TicketOptions> = async (app, { 
       if (ticket.status === "backlog") throw syncOwned(key, "writes on it");
       const author = fields.author ?? DEFAULT_AUTHOR;
       const body = db.transaction(() => {
-        store.touchRun(key);
         const comment = store.addComment(key, { author, body: fields.body, role: null, move: null });
-        return { comment, questions: store.ask(key, fields.questions, author) };
+        const questions = store.ask(key, fields.questions, author);
+        const asTheCommentFoundIt = store.requireTicket(key);
+        store.touchRun(key);
+        return { ticket: asTheCommentFoundIt, comment, questions };
       })();
       reply.code(201);
       return body;

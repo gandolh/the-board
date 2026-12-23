@@ -24,6 +24,7 @@ import {
   type SyncResponse,
   type TagsRequest,
   type TagsResponse,
+  type Ticket,
   type TicketDetailResponse,
   type UpsertTicketRequest,
   type UpsertTicketResponse,
@@ -121,7 +122,10 @@ export class BoardClient {
     return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/moves`, body);
   }
 
-  comment(key: string, body: { body: string; author?: string; questions?: string[] }): Promise<CommentResponse> {
+  comment(
+    key: string,
+    body: { body: string; author?: string; questions?: string[] },
+  ): Promise<Omit<CommentResponse, "ticket"> & { ticket?: Ticket }> {
     return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/comments`, body);
   }
 

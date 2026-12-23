@@ -86,14 +86,14 @@ stateDiagram-v2
   s8 --> s9: the other agent makes its end move
 ```
 
-Any session may start a ticket, and the run passes to it. `start` warns when the run was heard in the last four hours. The
-session that lost its run isn't told by its next comment. Its end move is refused and says whose run it is, and so is a
-release. `--of <name>` ends another's run on purpose, for an agent that was stopped.
+Any session may start a ticket, and the run passes to it. `start` warns when it took the run from another. The session that
+lost its run is told by its next command: a comment or a hold goes through and warns whose run it is, or that none is open.
+Its end move is refused and says whose run it is, and so is a release. `--of <name>` ends another's run on purpose, for an
+agent that was stopped.
 
 Two sessions can do this in more than one order, so it has a model:
-[verify-runs](../.claude/skills/verify-runs/SKILL.md). It found that a session that lost its run isn't told, which has a
-brief in [corpus/briefs](../corpus/briefs/). Two more faults are fixed: an end move could end the other's run, and two
-sessions that passed no name looked like one.
+[verify-runs](../.claude/skills/verify-runs/SKILL.md). It found three faults, all fixed on 2026-12-23: a session that lost
+its run wasn't told, its end move ended the other's run, and two sessions that passed no name looked like one.
 
 Leaves out: comments and holds that change nothing here, an end move from a stale run (it goes through like any other), a
 move the board refuses, and a board that goes away in the middle of a session. The agent then goes on without it, as at

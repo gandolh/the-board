@@ -22,34 +22,29 @@ transaction. `Runs.tla` describes those requests for one ticket, and TLC tries t
 
 ## What it found
 
-All rules hold but the third. Its path is a test in `server/src/db/runs.replay.test.ts`, marked `it.fails` until its brief
-is built.
-
-| Config | What happens | Brief |
-|---|---|---|
-| `today-told` | ana starts the ticket, then bo does. ana comments, and the answer is "comment added" | [48](../../../corpus/briefs/todo/48-a-session-that-lost-its-run-is-told.md) |
-
-The third rule breaks in more ways than its shortest path. `hold` and `drop` don't say whose run they write on. `start`
-says "resumed" after a release. `comment` says "comment added" on a ticket that a sync has closed. The replay has these
-too, all but `drop`.
-
-What the runs of the fixes said:
-
-- Each fix alone keeps every rule that held before it (`fix-names`, `fix-ends`, `fix-told`). `fix-ends` and `fix-told`
-  hold the second and the third rule only while each session passes a name.
-- Without names, 47 and 48 don't help: the board compares names, and both sessions are `agent` (`half-ends`,
-  `half-told`). So 46 comes first.
-- All three together keep all five rules, with no session passing a name (`fixed`).
+All five rules hold, with a name passed by each session (`today`) and by none (`today-no-names`). No finding is open.
 
 ## Fixed
 
-The old code stays as a config that breaks the rule, so the model still sees the fault. Each path is a test beside the
-others.
+Three rules were broken until 2026-12-23. The old code stays as a config that breaks the rule, so the model still sees the
+fault. Each path is a test in `server/src/db/runs.replay.test.ts`, which walks it on the real code.
 
 | Config | What happened | Brief |
 |---|---|---|
 | `old-takeover` | Two sessions passed no name, so both were `agent`. The second `start` answered "resumed", and neither knew of the other | [46](../../../corpus/briefs/done/46-a-session-without-a-name-gets-its-own.md) |
 | `old-ends` | ana started the ticket, then bo did, and the run passed to bo. ana moved the ticket, and bo's run ended. `release` did the same. Now both are refused until `--of` names bo | [47](../../../corpus/briefs/done/47-a-move-ends-only-the-run-it-means.md) |
+| `old-told` | ana started the ticket, then bo did. ana commented, and the answer was "comment added" | [48](../../../corpus/briefs/done/48-a-session-that-lost-its-run-is-told.md) |
+
+The third rule broke in more ways than its shortest path. `hold` and `drop` didn't say whose run they write on. `start`
+said "resumed" after a release. `comment` said "comment added" on a ticket that a sync had closed. The replay has these
+too, all but `drop`, which is in `cli/src/cli.test.ts`.
+
+What the runs of the fixes said:
+
+- Each fix alone keeps every rule that held before it (`fix-names`, `fix-ends`, `fix-told`). `fix-ends` and `fix-told`
+  hold the second and the third rule only while each session passes a name.
+- Two sessions with one name are one session to the board, and then the second and the third fix don't help (`half-ends`,
+  `half-told`).
 
 `no-wait` takes out the check for a fresh run in `runSync`, and `no-end` takes `endRun` out of `move`. Each breaks its
 rule, so the model can see both.
@@ -68,10 +63,10 @@ The first needs Java 11 or later and takes half a minute. It downloads TLC once.
 1. Change `Runs.tla` the same way. Each action's comment names its command and its function. One action is one request.
 2. Run both commands. Read a broken rule's path with `/statechart`, then find each of its steps in the code. If a step
    can't happen there, the model is wrong. If every step can, it is a bug: add its replay.
-3. When a brief above is built, set its constant to `TRUE` in every `today` config: `SaysWhoHolds` for
-   48. A finding that is gone now `holds` in `model.json`. Keep one config of
-   the old code that still breaks the rule, under a name without `today`. Take the `.fails` off its replay, and move the
-   finding in this file to a part of its own, "Fixed", with its link pointing at `done/`.
+3. A new finding gets a `today` config that breaks its rule, a replay marked `it.fails`, and a brief. The fix is a
+   constant, `FALSE` in the code as it is. When the brief is built, set the constant to `TRUE` in every `today` config, and
+   the finding `holds` in `model.json`. Keep one config of the old code that still breaks the rule, under a name without
+   `today`. Take the `.fails` off, and add the finding to "Fixed".
 4. `node vendor/house-style/bin/check-models.mjs sync verify-runs` records the files' contents, once every run gives its
    recorded result. Run it only after steps 1 and 2.
 
@@ -87,6 +82,8 @@ The first needs Java 11 or later and takes half a minute. It downloads TLC once.
 - The owner's own moves come through a session as well, since the page only reads. The model gives them a step of their
   own on Blocked, Ready for test and Ready for deploy, where no run is open. `release --of` by whoever stopped an
   agent is the owner's step too, and so is the end move that a session makes for its agent with `--of`.
+- A command that is refused for its own wording may not say whose run it is: a `drop` of what the open run doesn't hold, or
+  a move without the message it needs. The next one says it.
 - "Told" means printed by the command. The comment that `start` leaves on the ticket ("The run passes from ana to bo")
   tells only a session that reads the ticket again.
 - A command that got no answer (exit 3) is left out. Its write may have landed, and the session hasn't been told.

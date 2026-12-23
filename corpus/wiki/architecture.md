@@ -82,9 +82,9 @@ author is `--author`, else `BRIEF_BOARD_AUTHOR`, else `agent-` and the first fou
   first, so an agent learns the table from the CLI before the board refuses.
 - Runs (2026-11-06): `start` posts to `/api/tickets/:key/start`, which moves
   the ticket or, on a resume, passes the open run to the new author; the CLI
-  warns on stderr when that run was fresh and someone else's. `release --of <agent>`
-  ends a stopped agent's run; `runs` lists the open ones, stalest first. `hold`
-  and `drop` keep a run's holds; a clash with another open run warns, exit 0.
+  warns on stderr when that run was someone else's. So do `comment`, `hold` and `drop` when the run isn't the caller's
+  (2026-12-23), a comment with no run open, and a `start` or `move` after a release; the exit code stays 0. `release --of <agent>`
+  ends a stopped agent's run; `runs` lists the open ones, stalest first. A hold that clashes with another run's warns too.
 - Questions (2026-11-06): `--question`, repeatable, on `start`, `move` and
   `comment`. `answer` checks locally that the question is open; a closed or
   unknown number exits 1 naming the open ones.
@@ -131,8 +131,8 @@ release, a stale end or an answer is not a status change and leaves no history r
 A ticket carries its latest run and its count of open questions; sync never touches questions. Holds are rows keyed by
 run: those left when it ends stay on it as leftovers, and the board's tickets omit them.
 A checked model ([verify-runs](../../.claude/skills/verify-runs/SKILL.md), 2026-12-23) tries sessions and syncs in every
-order: at most one run is open, a sync never takes a live one, and a move or a release ends another's run only when `--of`
-names its author (`runToEnd` in the store). But a session that lost its run isn't told (brief 48).
+order: at most one run is open, a sync never takes a live one, a move or a release ends another's run only when `--of`
+names its author (`runToEnd` in the store), and a session that lost its run is told by its next command.
 
 Sprints (2026-11-10, migration 7): a `sprints` table whose unique partial
 index lets one row at most go without an end date (it indexes a constant:

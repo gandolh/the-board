@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { createServer as createHttpServer } from "node:http";
 import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -243,7 +243,9 @@ describe("runs", () => {
     expect(show).toContain("The run passes from ana to bo.");
     expect((await run(["start", key, "--author", "bo"])).err).toBe("");
     await earlier(5 * HOUR, () => run(["comment", key, "-m", "last word", "--author", "bo"]));
-    expect((await run(["start", key, "--author", "cy"])).err).toBe("");
+    expect((await run(["start", key, "--author", "cy"])).err).toBe(
+      `brief-board: warning: ${key} had a stale run by bo, heard 5h ago. It passes to cy; make sure bo has stopped.`,
+    );
   });
 
   it("shows each run's duration: running, took, and at least start to last heard when stale", async () => {
@@ -334,12 +336,107 @@ describe("runs", () => {
   });
 });
 
+describe("a session that lost its run", () => {
+  const as = (author: string, ...argv: string[]) => run([...argv, "--author", author]);
+
+  it("is told by its next comment whose run it is now", async () => {
+    const key = await ticket();
+    await as("ana", "start", key);
+    await earlier(10 * MINUTE, () => as("bo", "start", key));
+    const comment = await as("ana", "comment", key, "-m", "Half done.");
+    expect(comment).toMatchObject({ code: 0, out: `${key}: comment added` });
+    expect(comment.err.replace(/heard 1[01]m ago/, "heard 10m ago")).toBe(
+      `brief-board: warning: ${key}'s run is bo's, heard 10m ago, not ana's. If you still work on it, agree with the owner who goes on.`,
+    );
+  });
+
+  it("is told by a hold and a drop, which write on the other's run", async () => {
+    const key = await ticket();
+    await as("ana", "start", key);
+    await as("bo", "start", key);
+    const err = `brief-board: warning: ${key}'s run is bo's, not ana's. If you still work on it, agree with the owner who goes on.`;
+    expect(await as("ana", "hold", key, "port", "5210")).toMatchObject({
+      code: 0,
+      out: `${key}: the run holds port 5210`,
+      err,
+    });
+    expect(await as("ana", "drop", key, "port", "5210")).toMatchObject({
+      code: 0,
+      out: `${key}: dropped port 5210`,
+      err,
+    });
+  });
+
+  it.each([
+    ["start", [], "resumed (already In Progress)"],
+    ["move", ["done"], "In Progress → Done"],
+  ])("is told by a %s that its run was released", async (command, rest, answer) => {
+    const key = await ticket();
+    await as("ana", "start", key);
+    await earlier(10 * MINUTE, () => as("controller", "release", key, "-m", "It looked stopped.", "--of", "ana"));
+    const next = await as("ana", command, key, ...rest);
+    expect(next).toMatchObject({ code: 0, out: `${key}: ${answer}` });
+    expect(next.err.replace(/released 1[01]m ago/, "released 10m ago")).toBe(
+      `brief-board: warning: ${key} had no open run: the last one, by ana, was released 10m ago.`,
+    );
+  });
+
+  it("is told by a comment that a sync closed the ticket", async () => {
+    const dir = join(scratch, "projects");
+    const briefs = join(dir, "lost-run", "corpus", "briefs");
+    for (const folder of ["todo", "done"]) mkdirSync(join(briefs, folder), { recursive: true });
+    writeFileSync(join(briefs, "todo", "01-a.md"), "# Task 01\n");
+    const sync = () =>
+      run(["sync"], { env: { BRIEF_BOARD_URL: url, BRIEF_BOARD_TOKEN: TOKEN, BRIEF_BOARD_PROJECTS_DIR: dir } });
+    await sync();
+    await earlier(5 * HOUR, () => as("ana", "start", "lost-run-01"));
+    renameSync(join(briefs, "todo", "01-a.md"), join(briefs, "done", "01-a.md"));
+    await sync();
+    expect(await as("ana", "comment", "lost-run-01", "-m", "Half done.")).toMatchObject({
+      code: 0,
+      out: "lost-run-01: comment added",
+      err: "brief-board: warning: lost-run-01 is Done and has no open run.",
+    });
+  });
+
+  it("reads nothing new while the run is its own", async () => {
+    const key = await ticket();
+    for (const argv of [
+      ["start", key],
+      ["comment", key, "-m", "Half done."],
+      ["hold", key, "port", "5211"],
+      ["drop", key, "port", "5211"],
+      ["start", key],
+      ["move", key, "done"],
+    ]) {
+      expect(await as("ana", ...argv), argv.join(" ")).toMatchObject({ code: 0, err: "" });
+    }
+  });
+
+  it("reads nothing more from a board whose answer to a comment has no ticket", async () => {
+    const old = createHttpServer((_, res) => {
+      res.writeHead(201, { "content-type": "application/json" });
+      res.end(JSON.stringify({ comment: {}, questions: [] }));
+    });
+    await new Promise<void>((resolve) => old.listen(0, "127.0.0.1", resolve));
+    const { port } = old.address() as AddressInfo;
+    try {
+      const res = await run(["comment", "sports-app-07", "-m", "Half done."], {
+        env: { BRIEF_BOARD_URL: `http://127.0.0.1:${port}`, BRIEF_BOARD_TOKEN: TOKEN },
+      });
+      expect(res).toMatchObject({ code: 0, out: "sports-app-07: comment added", err: "" });
+    } finally {
+      await new Promise((resolve) => old.close(resolve));
+    }
+  });
+});
+
 describe("holds", () => {
   it("hold and drop on the open run; show lists what it holds", async () => {
     const key = await ticket();
     await run(["start", key, "--author", "ana"]);
     expect((await run(["show", key])).out).toContain("Holds:   nothing");
-    expect(await run(["hold", key, "port", "5201"])).toMatchObject({
+    expect(await run(["hold", key, "port", "5201", "--author", "ana"])).toMatchObject({
       code: 0,
       out: `${key}: the run holds port 5201`,
       err: "",
@@ -357,7 +454,7 @@ describe("holds", () => {
     await run(["start", first, "--author", "ana"]);
     await run(["hold", first, "container", "vite-5202"]);
     await run(["start", second, "--author", "bo"]);
-    const res = await run(["hold", second, "container", "vite-5202"]);
+    const res = await run(["hold", second, "container", "vite-5202", "--author", "bo"]);
     expect(res.code).toBe(0);
     expect(res.out).toBe(`${second}: the run holds container vite-5202`);
     expect(res.err).toBe(
