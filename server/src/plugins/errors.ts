@@ -1,9 +1,9 @@
 import type { ErrorBody } from "@brief-board/shared";
-import { SPRINT_CLOSED } from "@brief-board/shared";
+import { RUN_OF_ANOTHER, SPRINT_CLOSED } from "@brief-board/shared";
 import { hasZodFastifySchemaValidationErrors, isResponseSerializationError } from "@fastify/type-provider-zod";
 import type { FastifyError } from "fastify";
 import fp from "fastify-plugin";
-import { SprintClosedError } from "../db/store.js";
+import { RunOfAnotherError, SprintClosedError } from "../db/store.js";
 import { ApiError } from "../lib/api-error.js";
 
 const INTERNAL: ErrorBody = { code: "internal", message: "the board hit an error; see its log" };
@@ -29,6 +29,8 @@ export const errors = fp(
       if (error instanceof ApiError) return reply.status(error.status).send(error.body);
       if (error instanceof SprintClosedError)
         return reply.status(409).send({ code: SPRINT_CLOSED, message: error.message } satisfies ErrorBody);
+      if (error instanceof RunOfAnotherError)
+        return reply.status(409).send({ code: RUN_OF_ANOTHER, message: error.message } satisfies ErrorBody);
       if (isResponseSerializationError(error)) {
         request.log.error({ method: request.method, url: request.url }, "a reply failed its response schema");
         return reply.status(500).send(INTERNAL);

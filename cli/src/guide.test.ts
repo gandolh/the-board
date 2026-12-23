@@ -63,6 +63,9 @@ describe("the guide", () => {
       "Make the end move before you move the brief to done/ and before the commit\nthat moves it",
     );
     expect(finishing).toContain("a sync in between closes the ticket under you");
+    expect(finishing).toContain(
+      "If the move is refused because the run is another's, read the ticket, then\nagree with the owner who goes on.",
+    );
   });
 
   it("says start opens a run, what keeps it fresh, and how to run a dev server", () => {
@@ -87,8 +90,9 @@ describe("the guide", () => {
     expect(controller).toContain("Before a sync the owner asks for, run `brief-board runs`");
     expect(controller).toContain("first ask it to wind down");
     expect(controller).toContain(
-      'brief-board release <ticket> -m "<why, and what it left running: a port, a container>"',
+      'brief-board release <ticket> --of <agent> -m "<why, and what it left running: a port, a container>"',
     );
+    expect(controller).toContain("- To make an agent's end move for it, add --of <agent> to the move.");
     expect(controller).toContain("At a hand-back, show the owner `brief-board needs` first.");
   });
 

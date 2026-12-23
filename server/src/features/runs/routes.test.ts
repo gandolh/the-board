@@ -34,8 +34,8 @@ describe("runs", () => {
   };
   const start = (key: string, author?: string, message?: string) =>
     call({ method: "POST", url: `/api/tickets/${key}/start`, payload: { author, message } });
-  const release = (key: string, message?: string, author?: string) =>
-    call({ method: "POST", url: `/api/tickets/${key}/release`, payload: { message, author } });
+  const release = (key: string, message?: string, author?: string, of?: string) =>
+    call({ method: "POST", url: `/api/tickets/${key}/release`, payload: { message, author, of } });
   const comment = (key: string, body: string, author?: string) =>
     call({ method: "POST", url: `/api/tickets/${key}/comments`, payload: { body, author } });
   const runs = async () => (await call({ url: "/api/runs" })).json<RunsResponse>().runs;
@@ -75,7 +75,7 @@ describe("runs", () => {
     await put("p-01");
     await start("p-01", "ana");
     later(HOUR);
-    await move("p-01", "ready_for_deploy", "npm run deploy");
+    await move("p-01", "ready_for_deploy", "npm run deploy", "ana");
     const { ticket, runs } = await detail("p-01");
     expect(ticket.run).toMatchObject({
       ended: "moved",
@@ -100,7 +100,7 @@ describe("runs", () => {
     await put("p-01");
     await start("p-01", "ana");
     later(HOUR);
-    const res = await release("p-01", "Stopped by the controller; Vite left on 5173", "controller");
+    const res = await release("p-01", "Stopped by the controller; Vite left on 5173", "controller", "ana");
     expect(res.statusCode).toBe(200);
     const body = res.json<ReleaseResponse>();
     expect(body.ticket.status).toBe("in_progress");
@@ -132,7 +132,7 @@ describe("runs", () => {
   it("a start on an In Progress ticket with no run opens one", async () => {
     await put("p-01");
     await start("p-01", "ana");
-    await release("p-01", "stopped");
+    await release("p-01", "stopped", "ana");
     const res = (await start("p-01", "bo")).json<StartResponse>();
     expect(res).toMatchObject({ resumed: true, passedFrom: null, ticket: { run: { author: "bo", ended: null } } });
     expect((await detail("p-01")).runs.map((run) => run.ended)).toEqual(["released", null]);
@@ -189,7 +189,7 @@ describe("runs", () => {
     await start("r-01", "cy");
     later(4 * HOUR);
     await comment("p-01", "still here");
-    await move("r-01", "done");
+    await move("r-01", "done", undefined, "cy");
     const open = await runs();
     expect(open.map((entry) => [entry.key, entry.project, entry.run.author, entry.run.stale])).toEqual([
       ["q-01", "q", "bo", true],
@@ -208,7 +208,7 @@ describe("runs", () => {
     const { ticket } = await detail("p-01");
     expect(ticket).toMatchObject({ status: "in_progress", run: { ended: null } });
     expect(ticket.briefPath).toContain("/done/");
-    expect((await move("p-01", "ready_for_deploy", "deploy it")).statusCode).toBe(200);
+    expect((await move("p-01", "ready_for_deploy", "deploy it", "ana")).statusCode).toBe(200);
   });
 
   it("sync closes an In Progress ticket whose run is stale, and ends the run as stale", async () => {
@@ -231,7 +231,7 @@ describe("runs", () => {
   it("sync closes an In Progress ticket with no open run, as before", async () => {
     await put("p-01");
     await start("p-01", "ana");
-    await release("p-01", "stopped");
+    await release("p-01", "stopped", "ana");
     expect((await sync("p", [{ number: 1, state: "done" }])).warnings).toEqual([]);
     expect((await detail("p-01")).ticket.status).toBe("done");
   });
@@ -248,8 +248,8 @@ describe("holds", () => {
     call({ method: "POST", url: `/api/tickets/${key}/hold`, payload: { kind, value } });
   const drop = (key: string, kind: string, value: string) =>
     call({ method: "POST", url: `/api/tickets/${key}/drop`, payload: { kind, value } });
-  const release = (key: string, message: string) =>
-    call({ method: "POST", url: `/api/tickets/${key}/release`, payload: { message } });
+  const release = (key: string, message: string, of: string) =>
+    call({ method: "POST", url: `/api/tickets/${key}/release`, payload: { message, of } });
   const holdsOf = (holds: { kind: string; value: string }[]) => holds.map((h) => `${h.kind} ${h.value}`);
 
   it("hold adds to the open run and drop takes off, each a write on the run; holding twice changes nothing", async () => {
@@ -301,7 +301,7 @@ describe("holds", () => {
     await hold("p-01", "port", "5173");
     await start("r-01", "cy");
     await hold("r-01", "port", "5173");
-    await move("r-01", "done");
+    await move("r-01", "done", undefined, "cy");
     later(HOUR);
     await start("q-01", "bo");
     const res = (await hold("q-01", "port", "5173")).json<HoldResponse>();
@@ -338,7 +338,7 @@ describe("holds", () => {
     await hold("p-01", "port", "5173");
     await hold("p-01", "container", "vite-dev");
     await drop("p-01", "container", "vite-dev");
-    const res = (await move("p-01", "ready_for_test", "open :5173")).json<MoveResponse>();
+    const res = (await move("p-01", "ready_for_test", "open :5173", "ana")).json<MoveResponse>();
     expect(res.endedRun).toMatchObject({ author: "ana", ended: "moved", endedTo: "ready_for_test" });
     expect(holdsOf(res.endedRun!.holds)).toEqual(["port 5173"]);
     expect((await move("p-01", "in_progress", "fails on tabs")).json<MoveResponse>().endedRun).toBeNull();
@@ -353,7 +353,7 @@ describe("holds", () => {
     await put("p-01");
     await start("p-01", "ana");
     await hold("p-01", "port", "5173");
-    const res = (await release("p-01", "Stopped by the controller")).json<ReleaseResponse>();
+    const res = (await release("p-01", "Stopped by the controller", "ana")).json<ReleaseResponse>();
     expect(res.run).toMatchObject({ ended: "released" });
     expect(holdsOf(res.run.holds)).toEqual(["port 5173"]);
     expect(holdsOf((await detail("p-01")).runs[0]!.holds)).toEqual(["port 5173"]);

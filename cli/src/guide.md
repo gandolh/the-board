@@ -63,6 +63,8 @@ with these four lines; the full report goes in the brief's outcome note.
   Checks run: <what passed>
   Checks skipped: <what, and why>
   Owner steps: <the exact commands, or none>
+If the move is refused because the run is another's, read the ticket, then
+agree with the owner who goes on.
 Ask each question for the owner with --question "<question>" on that move,
 one flag per question, never as prose in the message. Pick one column:
 - The owner needs to try it: move to ready_for_test with test notes. Say what
@@ -70,10 +72,8 @@ one flag per question, never as prose in the message. Pick one column:
 - It is finished but needs a deploy: move to ready_for_deploy with deploy
   steps, the exact commands the owner runs. Deploys are an owner step. A
   project that ships to the VPS deploys with `node cli.ts <project> deploy`
-  from ~/projects/vps-deploy. A project that never deploys never uses this
-  column.
-- Otherwise move to done, with an optional conclusion: what shipped, and
-  anything left for later.
+  from ~/projects/vps-deploy. A project that never deploys never uses it.
+- Otherwise move to done. Optional conclusion: what shipped, what is left.
 
 ## 6. When the owner reports back
 - "Tested, works": move ready_for_test to done, or to ready_for_deploy if it
@@ -90,15 +90,15 @@ one flag per question, never as prose in the message. Pick one column:
 For a session that starts agents and waits on them:
 - At a hand-back, show the owner `brief-board needs` first.
 - Give each agent a name to pass as --author on every board command.
-- Before a sync the owner asks for, run `brief-board runs` and tell the owner
-  which runs are open.
+- Before a sync the owner asks for, run `brief-board runs` and show the list.
 - When your runtime reports an agent's token use, add it to the agent's
   ticket: brief-board comment <ticket> -m "Tokens: <count>". Else leave it out.
 - To stop an agent, first ask it to wind down if your runtime lets you message
   it: stop what it started, release its run, hand back. Otherwise stop it and
   release its run yourself; the ticket stays In Progress for the owner:
-  brief-board release <ticket> -m "<why, and what it left running: a port, a container>"
+  brief-board release <ticket> --of <agent> -m "<why, and what it left running: a port, a container>"
   Release prints what the run still held; stop those, or tell the owner.
+- To make an agent's end move for it, add --of <agent> to the move.
 
 ## 8. When the board is down
 A command printing "the board isn't reachable" or "the board refused the token"

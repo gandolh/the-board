@@ -120,7 +120,7 @@ fresh-run rule covers an agent that gets the order wrong. A checked model
 ([verify-runs](../../.claude/skills/verify-runs/SKILL.md), 2026-12-23) found no
 order of commands in which a sync takes a run heard in time, not even with a
 folder it read before the brief moved. It protects the run, not the session: a
-run that another session released or ended by a move protects nobody (brief 47).
+run that another session ended, by naming it with `--of`, protects nobody.
 
 **Todos** are sync's alone. Each open todo has a ticket in Backlog, keyed
 `<project>:<slug>` with no number, created the first time sync sees it and

@@ -19,13 +19,14 @@ async function moveTo(
   to: Status,
   message: string | undefined,
   author: string,
+  of?: string,
   questions?: string[],
 ): Promise<void> {
   const client = rt.client();
   const { ticket } = await client.ticket(key);
   const check = checkMove(ticket.status, to, message);
   if (!check.ok) throw new Rejected(refusal(key, ticket.status, to, check).join("\n"));
-  const result = await client.move(key, { to, message, author, questions });
+  const result = await client.move(key, { to, message, author, of, questions });
   rt.out(`${key}: ${label(ticket.status)} → ${label(result.ticket.status)}`);
   for (const line of leftoverLines(key, result.endedRun)) rt.out(line);
   asked(rt, key, result.questions);
@@ -57,10 +58,12 @@ export async function start(rt: Runtime, args: string[]): Promise<void> {
 }
 
 export async function move(rt: Runtime, args: string[]): Promise<void> {
-  const { values, positionals } = rt.parse(args, MESSAGE_OPTIONS);
-  if (positionals.length < 2) throw new UsageError("move <ticket> <status> [-m <message>] [--question <q>]...");
+  const { values, positionals } = rt.parse(args, { ...MESSAGE_OPTIONS, of: { type: "string" } });
+  if (positionals.length < 2)
+    throw new UsageError("move <ticket> <status> [-m <message>] [--of <name>] [--question <q>]...");
   const key = rt.ticketKey(positionals[0], values.project);
-  await moveTo(rt, key, statusArg(positionals[1]), values.message, rt.author(values.author), values.question);
+  const author = rt.author(values.author);
+  await moveTo(rt, key, statusArg(positionals[1]), values.message, author, values.of, values.question);
 }
 
 export async function comment(rt: Runtime, args: string[]): Promise<void> {

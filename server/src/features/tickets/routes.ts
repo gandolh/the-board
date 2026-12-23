@@ -108,7 +108,7 @@ export const ticketRoutes: FastifyPluginAsyncZod<TicketOptions> = async (app, { 
       const { key } = request.params;
       const move = request.body;
       if (store.getTicket(key)?.status === "backlog") throw syncOwned(key, "moves it");
-      const result = store.move(key, move.to, move.message, move.author ?? DEFAULT_AUTHOR, move.questions);
+      const result = store.move(key, move.to, move.message, move.author ?? DEFAULT_AUTHOR, move.questions, move.of);
       if (!result) throw notFound(key);
       if (!result.ok) throw refused(key, store.requireTicket(key).status, move.to, result.check);
       return {
@@ -154,7 +154,7 @@ export const ticketRoutes: FastifyPluginAsyncZod<TicketOptions> = async (app, { 
       const fields = request.body;
       const ticket = store.getTicket(key);
       if (!ticket) throw notFound(key);
-      const result = store.release(key, fields.message, fields.author ?? DEFAULT_AUTHOR);
+      const result = store.release(key, fields.message, fields.author ?? DEFAULT_AUTHOR, fields.of);
       if (!result) {
         throw new ApiError(400, {
           code: NO_OPEN_RUN,

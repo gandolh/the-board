@@ -276,7 +276,16 @@ describe("runs", () => {
     const key = await ticket();
     await run(["start", key, "--author", "ana"]);
     expect((await run(["release", key])).code).toBe(1);
-    const released = await run(["release", key, "-m", "Stopped; Vite left on 5173", "--author", "controller"]);
+    const released = await run([
+      "release",
+      key,
+      "-m",
+      "Stopped; Vite left on 5173",
+      "--author",
+      "controller",
+      "--of",
+      "ana",
+    ]);
     expect(released.code).toBe(0);
     expect(released.out).toBe(`${key}: released the run by ana; the ticket stays In Progress`);
     const show = (await run(["show", key])).out;
@@ -287,6 +296,24 @@ describe("runs", () => {
     const again = await run(["release", key, "-m", "again"]);
     expect(again.code).toBe(2);
     expect(again.err).toContain("has no open run to release");
+  });
+
+  it.each([
+    ["move", ["done"], "In Progress → Done"],
+    ["release", ["-m", "Stopped"], "released the run by bo; the ticket stays In Progress"],
+  ])("%s refuses to end another's run, exit 2, until --of names its author", async (command, rest, answer) => {
+    const key = await ticket();
+    await earlier(HOUR, () => run(["start", key, "--author", "bo"]));
+    for (const of of [[], ["--of", "cy"]]) {
+      const refused = await run([command, key, ...rest, "--author", "ana", ...of]);
+      expect(refused).toMatchObject({ code: 2, out: "" });
+      expect(refused.err.replace(/heard 1h(?: 1m)? ago/, "heard 1h ago")).toBe(
+        `${key}'s run is bo's, heard 1h ago. To take it over: brief-board start ${key}. To end it for bo: add --of bo.`,
+      );
+    }
+    expect((await run(["show", key])).out).toContain("Run:     run by bo");
+    const ended = await run([command, key, ...rest, "--author", "ana", "--of", "bo"]);
+    expect(ended).toMatchObject({ code: 0, out: `${key}: ${answer}`, err: "" });
   });
 
   it("runs lists every open run, stalest first", async () => {
@@ -359,7 +386,7 @@ describe("holds", () => {
     await run(["start", key, "--author", "ana"]);
     await run(["hold", key, "port", "5204"]);
     await run(["hold", key, "container", "vite-5204"]);
-    const moved = await run(["move", key, "ready_for_test", "-m", "Open :5204"]);
+    const moved = await run(["move", key, "ready_for_test", "-m", "Open :5204", "--author", "ana"]);
     expect(moved.out).toBe(
       `${key}: In Progress → Ready for test\n${key}: the run ended still holding port 5204, container vite-5204 (kept on the run as leftovers)`,
     );
@@ -375,7 +402,7 @@ describe("holds", () => {
     const key = await ticket();
     await run(["start", key, "--author", "ana"]);
     await run(["hold", key, "port", "5205"]);
-    const released = await run(["release", key, "-m", "Stopped", "--author", "controller"]);
+    const released = await run(["release", key, "-m", "Stopped", "--author", "controller", "--of", "ana"]);
     expect(released.out).toBe(
       `${key}: released the run by ana; the ticket stays In Progress\n${key}: the run ended still holding port 5205 (kept on the run as leftovers)`,
     );

@@ -22,12 +22,11 @@ transaction. `Runs.tla` describes those requests for one ticket, and TLC tries t
 
 ## What it found
 
-The first, the fourth and the fifth rule hold. The other two break. Each path is a test in
-`server/src/db/runs.replay.test.ts`, marked `it.fails` until its brief is built.
+All rules hold but the third. Its path is a test in `server/src/db/runs.replay.test.ts`, marked `it.fails` until its brief
+is built.
 
 | Config | What happens | Brief |
 |---|---|---|
-| `today-ends` | ana starts the ticket, then bo does, and the run passes to bo. ana moves the ticket, and bo's run ends. `release` does the same | [47](../../../corpus/briefs/todo/47-a-move-ends-only-the-run-it-means.md) |
 | `today-told` | ana starts the ticket, then bo does. ana comments, and the answer is "comment added" | [48](../../../corpus/briefs/todo/48-a-session-that-lost-its-run-is-told.md) |
 
 The third rule breaks in more ways than its shortest path. `hold` and `drop` don't say whose run they write on. `start`
@@ -44,11 +43,13 @@ What the runs of the fixes said:
 
 ## Fixed
 
-The old code stays as a config that breaks the rule, so the model still sees the fault.
+The old code stays as a config that breaks the rule, so the model still sees the fault. Each path is a test beside the
+others.
 
 | Config | What happened | Brief |
 |---|---|---|
 | `old-takeover` | Two sessions passed no name, so both were `agent`. The second `start` answered "resumed", and neither knew of the other | [46](../../../corpus/briefs/done/46-a-session-without-a-name-gets-its-own.md) |
+| `old-ends` | ana started the ticket, then bo did, and the run passed to bo. ana moved the ticket, and bo's run ended. `release` did the same. Now both are refused until `--of` names bo | [47](../../../corpus/briefs/done/47-a-move-ends-only-the-run-it-means.md) |
 
 `no-wait` takes out the check for a fresh run in `runSync`, and `no-end` takes `endRun` out of `move`. Each breaks its
 rule, so the model can see both.
@@ -67,8 +68,8 @@ The first needs Java 11 or later and takes half a minute. It downloads TLC once.
 1. Change `Runs.tla` the same way. Each action's comment names its command and its function. One action is one request.
 2. Run both commands. Read a broken rule's path with `/statechart`, then find each of its steps in the code. If a step
    can't happen there, the model is wrong. If every step can, it is a bug: add its replay.
-3. When a brief above is built, set its constant to `TRUE` in every `today` config: `EndsOwnRunOnly` for 47,
-   `SaysWhoHolds` for 48. A finding that is gone now `holds` in `model.json`. Keep one config of
+3. When a brief above is built, set its constant to `TRUE` in every `today` config: `SaysWhoHolds` for
+   48. A finding that is gone now `holds` in `model.json`. Keep one config of
    the old code that still breaks the rule, under a name without `today`. Take the `.fails` off its replay, and move the
    finding in this file to a part of its own, "Fixed", with its link pointing at `done/`.
 4. `node vendor/house-style/bin/check-models.mjs sync verify-runs` records the files' contents, once every run gives its
@@ -79,13 +80,13 @@ The first needs Java 11 or later and takes half a minute. It downloads TLC once.
 - One ticket. Three sessions in the configs that hold, two in those that break a rule, and any number of commands.
 - A session without a name of its own. The default has the first four characters of the session's id, so the agents that
   one session starts still share a name when they pass none, and to the board they are one session (`old-takeover`).
-- A session writes on a ticket only after it started it once. The code lets any session move any ticket, so a wrong
-  number typed does what ana's move does.
+- A session writes on a ticket only after it started it once. The code lets any session write on any ticket. With a wrong
+  number typed, a move or a release is refused while another's run is open there, and a comment goes through.
 - That a ticket has at most one open run is the database's rule too (the unique index `runs_one_open`). The model
   counts them and doesn't know the index.
 - The owner's own moves come through a session as well, since the page only reads. The model gives them a step of their
-  own on Blocked, Ready for test and Ready for deploy, where no run is open. `release` by whoever stopped an agent is the
-  owner's step too.
+  own on Blocked, Ready for test and Ready for deploy, where no run is open. `release --of` by whoever stopped an
+  agent is the owner's step too, and so is the end move that a session makes for its agent with `--of`.
 - "Told" means printed by the command. The comment that `start` leaves on the ticket ("The run passes from ana to bo")
   tells only a session that reads the ticket again.
 - A command that got no answer (exit 3) is left out. Its write may have landed, and the session hasn't been told.

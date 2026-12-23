@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   MOVES,
   type ErrorBody,
@@ -51,6 +51,69 @@ describe("moves through the route", () => {
     const body = (await move("p-90", "in_progress")).json<MoveResponse>();
     expect(body.comment).toBeNull();
     expect((await detail("p-90")).comments).toEqual([]);
+  });
+});
+
+describe("a run of another", () => {
+  const MINUTE = 60 * 1000;
+  const post = (path: string, payload: object) => call({ method: "POST", url: `/api/tickets/p-01/${path}`, payload });
+  const later = (ms: number) => {
+    setClock(new Date(clock.getTime() + ms));
+  };
+  const REFUSED =
+    "p-01's run is bo's, heard 3m ago. To take it over: brief-board start p-01. To end it for bo: add --of bo.";
+
+  describe.each([
+    ["a move", "moves", { to: "done" }, "done", "moved"],
+    ["a release", "release", { message: "stopped" }, "in_progress", "released"],
+  ])("%s", (_, path, body, status, ended) => {
+    beforeEach(async () => {
+      await put("p-01");
+      await post("start", { author: "bo" });
+      later(3 * MINUTE);
+    });
+
+    it("by another name is refused, says whose run it is, and changes nothing", async () => {
+      const before = await detail("p-01");
+      for (const fields of [{ author: "ana" }, {}, { author: "ana", of: "cy" }, { author: "bo", of: "ana" }]) {
+        const res = await post(path, { ...body, ...fields });
+        expect(res.statusCode).toBe(409);
+        expect(res.json<ErrorBody>()).toEqual({ code: "run_of_another", message: REFUSED });
+      }
+      expect(await detail("p-01")).toEqual(before);
+    });
+
+    it("that names the run's author ends it", async () => {
+      expect((await post(path, { ...body, author: "ana", of: "bo" })).statusCode).toBe(200);
+      const { ticket } = await detail("p-01");
+      expect(ticket).toMatchObject({ status, run: { author: "bo", ended } });
+    });
+
+    it("is refused on a stale run too", async () => {
+      later(5 * 60 * MINUTE);
+      const res = await post(path, { ...body, author: "ana" });
+      expect(res.statusCode).toBe(409);
+      expect(res.json<ErrorBody>().message).toContain("p-01's run is bo's, heard 5h 3m ago.");
+      expect((await detail("p-01")).ticket.run).toMatchObject({ author: "bo", ended: null });
+    });
+  });
+
+  it("with no open run, a move goes through and a release has nothing to end, whoever they name", async () => {
+    await put("p-01");
+    await post("start", { author: "bo" });
+    await post("release", { message: "stopped", author: "bo" });
+    expect((await post("release", { message: "again", author: "ana" })).json<ErrorBody>().code).toBe("no_open_run");
+    expect((await post("release", { message: "again", author: "ana", of: "bo" })).json<ErrorBody>().code).toBe(
+      "no_open_run",
+    );
+    expect((await post("moves", { to: "done", author: "ana", of: "cy" })).statusCode).toBe(200);
+  });
+
+  it("a move that doesn't start In Progress asks for no name", async () => {
+    await put("p-01");
+    await post("start", { author: "bo" });
+    await post("moves", { to: "ready_for_test", message: "try it", author: "bo" });
+    expect((await post("moves", { to: "done", author: "ana" })).statusCode).toBe(200);
   });
 });
 
@@ -213,8 +276,8 @@ describe("blocked briefs and todos", () => {
   };
   const start = (key: string, author?: string) =>
     call({ method: "POST", url: `/api/tickets/${key}/start`, payload: { author } });
-  const release = (key: string, message: string) =>
-    call({ method: "POST", url: `/api/tickets/${key}/release`, payload: { message } });
+  const release = (key: string, message: string, author: string) =>
+    call({ method: "POST", url: `/api/tickets/${key}/release`, payload: { message, author } });
   const blocked = (number: number, blockedBy: string | null = "a stronger machine"): Partial<SyncBrief> => ({
     number,
     state: "blocked",
@@ -321,7 +384,7 @@ describe("blocked briefs and todos", () => {
 
     await put("p-02");
     await start("p-02", "ben");
-    expect((await release("p-02", "Blocked by: a stronger machine")).statusCode).toBe(200);
+    expect((await release("p-02", "Blocked by: a stronger machine", "ben")).statusCode).toBe(200);
     expect((await syncWith([blocked(1), blocked(2)])).warnings).toEqual([]);
     const second = await detail("p-02");
     expect(second.ticket.status).toBe("backlog");

@@ -20,9 +20,10 @@ const USAGE = `brief-board: track corpus briefs on the board.
 
   create <number> --title <t> --summary <s> [--tag <label>]... [--brief <path>]
   start <ticket> [-m <message>]       To Do or Blocked to In Progress, opening a run; resumes one already In Progress
-  move <ticket> <status> [-m <message>]
+  move <ticket> <status> [-m <message>] [--of <name>]
   comment <ticket> -m <message>
-  release <ticket> -m <message>       end the run of an agent that was stopped; the ticket stays In Progress
+  release <ticket> -m <message> [--of <name>]
+                                       end a run unfinished, such as a stopped agent's; the ticket stays In Progress
   tag <ticket> <tag>...               add tags to a ticket; one it carries changes nothing
   untag <ticket> <tag>...             take tags off a ticket
   hold <ticket> <kind> <value>        the open run holds a port, pid, container or path it started
@@ -43,7 +44,8 @@ const USAGE = `brief-board: track corpus briefs on the board.
 <ticket> is a key (atrium-83) or a brief number in this project (83).
 Every command takes --project <name> (default: this git repo's directory name);
 every write takes --author <name> (default: $BRIEF_BOARD_AUTHOR, else "agent" and a piece of the session's id);
-start, move and comment take --question "<question for the owner>", once per question.`;
+start, move and comment take --question "<question for the owner>", once per question.
+move and release end your own run; to end another's, name its author with --of <name>.`;
 
 type Command = (rt: Runtime, args: string[], packageRoot: URL) => Promise<void>;
 

@@ -58,12 +58,12 @@ describe("ana starts the ticket, then bo starts it", () => {
     expect(toldBo).toContain("had an open run by ana");
   });
 
-  it.fails("a move by ana leaves bo's run open", async () => {
+  it("a move by ana leaves bo's run open", async () => {
     await ana("move", TICKET, "done");
     expect(await whoseRunIsOpen()).toBe("bo");
   });
 
-  it.fails("a release by ana leaves bo's run open", async () => {
+  it("a release by ana leaves bo's run open", async () => {
     await ana("release", TICKET, "-m", "Blocked by: a stronger machine");
     expect(await whoseRunIsOpen()).toBe("bo");
   });

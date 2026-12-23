@@ -14,7 +14,11 @@ useTestBoard();
 
 describe("questions", () => {
   const ask = (key: string, to: Status, message: string, questions: string[]) =>
-    call({ method: "POST", url: `/api/tickets/${key}/moves`, payload: { to, message, questions, author: "ana" } });
+    call({
+      method: "POST",
+      url: `/api/tickets/${key}/moves`,
+      payload: { to, message, questions, author: "ana", of: "agent" },
+    });
   const answer = (key: string, number: number | string, text?: string) =>
     call({
       method: "POST",

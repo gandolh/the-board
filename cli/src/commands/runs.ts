@@ -3,10 +3,12 @@ import { leftoverLines, openRunLine } from "../format.js";
 import type { Runtime } from "../runtime.js";
 
 export async function release(rt: Runtime, args: string[]): Promise<void> {
-  const { values, positionals } = rt.parse(args, { message: { type: "string", short: "m" } });
+  const { values, positionals } = rt.parse(args, { message: { type: "string", short: "m" }, of: { type: "string" } });
   const key = rt.ticketKey(positionals[0], values.project);
   if (!values.message?.trim()) throw new UsageError('release needs -m "<why, and what the agent left running>"');
-  const result = await rt.client().release(key, { message: values.message, author: rt.author(values.author) });
+  const result = await rt
+    .client()
+    .release(key, { message: values.message, author: rt.author(values.author), of: values.of });
   rt.out(`${key}: released the run by ${result.run.author}; the ticket stays In Progress`);
   for (const line of leftoverLines(key, result.run)) rt.out(line);
 }

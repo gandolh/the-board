@@ -1,6 +1,6 @@
 # Brief 47: a move ends only the run it means
 
-**Depends on:** [46](../done/46-a-session-without-a-name-gets-its-own.md): without it two sessions can have one name, and this
+**Depends on:** [46](46-a-session-without-a-name-gets-its-own.md): without it two sessions can have one name, and this
 brief compares names.
 
 **Builder:** Opus: the contract, the store and the CLI change together, and a recorded decision is revisited.
@@ -82,3 +82,24 @@ All settled. None is open.
 ## Owner steps
 
 - `node cli.ts brief-board server` from the vps-deploy checkout.
+
+## Outcome (2026-12-23)
+
+Built in the commit that ends in "(brief 47)". `Store.runToEnd` is the one place that decides: `move` and `release` ask it
+for the open run, and it throws `RunOfAnotherError` when neither the caller nor `of` is the run's author. The transaction
+changes nothing then.
+
+- **The mapping to a 409** is in `server/src/plugins/errors.ts`, next to the closed sprint's, not in `lib/api-error.ts`.
+  Both errors come out of a transaction in the store. A result value would have given `start` a refusal it can't get.
+- **"heard 3m ago" comes from the server,** with `formatDuration`, so a run heard an hour and three minutes ago reads
+  "1h 3m".
+- **The guide** is as long as before, at its limit of 130 lines. Section 7 also says how a controller makes an agent's end
+  move, and four sentences in sections 5 and 7 are shorter for it.
+- **Tests that ended another's run without meaning to** (in `runs/`, `questions/` and `tickets/`) now move as the run's
+  author. Those that mean it name it.
+- **The model:** `EndsOwnRunOnly` is `TRUE` in the `today` configs, and `today-ends` holds now. The old code stays as
+  `old-ends`. A new step, `OwnerEnds`, is the end move that a controller makes for its agent.
+
+**Checks run:** `npm run check` exit 0, all 15 configs of the model gave their recorded results, and the new CLI's tests
+ran against the old server: only the ones on the refusal fail there. **Owner steps:** `node cli.ts brief-board server`
+from the vps-deploy checkout.

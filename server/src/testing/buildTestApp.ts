@@ -58,8 +58,8 @@ export const put = (
     url: `/api/tickets/${key}`,
     payload: { title: "A brief", summary: "", briefPath: "corpus/briefs/todo/01-a.md", ...fields },
   });
-export const move = (key: string, to: Status, message?: string) =>
-  call({ method: "POST", url: `/api/tickets/${key}/moves`, payload: { to, message } });
+export const move = (key: string, to: Status, message?: string, author?: string) =>
+  call({ method: "POST", url: `/api/tickets/${key}/moves`, payload: { to, message, author } });
 export const detail = async (key: string) => (await call({ url: `/api/tickets/${key}` })).json<TicketDetailResponse>();
 export const board = async (query = "") => (await call({ url: `/api/board${query}` })).json<BoardResponse>();
 export const olderDone = async (query = "") => (await call({ url: `/api/done${query}` })).json<DoneResponse>();

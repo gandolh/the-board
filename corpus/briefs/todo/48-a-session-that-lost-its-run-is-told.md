@@ -1,7 +1,7 @@
 # Brief 48: a session that lost its run is told by its next command
 
 **Depends on:** [46](../done/46-a-session-without-a-name-gets-its-own.md). Build it after
-[47](47-a-move-ends-only-the-run-it-means.md): both change `moves.ts`.
+[47](../done/47-a-move-ends-only-the-run-it-means.md): both change `moves.ts`.
 
 **Builder:** Sonnet: one more field in one answer, and a line that the CLI prints.
 

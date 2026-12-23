@@ -231,6 +231,7 @@ export const moveRequestSchema = z.object({
   to: statusSchema,
   message: z.string().max(10_000).optional(),
   author,
+  of: author,
   questions,
 });
 export type MoveRequest = z.infer<typeof moveRequestSchema>;
@@ -303,9 +304,12 @@ export const TOO_MANY_TAGS = "too_many_tags";
 
 export const NO_OPEN_RUN = "no_open_run";
 
+export const RUN_OF_ANOTHER = "run_of_another";
+
 export const releaseRequestSchema = z.object({
   message: z.string().trim().min(1).max(10_000),
   author,
+  of: author,
 });
 export type ReleaseRequest = z.infer<typeof releaseRequestSchema>;
 

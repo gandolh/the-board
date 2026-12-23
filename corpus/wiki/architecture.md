@@ -82,8 +82,8 @@ author is `--author`, else `BRIEF_BOARD_AUTHOR`, else `agent-` and the first fou
   first, so an agent learns the table from the CLI before the board refuses.
 - Runs (2026-11-06): `start` posts to `/api/tickets/:key/start`, which moves
   the ticket or, on a resume, passes the open run to the new author; the CLI
-  warns on stderr when that run was fresh and someone else's. `release` ends
-  a stopped agent's run; `runs` lists the open ones, stalest first. `hold`
+  warns on stderr when that run was fresh and someone else's. `release --of <agent>`
+  ends a stopped agent's run; `runs` lists the open ones, stalest first. `hold`
   and `drop` keep a run's holds; a clash with another open run warns, exit 0.
 - Questions (2026-11-06): `--question`, repeatable, on `start`, `move` and
   `comment`. `answer` checks locally that the question is open; a closed or
@@ -117,7 +117,7 @@ project, and one leaving them out keeps them; `POST .../tags` is in [tags.md](ta
 201. Error codes: `invalid_request`, `invalid_key`, `not_found`,
 `move_not_allowed`, `message_required`, `sync_owned` (a write on a todo's
 ticket, 2026-11-03), `no_open_run`, `question_not_open` and `not_held` (2026-11-06),
-`sprint_changed` and `sprint_closed` (409s, 2026-11-10), `too_many_tags` (2026-11-12), `internal`, and `unauthorized` (a 401 from the sign-in guard,
+`sprint_changed` and `sprint_closed` (409s, 2026-11-10), `run_of_another` (a 409, 2026-12-23), `too_many_tags` (2026-11-12), `internal`, and `unauthorized` (a 401 from the sign-in guard,
 [sign-in.md](sign-in.md)). Migrations run with foreign keys off, because
 rebuilding `tickets` (copy, drop, rename, as SQLite changes a CHECK) would
 otherwise cascade the drop into every comment and history row; each checks
@@ -131,8 +131,8 @@ release, a stale end or an answer is not a status change and leaves no history r
 A ticket carries its latest run and its count of open questions; sync never touches questions. Holds are rows keyed by
 run: those left when it ends stay on it as leftovers, and the board's tickets omit them.
 A checked model ([verify-runs](../../.claude/skills/verify-runs/SKILL.md), 2026-12-23) tries sessions and syncs in every
-order: at most one run is open, and a sync never takes a live one. But a move or a release ends whoever's run is open, and
-a session that lost its run isn't told (briefs 47 and 48).
+order: at most one run is open, a sync never takes a live one, and a move or a release ends another's run only when `--of`
+names its author (`runToEnd` in the store). But a session that lost its run isn't told (brief 48).
 
 Sprints (2026-11-10, migration 7): a `sprints` table whose unique partial
 index lets one row at most go without an end date (it indexes a constant:

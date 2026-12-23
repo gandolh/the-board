@@ -1,5 +1,6 @@
 import {
   checkMove,
+  formatDuration,
   type Comment,
   type HistoryEvent,
   type Hold,
@@ -38,6 +39,15 @@ export class SprintClosedError extends Error {
     this.key = key;
     this.sprint = sprint;
     this.endedOn = endedOn;
+  }
+}
+
+export class RunOfAnotherError extends Error {
+  constructor(key: string, { author, lastHeardAt }: Run, now: Date) {
+    const heard = formatDuration(now.getTime() - Date.parse(lastHeardAt));
+    super(
+      `${key}'s run is ${author}'s, heard ${heard} ago. To take it over: brief-board start ${key}. To end it for ${author}: add --of ${author}.`,
+    );
   }
 }
 
@@ -412,6 +422,12 @@ export class Store {
     return row ? this.toRun(row) : null;
   }
 
+  private runToEnd(key: string, author: string, of: string | undefined): Run | null {
+    const open = this.openRun(key);
+    if (open && open.author !== (of ?? author)) throw new RunOfAnotherError(key, open, this.clock());
+    return open;
+  }
+
   private holds(id: number): Hold[] {
     return (
       this.db.prepare("SELECT kind, value, held_at FROM holds WHERE run_id = ? ORDER BY id").all(id) as HoldRow[]
@@ -708,6 +724,7 @@ export class Store {
     message: string | undefined,
     author: string,
     questions?: readonly string[],
+    of?: string,
   ):
     | { ok: true; ticket: Ticket; comment: Comment | null; questions: Question[]; endedRun: RunWithHolds | null }
     | { ok: false; check: Extract<MoveCheck, { ok: false }> }
@@ -719,7 +736,7 @@ export class Store {
       const check = checkMove(ticket.status, to, message);
       if (!check.ok) return { ok: false as const, check };
       const body = message?.trim();
-      const open = ticket.status === "in_progress" ? this.openRun(key) : null;
+      const open = ticket.status === "in_progress" ? this.runToEnd(key, author, of) : null;
       if (open) {
         this.touchRun(key);
         this.endRun(key, "moved", to);
@@ -802,10 +819,11 @@ export class Store {
     key: string,
     message: string,
     author: string,
+    of?: string,
   ): { ticket: Ticket; run: RunWithHolds; comment: Comment } | null {
     return this.db.transaction(() => {
       this.writable(key);
-      const open = this.openRun(key);
+      const open = this.runToEnd(key, author, of);
       if (!open) return null;
       this.endRun(key, "released");
       const comment = this.addComment(key, {

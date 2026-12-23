@@ -1,6 +1,6 @@
 ---
 summary: The board's vocabulary. Ticket vs brief vs todo, project, lane, project tag and tag, a tag's kind and a tag event (2026-11-12), sync, the guide, a run and a stale run, a hold and a leftover, a question, a sprint and an active or closed one (2026-11-10), the Rooms page's room, lounge and visit (2026-12-22, not built), the statuses (Backlog, To Do, In Progress, Blocked, Ready for test, Ready for deploy, Done) and Blocked by, the condition a file in a blocked/ folder waits on, and the messages a move can carry (conclusion, block reason, confirmation, test notes, deploy steps), each with the words they replace.
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 # Glossary
@@ -68,7 +68,8 @@ _Avoid_: import, scan
 **Run**:
 One agent session working one ticket, from `brief-board start` to its end
 move, or to a `release` by whoever stopped the agent. A record on the
-ticket, never a lock; it ends `moved`, `released` or `stale`.
+ticket, never a lock; it ends `moved`, `released` or `stale`. A move or a
+release that would end another's run has to name its author (`--of`).
 _Avoid_: claim, lease, job
 
 **Hold**:

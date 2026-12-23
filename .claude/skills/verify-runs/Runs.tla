@@ -12,14 +12,14 @@ CONSTANTS
   Named,             \* TRUE: each passes a name of its own (--author or BRIEF_BOARD_AUTHOR).
                      \* FALSE: none does, and the CLI picks one (cli/src/runtime.ts, author)
 
-  \* The code today has these three TRUE.
+  \* The code today has these four TRUE.
   WaitsForFreshRun,  \* a sync leaves a ticket whose run was heard within four hours
   MoveEndsRun,       \* a move out of In Progress ends the open run
   OwnDefaultName,    \* a session that passes no name gets one of its own. FALSE: each is "agent"
+  EndsOwnRunOnly,    \* a move or a release by another name than the run's is refused, until --of says
+                     \* whose run it means to end (Store.runToEnd)
 
-  \* The code today has these fixes FALSE.
-  EndsOwnRunOnly,    \* a move or a release by another name than the run's is refused, until it says
-                     \* whose run it means to end
+  \* The code today has this fix FALSE.
   SaysWhoHolds       \* the answer to every write says so when the open run is not the caller's
 
 VARIABLES
@@ -131,7 +131,8 @@ Hold(s) ==
   /\ lost' = lost \ {s}
   /\ UNCHANGED <<status, brief, read, began, holder, wrongEnd, silentTake, takenInTime>>
 
-(* `brief-board move`: Store.move ends the open run, whoever's it is. The CLI prints the two columns. *)
+(* `brief-board move`: Store.move ends the open run, unless it is another's (Refused). The CLI prints the two *)
+(* columns.                                                                                                  *)
 Move(s, to) ==
   /\ s \in began /\ to # "in_progress" /\ <<status, to>> \in Moves
   /\ ~(EndsOwnRunOnly /\ Theirs(s))
@@ -144,8 +145,8 @@ Move(s, to) ==
   /\ quiet' = FALSE
   /\ UNCHANGED <<brief, read, began, silentTake, takenInTime>>
 
-(* `brief-board release` by a session that means its own run: Store.release ends the open run, whoever's it is. *)
-(* The CLI prints "released the run by <name>".                                                                 *)
+(* `brief-board release` by a session that means its own run: Store.release ends the open run, unless it is *)
+(* another's (Refused). The CLI prints "released the run by <name>".                                        *)
 Release(s) ==
   /\ s \in began /\ Open
   /\ ~(EndsOwnRunOnly /\ Theirs(s))
@@ -171,7 +172,7 @@ Refused(s) ==
 ---------------------------------------------------------------------------
 (* What the owner does, through a session of theirs. *)
 
-(* An agent was stopped, and whoever stopped it releases its run (the guide, section 7): Store.release. *)
+(* An agent was stopped, and whoever stopped it releases its run with --of (the guide, section 7): Store.release. *)
 OwnerReleases ==
   /\ Open
   /\ run' = NoRun
@@ -179,6 +180,16 @@ OwnerReleases ==
   /\ holder' = "nobody"
   /\ quiet' = FALSE
   /\ UNCHANGED <<status, brief, read, began, flags>>
+
+(* An agent is done, and whoever started it makes its end move with --of (the guide, section 7): Store.move. *)
+OwnerEnds(to) ==
+  /\ status = "in_progress" /\ Open /\ <<status, to>> \in Moves
+  /\ status' = to
+  /\ run' = (IF MoveEndsRun THEN NoRun ELSE run)
+  /\ lost' = lost \cup {holder}
+  /\ holder' = "nobody"
+  /\ quiet' = FALSE
+  /\ UNCHANGED <<brief, read, began, flags>>
 
 (* "Tested, works", "deployed": Store.move on a ticket that waits for the owner. No run is open there. *)
 OwnerMoves(to) ==
@@ -243,6 +254,7 @@ Next ==
        \/ \E to \in {"blocked", "ready_for_test", "ready_for_deploy", "done"} : Move(s, to)
        \/ Release(s) \/ Refused(s)
   \/ OwnerReleases \/ OwnerWrites
+  \/ \E to \in {"blocked", "ready_for_test", "ready_for_deploy", "done"} : OwnerEnds(to)
   \/ \E to \in {"ready_for_deploy", "done"} : OwnerMoves(to)
   \/ \E folder \in Folders : BriefMoves(folder)
   \/ SyncReads \/ runSync

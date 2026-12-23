@@ -2,7 +2,7 @@
 
 Five charts of what the owner and the agents see and do, in the words on the board and in the terminal. A box is where a
 ticket or a session stands, an arrow is what happens. Each chart was drawn from a small checked model and read from the
-code at `a341f11`.
+code on 2026-12-23.
 
 ## The life of a ticket
 
@@ -83,17 +83,17 @@ stateDiagram-v2
   s7 --> s8: another agent starts the ticket
   s7 --> s10: a sync finds the brief in done/ or blocked/
   s8 --> s3: brief-board start again
-  s8 --> s5: the agent makes its end move, which ends the other's run
   s8 --> s9: the other agent makes its end move
 ```
 
 Any session may start a ticket, and the run passes to it. `start` warns when the run was heard in the last four hours. The
-session that lost its run isn't told by its next command, and its end move ends the other's run.
+session that lost its run isn't told by its next comment. Its end move is refused and says whose run it is, and so is a
+release. `--of <name>` ends another's run on purpose, for an agent that was stopped.
 
 Two sessions can do this in more than one order, so it has a model:
-[verify-runs](../.claude/skills/verify-runs/SKILL.md). It found those two faults, and each has a brief in
-[corpus/briefs](../corpus/briefs/). A third is fixed: a session that passes no name gets one of its own, so two of them
-don't look like one.
+[verify-runs](../.claude/skills/verify-runs/SKILL.md). It found that a session that lost its run isn't told, which has a
+brief in [corpus/briefs](../corpus/briefs/). Two more faults are fixed: an end move could end the other's run, and two
+sessions that passed no name looked like one.
 
 Leaves out: comments and holds that change nothing here, an end move from a stale run (it goes through like any other), a
 move the board refuses, and a board that goes away in the middle of a session. The agent then goes on without it, as at

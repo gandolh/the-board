@@ -1,5 +1,5 @@
 ---
-summary: Locked calls for brief-board's board model, each with date, rejected alternative and reason. One ticket per brief keyed <project>-<NN> with no hand-made tickets (revisited 2026-11-03: open todos get sync-owned tickets in a Backlog column; 2026-11-07: so do briefs in blocked/; 2026-11-30: the board shows those only on a Blocked by page); Blocked only by agreement with the owner, apart from a blocked/ folder's Blocked by; which moves are allowed and which need a message; six columns with Ready for test and Ready for deploy as the owner's; the corpus wins over the board (revisited 2026-11-06: sync waits for a fresh run); a read-only UI; one project tag per ticket decides its lane; sync only by hand; a corpus nested deeper names itself, as churchix and scoala-ramna-theme do (2026-11-03); sprints, one active, the CLI starting the next on the owner's ask (2026-11-10); tags the one write a closed sprint's ticket or a Backlog ticket takes (2026-11-12); nothing on the board scrolls sideways, lanes stack below 1100 px (2026-11-13; one exception agreed 2026-12-22, the Rooms page's map, whose decisions are in rooms.md). The CLI, the token, the VPS, Base UI and the house style are in decisions-engineering.md. Read before proposing to change any of these.
+summary: Locked calls for brief-board's board model, each with date, rejected alternative and reason. One ticket per brief keyed <project>-<NN> with no hand-made tickets (revisited 2026-11-03: open todos get sync-owned tickets in a Backlog column; 2026-11-07: so do briefs in blocked/; 2026-11-30: the board shows those only on a Blocked by page); Blocked only by agreement with the owner, apart from a blocked/ folder's Blocked by; which moves are allowed and which need a message; six columns with Ready for test and Ready for deploy as the owner's; the corpus wins over the board (revisited 2026-11-06: sync waits for a fresh run; 2026-12-23: ending another's run takes its author's name, --of); a read-only UI; one project tag per ticket decides its lane; sync only by hand; a corpus nested deeper names itself, as churchix and scoala-ramna-theme do (2026-11-03); sprints, one active, the CLI starting the next on the owner's ask (2026-11-10); tags the one write a closed sprint's ticket or a Backlog ticket takes (2026-11-12); nothing on the board scrolls sideways, lanes stack below 1100 px (2026-11-13; one exception agreed 2026-12-22, the Rooms page's map, whose decisions are in rooms.md). The CLI, the token, the VPS, Base UI and the house style are in decisions-engineering.md. Read before proposing to change any of these.
 updated: 2026-12-22
 ---
 
@@ -112,6 +112,12 @@ the sync report warns that the run's end move decides. A stale run ends as
 the run ends or goes stale, and a run is a record, never a lock. Rejected:
 closing regardless, which on 2026-11-05 refused an agent's end move and left
 its deploy steps on a Done card.
+
+**Revisited 2026-12-23** (brief 47): nobody waits for a run, as before, since `start` always goes through and takes the
+run over. But a move or a release that would end another's run is refused, fresh or stale, until `--of <name>` names the
+run's author. Before, a session that had lost its run without knowing it closed the ticket of the one at work, and nothing
+moves out of Done. Rejected: a warning after the fact, when the run is over already; a refusal only while the run is
+fresh, because a stale run may be a session in a long build and one rule is easier to remember than two.
 
 ## The UI is read-only
 _2026-10-08_. The browser only shows the board. Every write, including the
