@@ -158,13 +158,13 @@ brief.
 
 ## Open briefs
 
-[38, a checked model of tickets and runs](../briefs/todo/38-a-checked-model-of-tickets-and-runs.md), not built. The
-Rooms page ([rooms.md](rooms.md)), filed 2026-12-22, none built, in this order:
+[38, a checked model of tickets and runs](../briefs/done/38-a-checked-model-of-tickets-and-runs.md), is built (2026-12-23)
+and found three faults, not built, in this order: [46](../briefs/todo/46-a-session-without-a-name-gets-its-own.md), names;
+[47](../briefs/todo/47-a-move-ends-only-the-run-it-means.md), a move ends only the run it means;
+[48](../briefs/todo/48-a-session-that-lost-its-run-is-told.md), the loser is told. The Rooms page ([rooms.md](rooms.md)), none built:
 [39, one finished room](../briefs/todo/39-one-finished-room-day-and-night.md), which the owner approves before the rest;
-[40, the map](../briefs/todo/40-the-rooms-page-a-map-of-every-project.md);
-[41, the lounge and two characters](../briefs/todo/41-the-lounge-and-the-first-two-characters.md), when it goes live;
-[42, visits](../briefs/todo/42-visits-an-agent-on-a-ticket-without-a-run.md); [43,
-gestures](../briefs/todo/43-the-other-agents-get-their-gestures.md); 44, objects, which needs only 41.
+[40, the map](../briefs/todo/40-the-rooms-page-a-map-of-every-project.md); [41, the lounge and two characters](../briefs/todo/41-the-lounge-and-the-first-two-characters.md), when it goes live;
+[42](../briefs/todo/42-visits-an-agent-on-a-ticket-without-a-run.md), visits; 43, gestures; 44, objects, which needs only 41.
 
 [22, tags on existing tickets](../briefs/done/22-tags-on-existing-tickets.md) is built (2026-11-12), not
 deployed: `POST /api/tickets/:key/tags` with migration 8, `tag` / `untag` / `list --tag`, the taxonomy in

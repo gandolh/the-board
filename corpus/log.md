@@ -735,7 +735,7 @@ From 8.3.5. GHSA-p4f5-76q4-ffq7 (critical): a dev server reachable from the netw
 
 ## [2026-12-22] todo | Brief 38 filed: a checked model of tickets and runs, and charts of the main flows
 
-My-personal-skills read this repo for code whose steps can happen in more than one order. What qualifies: tickets and runs. The reading left two suspicions, none run yet. The brief also asks for `docs/user-flows.md` and takes house-style 1.11.0. See [the brief](briefs/todo/38-a-checked-model-of-tickets-and-runs.md).
+My-personal-skills read this repo for code whose steps can happen in more than one order. What qualifies: tickets and runs. The reading left two suspicions, none run yet. The brief also asks for `docs/user-flows.md` and takes house-style 1.11.0. See [the brief](briefs/done/38-a-checked-model-of-tickets-and-runs.md).
 
 ## [2026-12-22] todo | Briefs 39 to 44 filed: the Rooms page
 
@@ -761,3 +761,7 @@ before it became a brief. Nothing was built.
 ## [2026-12-23] done | Brief 45: create finds a brief that is blocked
 
 `brief-board create` looks in all four brief folders, by the list the sync uses. Before, it refused a brief in `blocked/` with "no brief numbered N". Live in the linked CLI, nothing to deploy. See [the brief](briefs/done/45-create-finds-a-brief-that-is-blocked.md).
+
+## [2026-12-23] done | Brief 38: a checked model of tickets and runs, and charts of the main flows
+
+house-style 1.11.2 (the newest tag; the brief names 1.11.0), with no new finding. The skill `verify-runs` holds the model: 13 configs, half a minute. Two rules hold: one open run at most, and a sync never takes a live one. Both suspicions are true, and the third fault came out beside them. Each is replayed as an expected failure in `server/src/db/runs.replay.test.ts` and has a brief: [46](briefs/todo/46-a-session-without-a-name-gets-its-own.md), two sessions without a name look like one; [47](briefs/todo/47-a-move-ends-only-the-run-it-means.md), a move or a release ends another session's run; [48](briefs/todo/48-a-session-that-lost-its-run-is-told.md), a session that lost its run isn't told. `check-models.mjs` is in `check:conventions`. Five charts in `docs/user-flows.md`. No product code changed. See [the brief](briefs/done/38-a-checked-model-of-tickets-and-runs.md).

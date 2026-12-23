@@ -1,6 +1,6 @@
 ---
 summary: How brief-board is put together, as built 2026-10-09, with the 2026-11-02 sub-path, token and sign-in, the 2026-11-03 todo keys, the 2026-11-06 runs and their holds, and the 2026-11-10 sprints (every ticket in one, the routes, the frozen closed sprint), and the 2026-11-12 tags route, tag events and tag/untag; the board in the browser is board-ui.md. npm workspaces with a Fastify + SQLite API, a read-only Vite + React board, and the brief-board CLI that agents use; how the CLI finds the board without any repo holding a path; keys, the CLI's exit codes, the server's error codes, build gotchas, and what each project's CLAUDE.md says. The owner starts the server by hand on 127.0.0.1:8806.
-updated: 2026-11-24
+updated: 2026-12-23
 ---
 
 # Architecture
@@ -124,15 +124,15 @@ otherwise cascade the drop into every comment and history row; each checks
 the keys before it commits. Since 2026-11-02 the vendored `wardAuth` plugin
 is the one guard in front of every route; `config.ts` reads the settings.
 
-Runs and questions (2026-11-06) are tables of their own. A ticket has at
-most one open run (a partial unique index); `Store` opens it on any move into
-In Progress and ends it on any move out, the comment, `PUT` and start routes
-set its last-heard time, and sync's writes don't. Stale is worked out on
-read from `BRIEF_BOARD_STALE_HOURS` (default 4). A release, a stale end or an
-answer is not a status change and leaves no history row; the record and a
-comment carry it. A ticket carries its latest run and its count of open
-questions; sync never touches questions. Holds are rows keyed by run: those
-left when it ends stay on it as leftovers, and the board's tickets omit them.
+Runs and questions (2026-11-06) are tables of their own. A ticket has at most one open run (a partial unique index);
+`Store` opens it on any move into In Progress and ends it on any move out, the comment, `PUT` and start routes set its
+last-heard time, and sync's writes don't. Stale is worked out on read from `BRIEF_BOARD_STALE_HOURS` (default 4). A
+release, a stale end or an answer is not a status change and leaves no history row; the record and a comment carry it.
+A ticket carries its latest run and its count of open questions; sync never touches questions. Holds are rows keyed by
+run: those left when it ends stay on it as leftovers, and the board's tickets omit them.
+A checked model ([verify-runs](../../.claude/skills/verify-runs/SKILL.md), 2026-12-23) tries sessions and syncs in every
+order: at most one run is open, and a sync never takes a live one. But a move or a release ends whoever's run is open, and
+a session that lost its run isn't told (briefs 46 to 48).
 
 Sprints (2026-11-10, migration 7): a `sprints` table whose unique partial
 index lets one row at most go without an end date (it indexes a constant:

@@ -1,6 +1,6 @@
 ---
 summary: How `brief-board sync` turns every project's corpus/briefs/ and open corpus/todos/ into tickets, as built 2026-10-09 with todos and Backlog 2026-11-03. What the CLI reads (projects to depth three and their board-name, titles, summaries, the heading shapes it strips, which todos are open), what the server does per brief state (create, refresh, close, hide, warn; since 2026-11-06 it leaves an In Progress ticket whose run is fresh and closes one whose run is stale; since 2026-11-07 a brief or todo in a blocked/ folder waits in Backlog with its condition, and a brief back in todo/ leaves it; since 2026-11-10 it writes the active sprint's tickets only and never a closed sprint's) and per todo (create, refresh, remove), what the dry run compares, why the report folds closes and hides into "updated", and why briefs restarting at 01 in 2026-11 needed no fix (closed 2026-11-03).
-updated: 2026-11-10
+updated: 2026-12-23
 ---
 
 # Sync
@@ -116,7 +116,11 @@ Two briefs with one number warn, and the first wins. Sync writes as author
 writes made while it is open ([glossary.md](glossary.md), Run and Stale).
 Since 2026-11-06 the guide puts the end move before the brief goes to
 `done/`, so a live run never meets a sync with its brief in `done/`; the
-fresh-run rule covers an agent that gets the order wrong.
+fresh-run rule covers an agent that gets the order wrong. A checked model
+([verify-runs](../../.claude/skills/verify-runs/SKILL.md), 2026-12-23) found no
+order of commands in which a sync takes a run heard in time, not even with a
+folder it read before the brief moved. It protects the run, not the session: a
+run that another session released or ended by a move protects nobody (brief 47).
 
 **Todos** are sync's alone. Each open todo has a ticket in Backlog, keyed
 `<project>:<slug>` with no number, created the first time sync sees it and

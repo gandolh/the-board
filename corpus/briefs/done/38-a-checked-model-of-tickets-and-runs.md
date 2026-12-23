@@ -126,3 +126,38 @@ leaves out, and the commit it was read from.
 - Before: merge my-personal-skills' branch, push the tag `house-style-v1.11.0`, update the plugin to 0.98.0.
 - Before: Java 11 or later on the machine that builds this (`java -version`). TLC downloads itself.
 - After: read what broke, if anything did, and say which fix goes first.
+
+## Outcome (2026-12-23)
+
+Built in the commit that ends in "(brief 38)". No product code changed.
+
+| Suspicion | Answer |
+|---|---|
+| 1. `move` never looks at who holds the run | True. After `start` passes a run from ana to bo, ana's `move` ends bo's run, and so does ana's `release`. [Brief 47](../todo/47-a-move-ends-only-the-run-it-means.md) |
+| 2. Two sessions without a name look like one | True. The second `start` says "resumed". [Brief 46](../todo/46-a-session-without-a-name-gets-its-own.md) |
+
+The rules, for the code as it is:
+
+| Rule | Result |
+|---|---|
+| 1. One open run, only while In Progress | Holds. `no-end` breaks it |
+| 2. A run is ended by its holder, the owner or a sync | Broken, brief 47 |
+| 3. A session that lost its run is told by its next command | Broken, and nobody had suspected it: [brief 48](../todo/48-a-session-that-lost-its-run-is-told.md) |
+| 4. A sync never takes a ticket from a session heard in time | Holds, also with a folder it read before the brief moved. `no-wait` breaks it |
+
+A fifth rule was added for the second suspicion, since none of the four speaks of it: a session that takes a run from one
+that was heard in time is told so. It holds while each session passes a name.
+
+All three fixes together pass the model (`fixed`). 47 and 48 compare names, so 46 goes first. 47 revisits a recorded
+decision, "a run is a record, never a lock".
+
+- **house-style 1.11.2,** not 1.11.0: it was the newest tag. `check:conventions` had no new finding.
+- **The owner has no moves on the page,** as the context says: the page only reads. The model gives the owner's moves a
+  step of their own.
+- **The replay goes through the real CLI** against the real server instead of the store alone, because the third rule is
+  about what a command prints.
+- **The charts** were rendered with Mermaid in a browser and looked at. GitHub itself shows them after the push.
+
+**Checks run:** `npm run check` exit 0. `check-models.mjs` gave the recorded result for all 13 configs, fails with one
+line changed in `runSync`'s file and passes with the line undone. Each `it.fails` was run once without the mark and failed
+on the line that states its rule. **Owner steps:** say which of 46 to 48 are built; there is nothing to deploy.
