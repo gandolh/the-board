@@ -1,13 +1,12 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
+import { BRIEF_STATES } from "@brief-board/shared";
 import { UsageError } from "../errors.js";
 import type { Runtime } from "../runtime.js";
 import { label } from "../format.js";
 
-const BRIEF_DIRS = ["todo", "done", "superseded"] as const;
-
 export function findBrief(root: string, number: number): string | null {
-  for (const dir of BRIEF_DIRS) {
+  for (const dir of BRIEF_STATES) {
     let names: string[];
     try {
       names = readdirSync(join(root, "corpus", "briefs", dir));

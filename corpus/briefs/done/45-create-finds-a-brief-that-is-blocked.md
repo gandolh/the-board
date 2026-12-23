@@ -42,3 +42,14 @@ All settled. None is open.
 
 - All four tickets carry the path of their brief.
 - `npm run check` exits 0. The CLI runs from the checkout, so nothing needs a deploy.
+
+## Outcome (2026-12-23)
+
+Built in the commit that ends in "(brief 45)". `findBrief` in `cli/src/commands/create.ts` goes through `BRIEF_STATES`
+from `shared`, and its own list is gone. One test per folder creates a ticket and reads the brief's path back; the one
+for `blocked/` failed before the change.
+
+The harm was not the one the context names. `create` never made a ticket without a link: with a brief in `blocked/` it
+refused, "no brief numbered 62 in corpus/briefs/", exit 1.
+
+**Checks run:** `npm run check` exit 0. **Owner steps:** none; the CLI runs from the checkout.

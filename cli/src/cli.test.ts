@@ -94,9 +94,23 @@ describe("create", () => {
     expect(show.out).toContain("Tags:    api, ui");
   });
 
-  it("finds a brief in done/ too, and refuses a number with no brief", async () => {
-    expect((await run(["create", "3", "--title", "Old", "--summary", ""])).code).toBe(0);
-    expect((await run(["show", "sports-app-3"])).out).toContain("corpus/briefs/done/03-old.md");
+  it.each([
+    ["todo", 61],
+    ["blocked", 62],
+    ["done", 63],
+    ["superseded", 64],
+  ])("links a brief in %s/ to its ticket", async (folder, number) => {
+    const dir = join(repo, "corpus", "briefs", folder);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, `${number}-somewhere.md`), "# Somewhere\n");
+    const res = await run(["create", String(number), "--title", "Somewhere", "--summary", ""]);
+    expect(res).toMatchObject({ code: 0, err: "" });
+    expect((await run(["show", String(number)])).out).toContain(
+      `Brief:   corpus/briefs/${folder}/${number}-somewhere.md`,
+    );
+  });
+
+  it("refuses a number with no brief", async () => {
     const missing = await run(["create", "99", "--title", "Nope", "--summary", ""]);
     expect(missing.code).toBe(1);
     expect(missing.err).toContain("no brief numbered 99");
