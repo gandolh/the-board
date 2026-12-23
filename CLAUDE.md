@@ -27,6 +27,9 @@ read-only React board, and the `brief-board` CLI agents use. Read
 - The typecheck is two runs: `tsc -b` (shared, server, cli), then
   `tsc -p web --noEmit`. `tsc -b` also rebuilds `cli/dist`, which the global
   `brief-board` command runs from.
+- The guide is read from `cli/src/guide.md` at run time, the rest of the command
+  from `cli/dist`. After editing both, run `npx tsc -b`, or the guide names
+  options that the command doesn't have.
 - `.env` sits at the repo root, not in a workspace.
 - `scripts/seed-demo.ts` sends no token and gets a 401
   ([corpus/wiki/status.md](corpus/wiki/status.md), "Open"). Seed a scratch board
