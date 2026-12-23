@@ -18,7 +18,7 @@ corpus/
   lint.sh      health check; exits non-zero on failure
   log.md       chronological record, newest last
   todos/       captured ideas, as prose, before they are specs
-  briefs/      numbered work specs: todo/ done/ superseded/
+  briefs/      numbered work specs: todo/ blocked/ done/ superseded/
   wiki/        the synthesis pages
 ```
 

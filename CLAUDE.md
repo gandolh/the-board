@@ -31,6 +31,9 @@ read-only React board, and the `brief-board` CLI agents use. Read
 - `scripts/seed-demo.ts` sends no token and gets a 401
   ([corpus/wiki/status.md](corpus/wiki/status.md), "Open"). Seed a scratch board
   with `brief-board sync` instead ([docs/images/shots.md](docs/images/shots.md)).
+- `npm run check` fails with `FAIL verify-runs` when a file its model covers has
+  changed: follow [the skill](.claude/skills/verify-runs/SKILL.md) (Java 11), then
+  sync it.
 - `vendor/house-style/`, `server/vendor/` and `web/vendor/` are generated copies.
   Never edit them; `npm run house-style:sync` refreshes the first.
 
