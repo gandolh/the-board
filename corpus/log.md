@@ -777,3 +777,16 @@ A move or a release that would end another's run is refused with a 409, `run_of_
 ## [2026-12-23] done | Brief 48: a session that lost its run is told by its next command
 
 `comment`, `hold` and `drop` warn on stderr when the open run is another's, a comment also when none is open, and `start` and `move` when the last run was released. `start` names a stale run it takes over. The exit code stays 0. A comment's answer has the ticket now, its run as it was last heard before the comment. All five rules of `verify-runs` hold, and no finding is open. Owner step: `node cli.ts brief-board server` from the vps-deploy checkout, with 47. See [the brief](briefs/done/48-a-session-that-lost-its-run-is-told.md).
+
+## [2026-12-23] todo | Briefs 49 to 51 filed: the third improvements sweep
+
+This repo was read and run on made-up data, and each finding was checked again in the code before it became a brief.
+Nothing was built.
+
+- [Brief 49](briefs/todo/49-a-board-that-is-down-exits-3.md), A board that is down exits 3, whatever answers for it: a
+  502 or 530 page from a proxy now reads as "the board isn't reachable", so an agent carries on without the board.
+- [Brief 50](briefs/todo/50-an-answered-question-leaves-the-queue.md), An answered question leaves the queue: "Needs
+  you" no longer keeps answered questions on the page until a reload, and a long path no longer runs out of its
+  column.
+- [Brief 51](briefs/blocked/51-a-hand-back-keeps-its-lines.md), waits for its drawing, A hand-back keeps its lines on
+  the ticket: a comment's line breaks show on the ticket, so deploy commands stand one per line.
