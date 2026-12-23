@@ -15,7 +15,8 @@
     "Runs.today-no-names.cfg": "holds",
     "Runs.today-ends.cfg": "EndedByItsHolder",
     "Runs.today-told.cfg": "LostRunIsTold",
-    "Runs.today-takeover.cfg": "TakeoverIsTold",
+    "Runs.today-takeover.cfg": "holds",
+    "Runs.old-takeover.cfg": "TakeoverIsTold",
     "Runs.no-wait.cfg": "SyncLeavesALiveRun",
     "Runs.no-end.cfg": "OneRunInProgress",
     "Runs.fix-names.cfg": "holds",
@@ -31,12 +32,12 @@
       "server/src/features/sync/service.ts": "38c48ba1406985acaca9597973681e98686a0458",
       "server/src/features/tickets/routes.ts": "f1a1c1823fe42798f0bcc6f2fcee4a7cb975bcc2",
       "shared/src/moves.ts": "c939ff0bb44aee19ef97e8b46f7bd0331f890056",
-      "cli/src/runtime.ts": "a450f722d54cad63b9a02ef6c80588a5ffae7979",
+      "cli/src/runtime.ts": "568f42d8ac5612f8b68b3ec838f42775759b3069",
       "cli/src/commands/moves.ts": "351d8d4a9f0b90024cd7584ae46bdf574712942d",
       "cli/src/commands/runs.ts": "afe08e4cc312f98e9918334caaea730169da6151",
       "cli/src/commands/holds.ts": "78b0f4157f93c00e39a007be08b04203e5a57323",
       "cli/src/commands/sync.ts": "524e472682371799b64004a0f6137287afa35b23"
     },
-    "model": "63a35348fed2f134eac196d6530f98778c577673e9e33713c493fb65d7c33d2c"
+    "model": "58dbbc63d0df984fd40a46b7b017721bb9d3df7297514bc094927209c1b79738"
   }
 }

@@ -159,8 +159,8 @@ brief.
 ## Open briefs
 
 [38, a checked model of tickets and runs](../briefs/done/38-a-checked-model-of-tickets-and-runs.md), is built (2026-12-23)
-and found three faults, not built, in this order: [46](../briefs/todo/46-a-session-without-a-name-gets-its-own.md), names;
-[47](../briefs/todo/47-a-move-ends-only-the-run-it-means.md), a move ends only the run it means;
+and found three faults. [46](../briefs/done/46-a-session-without-a-name-gets-its-own.md), names, is built and live in the
+linked CLI. Not built: [47](../briefs/todo/47-a-move-ends-only-the-run-it-means.md), a move ends only the run it means;
 [48](../briefs/todo/48-a-session-that-lost-its-run-is-told.md), the loser is told. The Rooms page ([rooms.md](rooms.md)), none built:
 [39, one finished room](../briefs/todo/39-one-finished-room-day-and-night.md), which the owner approves before the rest;
 [40, the map](../briefs/todo/40-the-rooms-page-a-map-of-every-project.md); [41, the lounge and two characters](../briefs/todo/41-the-lounge-and-the-first-two-characters.md), when it goes live;

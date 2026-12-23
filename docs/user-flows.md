@@ -91,8 +91,9 @@ Any session may start a ticket, and the run passes to it. `start` warns when the
 session that lost its run isn't told by its next command, and its end move ends the other's run.
 
 Two sessions can do this in more than one order, so it has a model:
-[verify-runs](../.claude/skills/verify-runs/SKILL.md). It found those two faults and a third: two sessions that pass no
-name look like one. Each has a brief in [corpus/briefs](../corpus/briefs/).
+[verify-runs](../.claude/skills/verify-runs/SKILL.md). It found those two faults, and each has a brief in
+[corpus/briefs](../corpus/briefs/). A third is fixed: a session that passes no name gets one of its own, so two of them
+don't look like one.
 
 Leaves out: comments and holds that change nothing here, an end move from a stale run (it goes through like any other), a
 move the board refuses, and a board that goes away in the middle of a session. The agent then goes on without it, as at

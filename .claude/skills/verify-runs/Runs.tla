@@ -10,17 +10,17 @@ EXTENDS Naturals
 CONSTANTS
   Sessions,          \* the agent sessions that may start the ticket
   Named,             \* TRUE: each passes a name of its own (--author or BRIEF_BOARD_AUTHOR).
-                     \* FALSE: none does, so each is "agent" (cli/src/runtime.ts, author)
+                     \* FALSE: none does, and the CLI picks one (cli/src/runtime.ts, author)
 
-  \* The code today has these two TRUE.
+  \* The code today has these three TRUE.
   WaitsForFreshRun,  \* a sync leaves a ticket whose run was heard within four hours
   MoveEndsRun,       \* a move out of In Progress ends the open run
+  OwnDefaultName,    \* a session that passes no name gets one of its own. FALSE: each is "agent"
 
   \* The code today has these fixes FALSE.
   EndsOwnRunOnly,    \* a move or a release by another name than the run's is refused, until it says
                      \* whose run it means to end
-  SaysWhoHolds,      \* the answer to every write says so when the open run is not the caller's
-  OwnDefaultName     \* a session that passes no name gets one of its own
+  SaysWhoHolds       \* the answer to every write says so when the open run is not the caller's
 
 VARIABLES
   status,  \* tickets.status

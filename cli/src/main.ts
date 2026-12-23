@@ -42,7 +42,7 @@ const USAGE = `brief-board: track corpus briefs on the board.
 
 <ticket> is a key (atrium-83) or a brief number in this project (83).
 Every command takes --project <name> (default: this git repo's directory name);
-every write takes --author <name> (default: $BRIEF_BOARD_AUTHOR, else "agent");
+every write takes --author <name> (default: $BRIEF_BOARD_AUTHOR, else "agent" and a piece of the session's id);
 start, move and comment take --question "<question for the owner>", once per question.`;
 
 type Command = (rt: Runtime, args: string[], packageRoot: URL) => Promise<void>;

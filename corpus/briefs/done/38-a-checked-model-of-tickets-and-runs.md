@@ -134,7 +134,7 @@ Built in the commit that ends in "(brief 38)". No product code changed.
 | Suspicion | Answer |
 |---|---|
 | 1. `move` never looks at who holds the run | True. After `start` passes a run from ana to bo, ana's `move` ends bo's run, and so does ana's `release`. [Brief 47](../todo/47-a-move-ends-only-the-run-it-means.md) |
-| 2. Two sessions without a name look like one | True. The second `start` says "resumed". [Brief 46](../todo/46-a-session-without-a-name-gets-its-own.md) |
+| 2. Two sessions without a name look like one | True. The second `start` says "resumed". [Brief 46](../done/46-a-session-without-a-name-gets-its-own.md) |
 
 The rules, for the code as it is:
 

@@ -22,12 +22,11 @@ transaction. `Runs.tla` describes those requests for one ticket, and TLC tries t
 
 ## What it found
 
-The first and the fourth rule hold, and the fifth does when each session passes a name. The rest breaks. Each path is a
-test in `server/src/db/runs.replay.test.ts`, marked `it.fails` until its brief is built.
+The first, the fourth and the fifth rule hold. The other two break. Each path is a test in
+`server/src/db/runs.replay.test.ts`, marked `it.fails` until its brief is built.
 
 | Config | What happens | Brief |
 |---|---|---|
-| `today-takeover` | Two sessions pass no name, so both are `agent`. The second `start` answers "resumed", and neither knows of the other | [46](../../../corpus/briefs/todo/46-a-session-without-a-name-gets-its-own.md) |
 | `today-ends` | ana starts the ticket, then bo does, and the run passes to bo. ana moves the ticket, and bo's run ends. `release` does the same | [47](../../../corpus/briefs/todo/47-a-move-ends-only-the-run-it-means.md) |
 | `today-told` | ana starts the ticket, then bo does. ana comments, and the answer is "comment added" | [48](../../../corpus/briefs/todo/48-a-session-that-lost-its-run-is-told.md) |
 
@@ -42,6 +41,14 @@ What the runs of the fixes said:
 - Without names, 47 and 48 don't help: the board compares names, and both sessions are `agent` (`half-ends`,
   `half-told`). So 46 comes first.
 - All three together keep all five rules, with no session passing a name (`fixed`).
+
+## Fixed
+
+The old code stays as a config that breaks the rule, so the model still sees the fault.
+
+| Config | What happened | Brief |
+|---|---|---|
+| `old-takeover` | Two sessions passed no name, so both were `agent`. The second `start` answered "resumed", and neither knew of the other | [46](../../../corpus/briefs/done/46-a-session-without-a-name-gets-its-own.md) |
 
 `no-wait` takes out the check for a fresh run in `runSync`, and `no-end` takes `endRun` out of `move`. Each breaks its
 rule, so the model can see both.
@@ -60,8 +67,8 @@ The first needs Java 11 or later and takes half a minute. It downloads TLC once.
 1. Change `Runs.tla` the same way. Each action's comment names its command and its function. One action is one request.
 2. Run both commands. Read a broken rule's path with `/statechart`, then find each of its steps in the code. If a step
    can't happen there, the model is wrong. If every step can, it is a bug: add its replay.
-3. When a brief above is built, set its constant to `TRUE` in every `today` config: `OwnDefaultName` for 46,
-   `EndsOwnRunOnly` for 47, `SaysWhoHolds` for 48. A finding that is gone now `holds` in `model.json`. Keep one config of
+3. When a brief above is built, set its constant to `TRUE` in every `today` config: `EndsOwnRunOnly` for 47,
+   `SaysWhoHolds` for 48. A finding that is gone now `holds` in `model.json`. Keep one config of
    the old code that still breaks the rule, under a name without `today`. Take the `.fails` off its replay, and move the
    finding in this file to a part of its own, "Fixed", with its link pointing at `done/`.
 4. `node vendor/house-style/bin/check-models.mjs sync verify-runs` records the files' contents, once every run gives its
@@ -70,6 +77,8 @@ The first needs Java 11 or later and takes half a minute. It downloads TLC once.
 ## What it covers, and what it doesn't
 
 - One ticket. Three sessions in the configs that hold, two in those that break a rule, and any number of commands.
+- A session without a name of its own. The default has the first four characters of the session's id, so the agents that
+  one session starts still share a name when they pass none, and to the board they are one session (`old-takeover`).
 - A session writes on a ticket only after it started it once. The code lets any session move any ticket, so a wrong
   number typed does what ana's move does.
 - That a ticket has at most one open run is the database's rule too (the unique index `runs_one_open`). The model

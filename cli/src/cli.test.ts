@@ -63,6 +63,19 @@ async function run(argv: string[], options: { env?: NodeJS.ProcessEnv; cwd?: str
   return { code, out: out.join("\n"), err: err.join("\n"), errLines: err.flatMap((l) => l.split("\n")) };
 }
 
+const MINUTE = 60 * 1000;
+const HOUR = 60 * MINUTE;
+const MARGIN_FOR_A_CLOCK_STEP = MINUTE;
+
+async function earlier<T>(ms: number, action: () => Promise<T>): Promise<T> {
+  clockOffset = -(ms + MARGIN_FOR_A_CLOCK_STEP);
+  try {
+    return await action();
+  } finally {
+    clockOffset = 0;
+  }
+}
+
 let next = 100;
 async function ticket(): Promise<string> {
   const number = next++;
@@ -171,25 +184,39 @@ describe("start, move and comment", () => {
     });
     expect((await run(["show", key])).out).toMatch(/To Do → In Progress by night-shift/);
   });
+
+  const SESSION = "1f0c6a52-0000-4000-8000-000000000001";
+  it.each([
+    ["a piece of the session's id when no name is given", { CLAUDE_CODE_SESSION_ID: SESSION }, [], "agent-1f0c"],
+    ["agent alone when the session's id is empty", { CLAUDE_CODE_SESSION_ID: "" }, [], "agent"],
+    ["agent alone when there is no session's id", {}, [], "agent"],
+    [
+      "BRIEF_BOARD_AUTHOR before the session's id",
+      { CLAUDE_CODE_SESSION_ID: SESSION, BRIEF_BOARD_AUTHOR: "night-shift" },
+      [],
+      "night-shift",
+    ],
+    [
+      "--author before both",
+      { CLAUDE_CODE_SESSION_ID: SESSION, BRIEF_BOARD_AUTHOR: "night-shift" },
+      ["--author", "ana"],
+      "ana",
+    ],
+  ])("the author is %s", async (_, names: NodeJS.ProcessEnv, flags, author) => {
+    const key = await ticket();
+    const env = { BRIEF_BOARD_URL: url, BRIEF_BOARD_TOKEN: TOKEN, ...names };
+    expect((await run(["start", key, ...flags], { env })).code).toBe(0);
+    expect((await run(["show", key])).out).toContain(`Run:     run by ${author}, started `);
+  });
 });
 
 describe("runs", () => {
-  const HOUR = 60 * 60 * 1000;
-  async function earlier<T>(ms: number, action: () => Promise<T>): Promise<T> {
-    clockOffset = -ms;
-    try {
-      return await action();
-    } finally {
-      clockOffset = 0;
-    }
-  }
-
   it("start opens a run that show and list print, and a move ends it", async () => {
     const key = await ticket();
     expect((await run(["show", key])).out).toContain("Run:     no run");
     await earlier(2 * HOUR, () => run(["start", key, "--author", "ana"]));
     const show = (await run(["show", key])).out;
-    expect(show).toContain("Run:     run by ana, started 2h ago, heard 2h ago, running 2h");
+    expect(show).toMatch(/Run: {5}run by ana, started 2h ago, heard 2h ago, running 2h(?: 1m)?\n/);
     expect(show).not.toContain("Earlier runs");
     expect((await run(["list", "--status", "in_progress"])).out).toContain(
       `Ticket ${key.split("-").pop()}  (run by ana)`,
@@ -197,7 +224,9 @@ describe("runs", () => {
     await run(["move", key, "ready_for_deploy", "-m", "npm run deploy", "--author", "ana"]);
     const after = (await run(["show", key])).out;
     expect(after).toContain("Run:     no run");
-    expect(after).toMatch(/Earlier runs \(1\):\n {2}\[[^\]]+\] ana: moved to Ready for deploy, took 2h, ended /);
+    expect(after).toMatch(
+      /Earlier runs \(1\):\n {2}\[[^\]]+\] ana: moved to Ready for deploy, took 2h(?: 1m)?, ended /,
+    );
   });
 
   it("a second start passes the run on, and warns on stderr when it was fresh and someone else's", async () => {
@@ -219,17 +248,19 @@ describe("runs", () => {
 
   it("shows each run's duration: running, took, and at least start to last heard when stale", async () => {
     const key = await ticket();
-    await earlier(6 * HOUR, () => run(["start", key, "--author", "ana"]));
+    await earlier(6 * HOUR + MINUTE, () => run(["start", key, "--author", "ana"]));
     await earlier(5 * HOUR, () => run(["comment", key, "-m", "a first step", "--author", "ana"]));
     const stale = (await run(["show", key])).out;
-    expect(stale).toContain("Run:     stale run by ana, started 6h ago, heard 5h ago, ran ≥ 1h");
+    expect(stale).toMatch(/Run: {5}stale run by ana, started 6h ago, heard 5h ago, ran ≥ 1h(?: 1m)?\n/);
     expect((await run(["runs"])).out.split("\n").find((line) => line.startsWith(key))).toMatch(
-      / ana +ran ≥ 1h +started 6h ago/,
+      / ana +ran ≥ 1h(?: 1m)? +started 6h ago/,
     );
     await run(["comment", key, "-m", "back", "--author", "ana"]);
-    expect((await run(["show", key])).out).toContain("Run:     run by ana, started 6h ago, heard 0m ago, running 6h");
+    expect((await run(["show", key])).out).toMatch(
+      /Run: {5}run by ana, started 6h ago, heard 0m ago, running 6h [12]m\n/,
+    );
     await run(["move", key, "done", "--author", "ana"]);
-    expect((await run(["show", key])).out).toMatch(/ana: moved to Done, took 6h, ended /);
+    expect((await run(["show", key])).out).toMatch(/ana: moved to Done, took 6h [12]m, ended /);
   });
 
   it("marks a stale run in show and list", async () => {
@@ -409,7 +440,7 @@ describe("questions", () => {
 
   it("questions lists open ones across projects, oldest first, and --project narrows it", async () => {
     const first = await ticket();
-    await run(["start", first, "--question", "Asked first?"]);
+    await earlier(0, () => run(["start", first, "--question", "Asked first?"]));
     await run([
       "create",
       "1",
@@ -460,16 +491,18 @@ describe("needs", () => {
       "--brief",
       "corpus/briefs/todo/02-x.md",
     ]);
-    await run(["start", "owner-a-01", "--project", "owner-a"]);
-    await run([
-      "move",
-      "owner-a-01",
-      "ready_for_deploy",
-      "-m",
-      "node cli.ts owner-a deploy\nthen check the page",
-      "--question",
-      "Today?",
-    ]);
+    await earlier(0, async () => {
+      await run(["start", "owner-a-01", "--project", "owner-a"]);
+      await run([
+        "move",
+        "owner-a-01",
+        "ready_for_deploy",
+        "-m",
+        "node cli.ts owner-a deploy\nthen check the page",
+        "--question",
+        "Today?",
+      ]);
+    });
     await run(["start", "owner-a-02"]);
     await run(["move", "owner-a-02", "blocked", "-m", "The owner picks a colour", "--question", "Blue or green?"]);
     const res = await run(["needs", "--project", "owner-a"]);
@@ -478,14 +511,14 @@ describe("needs", () => {
       "2 questions · 1 blocked · 1 to deploy",
       "",
       "Questions (2):",
-      expect.stringMatching(/^ {2}owner-a-01 +#1 Today\? {2}\(agent, 0m ago\)$/),
+      expect.stringMatching(/^ {2}owner-a-01 +#1 Today\? {2}\(agent, [01]m ago\)$/),
       expect.stringMatching(/^ {2}owner-a-02 +#1 Blue or green\? {2}\(agent, 0m ago\)$/),
       "",
       "Blocked (1):",
       expect.stringMatching(/^ {2}owner-a-02 +The owner picks a colour {2}\(agent, 0m ago\)$/),
       "",
       "Ready for deploy (1):",
-      expect.stringMatching(/^ {2}owner-a-01 +node cli\.ts owner-a deploy {2}\(agent, 0m ago\)$/),
+      expect.stringMatching(/^ {2}owner-a-01 +node cli\.ts owner-a deploy {2}\(agent, [01]m ago\)$/),
     ]);
     const empty = await run(["needs", "--project", "nobody"]);
     expect(empty).toMatchObject({ code: 0, out: "Nothing needs the owner in nobody." });
@@ -520,8 +553,8 @@ describe("list", () => {
 
 describe("tag and untag", () => {
   it("adds and removes tags, idempotent, and show records who changed what", async () => {
-    const key = await ticket();
-    const added = await run(["tag", key, "fix", "server", "--author", "ana"]);
+    const key = await earlier(MINUTE, ticket);
+    const added = await earlier(0, () => run(["tag", key, "fix", "server", "--author", "ana"]));
     expect(added).toMatchObject({ code: 0, out: `${key}: tagged fix, server; tags now fix, server` });
     expect((await run(["tag", key, "fix"])).out).toBe(`${key}: already tagged; tags fix, server`);
     expect((await run(["untag", key, "server", "--author", "bo"])).out).toBe(`${key}: untagged server; tags now fix`);

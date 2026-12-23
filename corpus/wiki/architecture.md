@@ -73,10 +73,10 @@ colon raw or as `%3A`.
 
 `create`, `start`, `move`, `comment`, `release`, `hold`, `drop`, `answer`,
 `show`, `list`, `runs`, `questions`, `needs`, `blocked`, `sync`, `sprint` and `guide`. The project is `--project`, else
-the `corpus/board-name` of the nearest `corpus/` from the working directory
-up to the git root (2026-11-03, for a nested corpus such as churchix), else
-the git root's directory name; `create` looks for the brief in that same
-corpus. The author is `--author`, else `BRIEF_BOARD_AUTHOR`, else `agent`.
+the `corpus/board-name` of the nearest `corpus/` from the working directory up to the git root (2026-11-03, for a nested
+corpus such as churchix), else the git root's directory name; `create` looks for the brief in that same corpus. The
+author is `--author`, else `BRIEF_BOARD_AUTHOR`, else `agent-` and the first four characters of `CLAUDE_CODE_SESSION_ID`
+(2026-12-23: two sessions that pass no name are two names), else `agent`.
 
 - `move` and `start` fetch the ticket and run the shared move check locally
   first, so an agent learns the table from the CLI before the board refuses.
@@ -132,7 +132,7 @@ A ticket carries its latest run and its count of open questions; sync never touc
 run: those left when it ends stay on it as leftovers, and the board's tickets omit them.
 A checked model ([verify-runs](../../.claude/skills/verify-runs/SKILL.md), 2026-12-23) tries sessions and syncs in every
 order: at most one run is open, and a sync never takes a live one. But a move or a release ends whoever's run is open, and
-a session that lost its run isn't told (briefs 46 to 48).
+a session that lost its run isn't told (briefs 47 and 48).
 
 Sprints (2026-11-10, migration 7): a `sprints` table whose unique partial
 index lets one row at most go without an end date (it indexes a constant:

@@ -1,6 +1,6 @@
 # Brief 47: a move ends only the run it means
 
-**Depends on:** [46](46-a-session-without-a-name-gets-its-own.md): without it two sessions can have one name, and this
+**Depends on:** [46](../done/46-a-session-without-a-name-gets-its-own.md): without it two sessions can have one name, and this
 brief compares names.
 
 **Builder:** Opus: the contract, the store and the CLI change together, and a recorded decision is revisited.

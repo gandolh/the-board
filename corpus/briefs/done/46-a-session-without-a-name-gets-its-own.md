@@ -59,3 +59,18 @@ All settled. None is open.
 - Two sessions with different ids and no name: the second `start` prints the warning, with the first one's name.
 - `npm run check` exits 0, and `node vendor/house-style/bin/check-models.mjs run` gives the recorded results.
 - Nothing to deploy: the CLI runs from the checkout.
+
+## Outcome (2026-12-23)
+
+Built in the commit that ends in "(brief 46)". `author` in `cli/src/runtime.ts` falls back to `agent-` and four characters
+of `CLAUDE_CODE_SESSION_ID`, and to `agent` without it.
+
+- **The model:** `OwnDefaultName` is `TRUE` in the five `today` configs, and `today-takeover` holds now. The old code
+  stays as `old-takeover`, which breaks `TakeoverIsTold`. The other configs give what they gave.
+- **The replay** also asks for the first session's name in the warning.
+- **What stays:** agents that one session starts still share a name when they pass none. The skill says so.
+- **Also here,** asked for with this brief: the tests in `cli/src/cli.test.ts` that compare times have a minute's margin,
+  because a wall clock may step back by some seconds between two commands. `earlier` does it for all of them.
+
+**Checks run:** `npm run check` exit 0, and all 14 configs of the model gave their recorded results. **Owner steps:**
+none; the CLI runs from the checkout.

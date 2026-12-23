@@ -45,7 +45,9 @@ export class Runtime {
   }
 
   author(flag: string | undefined): string {
-    return flag?.trim() || this.ctx.env.BRIEF_BOARD_AUTHOR?.trim() || "agent";
+    const { BRIEF_BOARD_AUTHOR, CLAUDE_CODE_SESSION_ID } = this.ctx.env;
+    const session = CLAUDE_CODE_SESSION_ID?.trim().slice(0, 4);
+    return flag?.trim() || BRIEF_BOARD_AUTHOR?.trim() || (session ? `agent-${session}` : "agent");
   }
 
   ticketKey(arg: string | undefined, projectFlag: string | undefined): string {

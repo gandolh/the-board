@@ -100,8 +100,8 @@ describe("two sessions that pass no name", () => {
   const first = session({ CLAUDE_CODE_SESSION_ID: "1f0c6a52-0000-4000-8000-000000000001" });
   const second = session({ CLAUDE_CODE_SESSION_ID: "9b7de410-0000-4000-8000-000000000002" });
 
-  it.fails("the second to start the ticket is told that the first is at work", async () => {
+  it("the second to start the ticket is told that the first is at work", async () => {
     await first("start", TICKET);
-    expect((await second("start", TICKET)).said).toContain("had an open run by");
+    expect((await second("start", TICKET)).said).toContain("had an open run by agent-1f0c");
   });
 });
