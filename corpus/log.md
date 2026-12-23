@@ -788,5 +788,12 @@ Nothing was built.
 - [Brief 50](briefs/todo/50-an-answered-question-leaves-the-queue.md), An answered question leaves the queue: "Needs
   you" no longer keeps answered questions on the page until a reload, and a long path no longer runs out of its
   column.
-- [Brief 51](briefs/blocked/51-a-hand-back-keeps-its-lines.md), waits for its drawing, A hand-back keeps its lines on
+- [Brief 51](briefs/todo/51-a-hand-back-keeps-its-lines.md), drawn first and approved the same day, A hand-back keeps its lines on
   the ticket: a comment's line breaks show on the ticket, so deploy commands stand one per line.
+
+## [2026-12-23] unblocked | Brief 51: the drawing is approved
+
+The owner saw the ticket panel today and as proposed on the design board and said: "every comment keeps its lines, as
+drawn". The pictures and their README are in `design/51-a-hand-back-keeps-its-lines/`.
+[Brief 51](briefs/todo/51-a-hand-back-keeps-its-lines.md) moved from `blocked/` to `todo/` and names the drawing.
+

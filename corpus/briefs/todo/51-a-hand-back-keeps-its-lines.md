@@ -1,6 +1,7 @@
 # Brief 51: A hand-back keeps its lines on the ticket
 
-**Blocked by:** the owner's yes to its drawing on the design board
+**Drawing:** design/51-a-hand-back-keeps-its-lines/, approved 2026-12-23. Where a number here and the drawing differ, the
+drawing wins.
 
 **Depends on:** none. Task 42 also edits `web/src/DetailPanel.tsx` and `web/e2e/fixtures.ts`, so the two are not built
 at the same time.
@@ -28,6 +29,8 @@ All settled. None is open.
 
 - **Comments keep their line breaks. Summaries, questions and answers stay as they are**, because a summary may be
   pasted from a brief whose lines are wrapped by hand.
+- **Every comment, not only the message of a move** (owner, 2026-12-23, on the drawing). A comment whose author broke its
+  lines by hand shows those breaks too. The drawing's first comment shows that, and the owner accepted it.
 - **CSS, no new package.** On the wrapper: `[&_p]:whitespace-pre-line [&_p_br]:hidden`. The second part is needed
   because Markdown's own hard break brings a `<br>` and a line break, which would show as an empty line.
 - **Lists, code blocks and quotes keep today's look.**
@@ -52,4 +55,6 @@ All settled. None is open.
 
 - A six-line message shows as six lines. A hard break shows as one line break, not two.
 - A summary with single line breaks looks as it does today.
+- The builder's screenshots of the ticket panel at 1280 and 390 px lie beside the drawing's `proposed` pictures in the
+  outcome note, and any difference is named there.
 - `npm run check` and `npm run test:e2e` exit 0. Deploy step: brief-board's web part, the owner's.
