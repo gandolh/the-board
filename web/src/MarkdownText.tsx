@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Markdown from "react-markdown";
+import { cn } from "./lib/cn";
 
 const LOOK = [
   "wrap-anywhere [&>:first-child]:mt-0 [&>:last-child]:mb-0",
@@ -9,9 +10,11 @@ const LOOK = [
   "[&_pre]:overflow-x-auto [&_pre]:rounded-badge [&_pre]:bg-surface-sunk [&_pre]:p-2",
 ].join(" ");
 
-export function MarkdownText({ children }: { children: string }): ReactNode {
+const KEEP_LINES = "[&_p]:whitespace-pre-line [&_p_br]:hidden";
+
+export function MarkdownText({ children, keepLines }: { children: string; keepLines?: boolean }): ReactNode {
   return (
-    <div className={LOOK}>
+    <div className={cn(LOOK, keepLines && KEEP_LINES)}>
       <Markdown skipHtml>{children}</Markdown>
     </div>
   );

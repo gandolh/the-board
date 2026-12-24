@@ -210,6 +210,21 @@ function detail(key: string) {
             move: { from: "in_progress", to: "ready_for_test" },
             createdAt: "2026-11-11T02:30:00.000Z",
           },
+          {
+            id: 4,
+            author: "builder-a",
+            body: [
+              "Commits: abc1234, def5678",
+              "Checks run: npm run check",
+              "Checks skipped: none",
+              "Owner steps: from the deploy checkout",
+              "node cli.ts shelfmark deploy",
+              "node cli.ts shelfmark server",
+            ].join("\n"),
+            role: null,
+            move: null,
+            createdAt: "2026-11-11T02:31:00.000Z",
+          },
         ]
       : blocked
         ? [

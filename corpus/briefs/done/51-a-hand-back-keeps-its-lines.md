@@ -58,3 +58,17 @@ All settled. None is open.
 - The builder's screenshots of the ticket panel at 1280 and 390 px lie beside the drawing's `proposed` pictures in the
   outcome note, and any difference is named there.
 - `npm run check` and `npm run test:e2e` exit 0. Deploy step: brief-board's web part, the owner's.
+
+## Outcome (2026-12-24)
+
+Built in the commit that ends in "(brief 51)". `MarkdownText` takes `keepLines`, which adds the two classes of the
+drawing, and only the comment's body passes it.
+
+- **Measured in Chromium** at 1280 and 390 px, light and dark: a six-line message is six lines, three lines with two
+  hard breaks are three, a summary wrapped by hand over three lines is one.
+- **Against the drawing's `proposed` pictures:** no difference in how a comment breaks, the hand-wrapped first comment
+  included. The captures differ in dates and made-up content, and there are dark ones too. They are not in git.
+- **Also so, from the same two classes:** a quote or a list with blank lines between its items holds paragraphs, so
+  hand-made line breaks inside one show as well. A tight list and a code block look as before.
+- **Not covered by a committed test:** that the panel passes `keepLines`. The unit test holds the classes.
+- **To go live:** brief-board's web part.

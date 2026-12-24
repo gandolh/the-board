@@ -788,14 +788,14 @@ Nothing was built.
 - [Brief 50](briefs/done/50-an-answered-question-leaves-the-queue.md), An answered question leaves the queue: "Needs
   you" no longer keeps answered questions on the page until a reload, and a long path no longer runs out of its
   column.
-- [Brief 51](briefs/todo/51-a-hand-back-keeps-its-lines.md), drawn first and approved the same day, A hand-back keeps its lines on
+- [Brief 51](briefs/done/51-a-hand-back-keeps-its-lines.md), drawn first and approved the same day, A hand-back keeps its lines on
   the ticket: a comment's line breaks show on the ticket, so deploy commands stand one per line.
 
 ## [2026-12-23] unblocked | Brief 51: the drawing is approved
 
 The owner saw the ticket panel today and as proposed on the design board and said: "every comment keeps its lines, as
 drawn". The pictures and their README are in `design/51-a-hand-back-keeps-its-lines/`.
-[Brief 51](briefs/todo/51-a-hand-back-keeps-its-lines.md) moved from `blocked/` to `todo/` and names the drawing.
+[Brief 51](briefs/done/51-a-hand-back-keeps-its-lines.md) moved from `blocked/` to `todo/` and names the drawing.
 
 
 ## [2026-12-24] done | Brief 49: a board that is down exits 3
@@ -809,3 +809,9 @@ linked checkout; nothing to deploy. [Brief 49](briefs/done/49-a-board-that-is-do
 Two open questions on one ticket gave two rows the same key, so answered rows stayed on screen until a reload. The key
 now holds the reason, and long words wrap inside the row. Web-only deploy, the owner's.
 [Brief 50](briefs/done/50-an-answered-question-leaves-the-queue.md).
+
+## [2026-12-24] done | Brief 51: a hand-back keeps its lines on the ticket
+
+A comment's line breaks now show in the ticket panel, so the four report lines and two deploy commands stand one per
+line. Summaries, questions and answers are as before. Web-only deploy, the owner's.
+[Brief 51](briefs/done/51-a-hand-back-keeps-its-lines.md).

@@ -227,7 +227,7 @@ export function DetailPanel({
                         {when(comment.createdAt)}
                       </time>
                     </div>
-                    <MarkdownText>{comment.body}</MarkdownText>
+                    <MarkdownText keepLines>{comment.body}</MarkdownText>
                   </li>
                 ))}
               </ol>
