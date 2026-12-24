@@ -101,7 +101,7 @@ export function NeedsStrip({
       <ul id={LIST_ID} hidden={!open} className="border-t border-line">
         {shown.map((need) => (
           <li
-            key={`${need.kind}:${need.key}`}
+            key={needId(need)}
             data-pressed={need.kind === selected || undefined}
             className={cn(
               "grid min-h-9 grid-cols-[104px_112px_minmax(0,300px)_minmax(0,1fr)] items-baseline gap-x-4 border-l-4 border-l-transparent px-4 py-1 not-first:border-t not-first:border-t-line data-pressed:border-l-ink data-pressed:bg-surface-sunk",
@@ -117,8 +117,10 @@ export function NeedsStrip({
               {KIND_LOOK[need.kind].label}
             </span>
             <span className="font-mono text-meta text-ink-muted phone:justify-self-start">{need.key}</span>
-            <span className="font-bold phone:col-span-full phone:text-heading">{need.title}</span>
-            <span className="text-small font-normal text-ink-muted phone:col-span-full">{need.reason}</span>
+            <span className="font-bold wrap-anywhere phone:col-span-full phone:text-heading">{need.title}</span>
+            <span className="text-small font-normal wrap-anywhere text-ink-muted phone:col-span-full">
+              {need.reason}
+            </span>
           </li>
         ))}
       </ul>
@@ -133,6 +135,10 @@ export function NeedsStrip({
       )}
     </section>
   );
+}
+
+export function needId(need: Need): string {
+  return `${need.kind}:${need.key}:${need.reason}`;
 }
 
 export function needKeys(needs: readonly Need[], kind: NeedKind | null): ReadonlySet<string> | null {

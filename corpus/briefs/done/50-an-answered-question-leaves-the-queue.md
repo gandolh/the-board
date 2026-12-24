@@ -53,3 +53,10 @@ All settled. None is open.
 - After each poll the page shows exactly the rows the API sent, with no reload.
 - No text in the list ends past its column at either width.
 - `npm run check` and `npm run test:e2e` exit 0. Deploy step: brief-board's web part, the owner's.
+
+## Outcome (2026-12-24)
+
+Built in the commit that ends in "(brief 50)". The rows are keyed by `needId`, `kind:key:reason`, and the title and the
+reason carry `wrap-anywhere`. `web/e2e/needs.spec.ts` lets two polls drop rows under a moved clock, and checks at 390
+and 1280 px that no span of a row is wider than its box. The unbroken URL in it has no hyphen or slash to break at, so
+that the check fails without the class. **To go live:** brief-board's web part.

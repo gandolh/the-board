@@ -785,7 +785,7 @@ Nothing was built.
 
 - [Brief 49](briefs/done/49-a-board-that-is-down-exits-3.md), A board that is down exits 3, whatever answers for it: a
   502 or 530 page from a proxy now reads as "the board isn't reachable", so an agent carries on without the board.
-- [Brief 50](briefs/todo/50-an-answered-question-leaves-the-queue.md), An answered question leaves the queue: "Needs
+- [Brief 50](briefs/done/50-an-answered-question-leaves-the-queue.md), An answered question leaves the queue: "Needs
   you" no longer keeps answered questions on the page until a reload, and a long path no longer runs out of its
   column.
 - [Brief 51](briefs/todo/51-a-hand-back-keeps-its-lines.md), drawn first and approved the same day, A hand-back keeps its lines on
@@ -803,3 +803,9 @@ drawn". The pictures and their README are in `design/51-a-hand-back-keeps-its-li
 A proxy's page for a stopped board, a reply cut off or stalled halfway and a 200 that is no JSON object now count as
 unreachable: one line, exit 3. The board's own 500 stays exit 2 with its message. Live once `npx tsc -b` runs in the
 linked checkout; nothing to deploy. [Brief 49](briefs/done/49-a-board-that-is-down-exits-3.md).
+
+## [2026-12-24] done | Brief 50: an answered question leaves the queue
+
+Two open questions on one ticket gave two rows the same key, so answered rows stayed on screen until a reload. The key
+now holds the reason, and long words wrap inside the row. Web-only deploy, the owner's.
+[Brief 50](briefs/done/50-an-answered-question-leaves-the-queue.md).

@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
 import type { Need } from "@brief-board/shared";
 import { setNeedsOpen } from "./lib/needsOpen";
-import { needKeys, NeedsStrip } from "./NeedsStrip";
+import { needId, needKeys, NeedsStrip } from "./NeedsStrip";
 
 const need = (kind: Need["kind"], key: string): Need => ({
   kind,
@@ -66,6 +66,11 @@ describe("the needs strip", () => {
     const html = strip([need("question", "p-01"), need("blocked", "p-02")]);
     expect(html).toContain('role="radiogroup"');
     expect(html).toContain('aria-label="Needs you"');
+  });
+
+  it("tells two questions on one ticket apart", () => {
+    const question = (reason: string) => ({ ...need("question", "p-01"), reason });
+    expect(needId(question("#1 Which?"))).not.toBe(needId(question("#2 When?")));
   });
 
   it("filters the board to the chosen kind's tickets, and not at all once that kind is empty", () => {
