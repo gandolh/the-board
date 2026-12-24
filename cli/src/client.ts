@@ -54,6 +54,16 @@ export class TokenRefused extends Error {
   }
 }
 
+function jsonObject(text: string): object | undefined {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? parsed : undefined;
+}
+
 export class BoardClient {
   readonly url: string;
   private readonly token: string | undefined;
@@ -70,6 +80,7 @@ export class BoardClient {
     if (body !== undefined) headers["content-type"] = "application/json";
     if (this.token) headers.authorization = `Bearer ${this.token}`;
     let res: Response;
+    let text: string;
     try {
       res = await fetch(`${this.url}${path}`, {
         method,
@@ -77,24 +88,15 @@ export class BoardClient {
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: AbortSignal.timeout(this.timeoutMs),
       });
+      text = await res.text();
     } catch {
       throw new Unreachable(this.url);
     }
-    const text = await res.text();
-    let parsed: unknown;
-    try {
-      parsed = text ? JSON.parse(text) : undefined;
-    } catch {
-      parsed = undefined;
-    }
-    if (res.ok) return parsed as T;
+    const parsed = jsonObject(text);
+    if (res.ok && parsed) return parsed as T;
     const error = parsed as Partial<ErrorBody> | undefined;
-    if (res.status === 401 && error?.code === UNAUTHORIZED) throw new TokenRefused();
-    if (res.status >= 500 || !error?.code) {
-      if (res.status >= 500)
-        throw new ApiRejected(res.status, { code: "internal", message: `the board failed (${res.status})` });
-      throw new Unreachable(this.url);
-    }
+    if (res.ok || !error?.code) throw new Unreachable(this.url);
+    if (res.status === 401 && error.code === UNAUTHORIZED) throw new TokenRefused();
     throw new ApiRejected(res.status, error as ErrorBody);
   }
 

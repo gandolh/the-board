@@ -57,3 +57,17 @@ All settled. None is open.
 - The first five replies exit 3 with exactly one line. The last exits 2 with the board's message.
 - A 401 from the board still says the token was refused.
 - `npm run check` exits 0. Deploy step: none, the command runs from `cli/dist`, which `npx tsc -b` rebuilds.
+
+## Outcome (2026-12-24)
+
+Built in the commit that ends in "(brief 49)". `call` in `cli/src/client.ts` reads the body inside the `try`, takes a
+reply for the board's only when it is a JSON object, and takes a refusal only with an error `code`.
+
+- **Exit 3, one line:** a 502, 530 or 404 page, a 503 with JSON and no `code`, a 200 page, a 200 that is no JSON object,
+  an empty 200, a reply cut off, a reply that stalls, nothing listening. **Exit 2:** the board's own 500, with its
+  message. **Exit 3, the token line:** the board's 401.
+- **The new tests** are in `cli/src/cli.test.ts`, at the exit code, so `client.test.ts` is unchanged. The stall test
+  ends the time limit by hand as the body is read.
+- **Left open:** a 200 with a JSON object from some other service is still taken for the board. Telling it apart needs a
+  shape check for each reply.
+- **To go live:** `npx tsc -b` in the checkout the command is linked from. Nothing is deployed.

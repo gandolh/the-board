@@ -1,10 +1,10 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { createServer as createHttpServer } from "node:http";
+import { createServer as createHttpServer, type ServerResponse } from "node:http";
 import { createServer, type AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { boardToken, boardUrl, DEFAULT_BOARD_URL, type Context } from "./context.js";
 import { main } from "./main.js";
 
@@ -774,6 +774,81 @@ describe("errors and exit codes", () => {
   it("prints the version and the guide", async () => {
     expect((await run(["--version"])).out).toMatch(/^\d+\.\d+\.\d+$/);
     expect((await run(["guide"])).code).toBe(0);
+  });
+});
+
+describe("a reply that isn't the board's", () => {
+  const html = "<!doctype html><title>Tunnel error</title>";
+
+  async function listAgainst(answer: (res: ServerResponse) => void) {
+    const other = createHttpServer((_req, res) => answer(res));
+    await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
+    const at = `http://127.0.0.1:${(other.address() as AddressInfo).port}`;
+    try {
+      return { at, ...(await run(["list"], { env: { BRIEF_BOARD_URL: at } })) };
+    } finally {
+      other.closeAllConnections();
+      await new Promise((resolve) => other.close(resolve));
+    }
+  }
+
+  const reply = (status: number, body: string) => (res: ServerResponse) => {
+    res.writeHead(status);
+    res.end(body);
+  };
+
+  const unreachable = (at: string) => [
+    `brief-board: the board isn't reachable at ${at}. Tell the owner and carry on without it.`,
+  ];
+
+  it.each([
+    ["a 502 page from a proxy", reply(502, html)],
+    ["a 530 page from a tunnel", reply(530, html)],
+    ["a 503 with JSON that carries no code", reply(503, '{"message":"Service Unavailable"}')],
+    ["a 404 page", reply(404, html)],
+    ["a 200 page", reply(200, html)],
+    ["a 200 with JSON that is no object", reply(200, '"ok"')],
+    ["an empty 200", reply(200, "")],
+    [
+      "a reply cut off after its first bytes",
+      (res: ServerResponse) => {
+        res.writeHead(200, { "content-length": "100" });
+        res.write('{"lanes":', () => res.destroy());
+      },
+    ],
+  ])("exits 3 with one line for %s", async (_name, answer) => {
+    const res = await listAgainst(answer);
+    expect(res.errLines).toEqual(unreachable(res.at));
+    expect(res.code).toBe(3);
+    expect(res.out).toBe("");
+  });
+
+  it("exits 3 with one line when the time is up halfway through a reply", async () => {
+    const limit = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(limit.signal);
+    const readText = Response.prototype.text;
+    const read = vi.spyOn(Response.prototype, "text").mockImplementation(function (this: Response) {
+      const text = readText.call(this);
+      limit.abort(new DOMException("timed out", "TimeoutError"));
+      return text;
+    });
+    try {
+      const res = await listAgainst((other) => {
+        other.writeHead(200);
+        other.write('{"lanes":');
+      });
+      expect(res.errLines).toEqual(unreachable(res.at));
+      expect(res.code).toBe(3);
+    } finally {
+      timeout.mockRestore();
+      read.mockRestore();
+    }
+  });
+
+  it("exits 2 with the board's own message for the board's 500", async () => {
+    const res = await listAgainst(reply(500, '{"code":"internal","message":"the database is locked"}'));
+    expect(res.code).toBe(2);
+    expect(res.err).toContain("the database is locked");
   });
 });
 
