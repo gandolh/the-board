@@ -826,3 +826,20 @@ Six items, among them a reply from another service that still passes as the boar
 From the estate's dependency audit of 2026-12-22. `semver` 6.3.1 to 6.3.2 and 7.8.5 to 7.8.6 (GHSA-rfgr-cjwv-66j6, slow
 range parsing), in the lockfile only. The 7.x copy is under `fastify`, which compares plugin versions with it, not outside
 input, so it ships with the next deploy. The other one is under a lint plugin's Babel. The gate and the build pass.
+
+## [2026-12-24] todo | Briefs 52 to 55 filed: the open todos become briefs
+
+The owner had the Backlog's open todos read on 2026-12-24 and asked for every item to be built, with two rules: stored
+data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
+code before it became a brief. Nothing was built.
+
+- [Brief 52](briefs/todo/52-only-the-boards-own-reply-counts-as-the-board.md), Only the board's own reply counts as
+  the board: a 200 from another service at the board's address counts as a board that can't be reached, exit 3, and no
+  longer as a fault of the command.
+- [Brief 53](briefs/todo/53-a-test-holds-that-the-panel-keeps-a-comments-lines.md), A test holds that the panel keeps
+  a comment's lines: the gate fails when the ticket's panel stops keeping the lines of a comment.
+- [Brief 54](briefs/todo/54-quotes-and-lists-in-a-comment-look-as-they-did.md), Quotes and lists in a comment look as
+  they did: only a comment's own paragraphs keep their line breaks, and quotes and lists look as before, as the
+  drawing of brief 51 says.
+- [Brief 55](briefs/todo/55-housekeeping-two-full-wiki-pages-get-room.md), Housekeeping: two full wiki pages get room:
+  the server has its own wiki page and so do the briefs built before December, and the two full pages have room again.

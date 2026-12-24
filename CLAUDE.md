@@ -37,6 +37,10 @@ read-only React board, and the `brief-board` CLI agents use. Read
 - `npm run check` fails with `FAIL verify-runs` when a file its model covers has
   changed: follow [the skill](.claude/skills/verify-runs/SKILL.md) (Java 11), then
   sync it.
+- In a copy without `.git`, `npm run check` fails at `check:conventions`: its
+  cache needs git.
+- `bash corpus/lint.sh` names older links of `corpus/log.md` once a brief has
+  moved to `done/`. Run it after the move and before the commit.
 - `vendor/house-style/`, `server/vendor/` and `web/vendor/` are generated copies.
   Never edit them; `npm run house-style:sync` refreshes the first.
 
