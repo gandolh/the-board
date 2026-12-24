@@ -815,3 +815,8 @@ now holds the reason, and long words wrap inside the row. Web-only deploy, the o
 A comment's line breaks now show in the ticket panel, so the four report lines and two deploy commands stand one per
 line. Summaries, questions and answers are as before. Web-only deploy, the owner's.
 [Brief 51](briefs/done/51-a-hand-back-keeps-its-lines.md).
+
+## [2026-12-24] todo | What the down-board, queue and lines briefs left
+
+Six items, among them a reply from another service that still passes as the board.
+[Todo](todos/what-the-down-board-queue-and-lines-briefs-left.md).
