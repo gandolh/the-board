@@ -820,3 +820,9 @@ line. Summaries, questions and answers are as before. Web-only deploy, the owner
 
 Six items, among them a reply from another service that still passes as the board.
 [Todo](todos/what-the-down-board-queue-and-lines-briefs-left.md).
+
+## [2026-12-24] done | Dependencies: semver moves past its advisory
+
+From the estate's dependency audit of 2026-12-22. `semver` 6.3.1 to 6.3.2 and 7.8.5 to 7.8.6 (GHSA-rfgr-cjwv-66j6, slow
+range parsing), in the lockfile only. The 7.x copy is under `fastify`, which compares plugin versions with it, not outside
+input, so it ships with the next deploy. The other one is under a lint plugin's Babel. The gate and the build pass.
