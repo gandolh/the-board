@@ -841,7 +841,7 @@ code before it became a brief. Nothing was built.
 - [Brief 54](briefs/todo/54-quotes-and-lists-in-a-comment-look-as-they-did.md), Quotes and lists in a comment look as
   they did: only a comment's own paragraphs keep their line breaks, and quotes and lists look as before, as the
   drawing of brief 51 says.
-- [Brief 55](briefs/todo/55-housekeeping-two-full-wiki-pages-get-room.md), Housekeeping: two full wiki pages get room:
+- [Brief 55](briefs/done/55-housekeeping-two-full-wiki-pages-get-room.md), Housekeeping: two full wiki pages get room:
   the server has its own wiki page and so do the briefs built before December, and the two full pages have room again.
 
 ## [2026-12-25] maintenance | ward-auth 1.4.0
@@ -850,3 +850,9 @@ code before it became a brief. Nothing was built.
 code of the board changed. The guard keeps its own `guardedPath`, which answers 401 for an unknown API path also when
 the page is served at `/` ([sign-in.md](wiki/sign-in.md)). A session answer that isn't JSON, such as a proxy's own page,
 shows "brief-board can't be reached" with Try again. It deploys with the next change.
+
+## [2026-12-25] done | Brief 55: two full wiki pages get room
+
+`architecture.md` and `status.md` were at the corpus check's limit of 200 lines. The section on the server is now
+[server.md](wiki/server.md), and the paragraphs on briefs 08 to 31 are [built-briefs.md](wiki/built-briefs.md), word for
+word. Nothing to deploy. [Brief 55](briefs/done/55-housekeeping-two-full-wiki-pages-get-room.md).

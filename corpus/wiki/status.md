@@ -1,6 +1,6 @@
 ---
 summary: Snapshot as of 2026-11-03, per area. Live on the VPS since 2026-11-03; first sync 2026-11-03 (23 projects, 30 tickets in To Do). The board, CLI, sync and guide built 2026-10-09 and rolled out to every project's CLAUDE.md but vps-deploy's; Base UI under the panel and lanes 2026-10-23. Down since 2026-10-13; briefs 01-05 (2026-11-02) built it for the VPS behind sign-in (sync in group folders, the sub-path, the CLI's token, sign-in, the container and the vps-deploy stack), not deployed, with the owner's steps, which vps-deploy's npm run setup:brief-board runs (2026-11-03); ward-auth 0.7.0 with its rename route off (2026-11-03); the numbering question after the estate restarted brief numbering, closed 2026-11-03; Backlog for open todos (brief 06) and nested corpora naming themselves (brief 07, churchix and scoala-ramna-theme) built 2026-11-03, not deployed; brief 08 (runs: a run on each ticket kept fresh by its writes, release, brief-board runs, sync waiting for a fresh run, the guide's end-move order and its section for a session that runs other agents) built 2026-11-06, not deployed; brief 09 (questions for the owner on the ticket, a badge, brief-board answer and questions, the report lines in the guide) built 2026-11-06, not deployed; brief 10 (each run's duration, worked out from its times, one shared formatter) built 2026-11-06, not deployed; brief 11 (one derived list of what needs the owner: brief-board needs and a strip above the lanes) built 2026-11-06, not deployed; brief 12 (a run lists what it holds: brief-board hold and drop, the leftovers printed when a run ends, holds in show and runs) built 2026-11-06, not deployed; brief 13 (@fastify/static 10.1.10, the glob advisory gone) built 2026-11-07, not deployed; brief 14 (blocked/ folders: a blocked brief's or todo's ticket waits in Backlog with its condition, brief-board blocked, a badge) built 2026-11-07; briefs 08-14 deployed (the owner confirmed 2026-11-09); brief 15 (a cell past five cards scrolls inside, GET /api/done and an Older Done page for Done past 14 days) built 2026-11-09, not deployed; npm audit's fast-uri finding open (the zod one closed with brief 19); scripts/seed-demo.ts sends no token; the estate's conventions (house style, Base UI rules, Tailwind, the server structure) filed as briefs 16-19 on 2026-11-10 (16, 17, 18 and 19 built 2026-11-11, not deployed); brief 21 (sprints: every ticket in one, Sprint 1 closed with the Done tickets and Sprint 2 active by migration 7, brief-board sprint and sprint start, list --sprint, a frozen closed sprint, the header's sprint and a Sprints page) built 2026-11-10, not deployed, the migration waiting for the owner's deploy. Brief 22 (tags on existing tickets: tag, untag, list --tag, tag events, the taxonomy and the tagging script) built 2026-11-12, not deployed. Brief 23 (tags reach closed sprints and Backlog) built 2026-11-12, not deployed. Brief 20 (the redesign "The queue and the lanes": new tokens and fonts, a Needs you queue, a sticky status row, stacked lanes under 1100 px, a bottom bar under 720 px, Playwright floor specs and a contrast script) built 2026-11-13, ready for the web-only deploy. Brief 24 (ward-auth 1.1.0: Link Ward asks for the password, look-alike usernames refused) built 2026-11-19, not deployed. Briefs 39 to 44 (the Rooms page, agents as characters in a room per project) filed 2026-12-22, none built.
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 # Status
@@ -165,36 +165,9 @@ linked CLI. [47](../briefs/done/47-a-move-ends-only-the-run-it-means.md), a move
 [39, one finished room](../briefs/todo/39-one-finished-room-day-and-night.md), which the owner approves before the rest;
 [40, the map](../briefs/todo/40-the-rooms-page-a-map-of-every-project.md); [41, the lounge and two characters](../briefs/todo/41-the-lounge-and-the-first-two-characters.md), when it goes live;
 [42](../briefs/todo/42-visits-an-agent-on-a-ticket-without-a-run.md), visits; 43, gestures; 44, objects, which needs only 41.
+[55](../briefs/done/55-housekeeping-two-full-wiki-pages-get-room.md), room in two full wiki pages, is built (2026-12-25).
 
-[22, tags on existing tickets](../briefs/done/22-tags-on-existing-tickets.md) is built (2026-11-12), not
-deployed: `POST /api/tickets/:key/tags` with migration 8, `tag` / `untag` / `list --tag`, the taxonomy in
-[tags.md](tags.md) and `scripts/tag-tickets.mjs` for the owner to run after the `server` deploy.
-[23, tags reach closed sprints and Backlog](../briefs/done/23-tags-reach-closed-sprints-and-backlog.md) is built
-(2026-11-12), not deployed, in the same deploy: a tag change is the one write a closed sprint's ticket and a
-Backlog ticket take, and the script covers every sprint (274 tickets planned on 2026-11-12).
-
-[21, sprints](../briefs/done/21-sprints.md) is built (2026-11-10), not
-deployed; it ran before 19, which gave it a `sprints` feature.
-[16, the house style and the quality harness](../briefs/done/16-the-house-style-and-the-quality-harness.md)
-is built (2026-11-11), not deployed: vendored house-style 1.1.0, Prettier at 120, typed lint, knip,
-dependency-cruiser, `npm run check`. Filed 2026-11-10 from the owner's calls of 2026-11-09, in run order:
-[17, Base UI by the conventions](../briefs/done/17-base-ui-by-the-conventions.md)
-is built (2026-11-11), not deployed: the wrappers in `web/src/components/ui/`, the needs strip a
-`RadioGroup`.
-[18, the web app to Tailwind](../briefs/done/18-the-web-app-to-tailwind.md) is built (2026-11-11), not
-deployed: one Tailwind stylesheet, the Light / Dark / System switch, `check-base-ui` strict. And:
-[19, the server in the code structure](../briefs/done/19-the-server-in-the-code-structure.md)
-is built (2026-11-11), not deployed: features and plugins with a schema on every route, `server.ts` as the entry
-(the container's `CMD` changes), one zod copy, `check-structure` strict.
-No bump brief: `@base-ui/react` is pinned at 1.9.0 and the lockfile resolves it.
-Briefs 08 to 14 (runs, questions, durations, needs, holds, @fastify/static, blocked folders) are built and
-deployed (confirmed 2026-11-09).
-[15, a long cell scrolls and older Done gets a page](../briefs/done/15-a-long-cell-scrolls-and-older-done-gets-a-page.md)
-is built (2026-11-09), not deployed.
-[27, the colour mode is kept under brief-board's own key](../briefs/done/27-the-colour-mode-is-kept-under-its-own-key.md)
-is built (2026-11-26), not deployed: `brief-board.theme`, the old bare `theme` read once; web build only.
-[31, the theme store comes from the vendored theme library](../briefs/done/31-the-theme-store-comes-from-the-vendored-theme-library.md)
-is built (2026-12-05), not deployed: theme 1.0.0 vendored, the boot script from its Vite plugin; web build only.
+The briefs built before December: [built-briefs.md](built-briefs.md).
 
 ## Todos
 

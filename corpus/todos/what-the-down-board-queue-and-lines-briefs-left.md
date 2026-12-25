@@ -7,7 +7,7 @@ status: promoted
 Promoted on 2026-12-24 to [brief 52](../briefs/todo/52-only-the-boards-own-reply-counts-as-the-board.md), [brief
 53](../briefs/todo/53-a-test-holds-that-the-panel-keeps-a-comments-lines.md), [brief
 54](../briefs/todo/54-quotes-and-lists-in-a-comment-look-as-they-did.md) and [brief
-55](../briefs/todo/55-housekeeping-two-full-wiki-pages-get-room.md).
+55](../briefs/done/55-housekeeping-two-full-wiki-pages-get-room.md).
 
 Left by briefs 49 (a board that is down exits 3), 50 (an answered question leaves the queue) and 51 (a hand-back keeps
 its lines). None of it blocks them.

@@ -56,3 +56,24 @@ All settled. None is open.
 - Every line that left a page is in a new one: the sorted lines of the old two pages, taken from git, are all in the
   four pages of today. The outcome note holds the command and its empty result.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-25)
+
+Built in the commit that ends in "(brief 55)". The section "Server" is now `corpus/wiki/server.md`, and the paragraphs
+from brief 22 to brief 31 are `corpus/wiki/built-briefs.md`. `architecture.md` has 152 lines and `status.md` has 173,
+counted as the corpus check counts them, without the frontmatter.
+
+- **Every line that left is in a new page.** From the root of the repo, on the day of the commit, this printed nothing:
+
+  ```
+  comm -23 \
+    <(for p in architecture status; do git show 26b8dfc:corpus/wiki/$p.md | sed '1,/^updated:/d'; done | sort -u) \
+    <(cat corpus/wiki/{architecture,status,server,built-briefs}.md | sort -u)
+  ```
+
+  It leaves the frontmatter out. The date changed in both pages, and the summary of `architecture.md` now sends a reader
+  who looks for the server's error codes to `server.md`.
+- **No link had to move.** None in `corpus/wiki/` or `docs/` pointed at a section that left.
+- **"Before December" holds one brief of December:** 31, built on 2026-12-05, stood in the lines the brief named. The
+  page's summary says so.
+- `bash corpus/lint.sh` is clean and `npm run check` exits 0.
