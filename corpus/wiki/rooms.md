@@ -1,12 +1,12 @@
 ---
-summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); one sample room is drawn (brief 39, 2026-12-26) and waits for the owner's yes, the page isn't built - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, and how the art is made: the sizes, the palette, the grids and the bake. Read before changing anything about the page. The research behind it is research-agent-rooms.md.
+summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); one sample room is drawn and approved (brief 39, 2026-12-26), the page isn't built - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, and how the art is made: the sizes, the palette, the grids and the bake. Read before changing anything about the page. The research behind it is research-agent-rooms.md.
 updated: 2026-12-26
 ---
 
 # The Rooms page
 
-Agreed with the owner on 2026-12-22. One room is drawn as a sample ([39](../briefs/todo/39-one-finished-room-day-and-night.md),
-2026-12-26) and waits for the owner's yes. The page isn't built. The other briefs are
+Agreed with the owner on 2026-12-22. One room is drawn as a sample ([39](../briefs/done/39-one-finished-room-day-and-night.md)),
+and the owner approved it on 2026-12-26. The page isn't built. The other briefs are
 [40](../briefs/todo/40-the-rooms-page-a-map-of-every-project.md),
 [41](../briefs/todo/41-the-lounge-and-the-first-two-characters.md),
 [42](../briefs/todo/42-visits-an-agent-on-a-ticket-without-a-run.md),

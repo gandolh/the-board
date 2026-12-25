@@ -90,11 +90,14 @@ All settled. None of them is open.
   on the project's object; one finished room is approved before the rest is drawn. Tile sizes, the palette and the
   sample page are the controller's calls.
 
-## Outcome so far
+## Outcome (2026-12-26)
 
-Built 2026-12-26, in the commit whose subject ends in "(brief 39)". The ticket is at Ready for test with the three
-questions of step 7. Still open: publishing `design/rooms/sample.html` as a private page (step 6, the controller), the
-owner's verdict and the frame rate on the phone.
+Built in the commit whose subject ends in "(brief 39)", and approved by the owner the same day.
+
+- **The verdict:** the owner had the sample as a private page and took the recommended answers. The room is right by day
+  and by night, the builder reads as a builder, and moving the map with 29 rooms is accepted.
+- **Not measured:** the owner gave no frame rate from the phone, so the last Acceptance line is met only in its first
+  half. Headless Chromium on the laptop read 56 to 60 frames a second. Briefs 40 and 41 look at it again on the page.
 
 - **Drawn:** the room by day and by night with every shared part, the arcade cabinet, and the builder's twelve frames as
   layers over one body. The two sheets are 8,328 bytes together, and a second bake changes no file.

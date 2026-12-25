@@ -883,4 +883,10 @@ sleeps and leaves. The art is text grids in `web/src/rooms/art/`; `npm run bake:
 8.3 KB together, and refuses art that breaks the rules in [rooms.md](wiki/rooms.md). The sample page is
 [design/rooms/](../design/rooms/README.md). The board itself doesn't change and nothing is deployed. The brief stays in
 `todo/` until the owner has judged the page on the phone and read the frame rate with "29 rooms" on.
-[Brief 39](briefs/todo/39-one-finished-room-day-and-night.md).
+[Brief 39](briefs/done/39-one-finished-room-day-and-night.md).
+
+## [2026-12-26] done | Brief 39 approved: the sample room is the look
+
+The owner took the recommended answers on the sample page: the room by day and by night, the builder and the map with
+29 rooms. No frame rate was read on the phone, so briefs 40 and 41 look at it on the real page. Briefs 40 to 44 are
+free to build.
