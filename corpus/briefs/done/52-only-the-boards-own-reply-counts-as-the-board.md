@@ -77,3 +77,21 @@ All settled. None is open.
 - The test with the older board passes unchanged.
 - A field that the contract doesn't have, put into one call in a scratch copy, fails `npm run typecheck`.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-25)
+
+Built in the commit that ends in "(brief 52)". `call` in `cli/src/client.ts` takes the field's name, typed as a key of the
+reply it returns, and a 2xx without that field is unreachable.
+
+- **Three new cases in `cli/src/cli.test.ts`,** each seen to fail on the old client: `list` against a 200 with
+  `{"status":"ok"}`, `list` against a 200 with `{}`, and `comment` against `{"status":"ok"}`. The old client ended that
+  comment with "comment added" and exit 0, so the loss was silent.
+- **Every call's field is held by the suite.** Each of the 18 was swapped once for a field that no reply has, and the
+  tests against the real server failed each time.
+- **A field that the contract doesn't have** (`"run"` for `runs()`) fails the typecheck: "Argument of type '"run"' is not
+  assignable to parameter of type '"runs"'".
+- **The test with the older board** passes unchanged.
+- **Left as it is:** a service that answers with an object that has the same field still passes. The brief rules out a check
+  of the whole contract.
+- **To go live:** `npx tsc -b` in the checkout the command is linked from. Nothing is deployed.
+- `npm run check` exits 0.

@@ -780,17 +780,19 @@ describe("errors and exit codes", () => {
 describe("a reply that isn't the board's", () => {
   const html = "<!doctype html><title>Tunnel error</title>";
 
-  async function listAgainst(answer: (res: ServerResponse) => void) {
+  async function runAgainst(answer: (res: ServerResponse) => void, argv: string[]) {
     const other = createHttpServer((_req, res) => answer(res));
     await new Promise<void>((resolve) => other.listen(0, "127.0.0.1", resolve));
     const at = `http://127.0.0.1:${(other.address() as AddressInfo).port}`;
     try {
-      return { at, ...(await run(["list"], { env: { BRIEF_BOARD_URL: at } })) };
+      return { at, ...(await run(argv, { env: { BRIEF_BOARD_URL: at } })) };
     } finally {
       other.closeAllConnections();
       await new Promise((resolve) => other.close(resolve));
     }
   }
+
+  const listAgainst = (answer: (res: ServerResponse) => void) => runAgainst(answer, ["list"]);
 
   const reply = (status: number, body: string) => (res: ServerResponse) => {
     res.writeHead(status);
@@ -809,6 +811,8 @@ describe("a reply that isn't the board's", () => {
     ["a 200 page", reply(200, html)],
     ["a 200 with JSON that is no object", reply(200, '"ok"')],
     ["an empty 200", reply(200, "")],
+    ["a 200 with another service's JSON object", reply(200, '{"status":"ok"}')],
+    ["a 200 with an empty object", reply(200, "{}")],
     [
       "a reply cut off after its first bytes",
       (res: ServerResponse) => {
@@ -818,6 +822,13 @@ describe("a reply that isn't the board's", () => {
     ],
   ])("exits 3 with one line for %s", async (_name, answer) => {
     const res = await listAgainst(answer);
+    expect(res.errLines).toEqual(unreachable(res.at));
+    expect(res.code).toBe(3);
+    expect(res.out).toBe("");
+  });
+
+  it("exits 3 with one line for a write that another service answers", async () => {
+    const res = await runAgainst(reply(200, '{"status":"ok"}'), ["comment", "sports-app-07", "-m", "Half done."]);
     expect(res.errLines).toEqual(unreachable(res.at));
     expect(res.code).toBe(3);
     expect(res.out).toBe("");

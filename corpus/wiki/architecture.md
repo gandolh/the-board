@@ -92,9 +92,9 @@ author is `--author`, else `BRIEF_BOARD_AUTHOR`, else `agent-` and the first fou
   (`ready_for_test`, `ready-for-test`, "Ready for test").
 - Exit codes (`cli/src/main.ts`): 0 success, 1 a usage mistake, 2 the board
   or the local check refused (with the allowed moves and their messages), 3
-  the board is unreachable, printed as one line. Only a JSON object, with an
-  error `code` when not 2xx, is the board (2026-12-24): a proxy's page, a reply
-  cut off or none in 30 s is unreachable; the board's own 500 exits 2.
+  the board is unreachable, printed as one line. Only a JSON object with the
+  call's own field (2026-12-25), or an error `code` when not 2xx, is the board: a proxy's
+  page, another service's reply, one cut off or none in 30 s isn't; its own 500 exits 2.
 - Tags (2026-11-12): `tag`, `untag` and `list --tag`; see [tags.md](tags.md).
 - Sprints (2026-11-10): `sprint` prints the active one; `sprint start <N>`
   starts the next on the owner's ask (a stale N exits 1); `list --sprint

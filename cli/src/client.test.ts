@@ -9,7 +9,7 @@ async function slowBoard(delayMs: number | null): Promise<{ url: string; server:
     if (delayMs === null) return;
     setTimeout(() => {
       res.writeHead(200, { "content-type": "application/json" });
-      res.end(JSON.stringify({ tickets: [] }));
+      res.end(JSON.stringify({ lanes: [] }));
     }, delayMs);
   });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -31,7 +31,7 @@ describe("the client's timeout", () => {
   it("waits for a board that answers late, as a waking one does", async () => {
     const { url, server } = await slowBoard(300);
     servers.push(server);
-    await expect(new BoardClient(url, undefined, 1_000).board()).resolves.toEqual({ tickets: [] });
+    await expect(new BoardClient(url, undefined, 1_000).board()).resolves.toEqual({ lanes: [] });
   });
 
   it("calls a board that never answers unreachable once the time is up", async () => {

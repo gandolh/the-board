@@ -75,7 +75,8 @@ export class BoardClient {
     this.timeoutMs = timeoutMs;
   }
 
-  private async call<T>(method: string, path: string, body?: unknown): Promise<T> {
+  /** `field` is one that this reply always has, an older board's too. A 2xx without it isn't the board's. */
+  private async call<T>(method: string, path: string, field: keyof T, body?: unknown): Promise<T> {
     const headers: Record<string, string> = {};
     if (body !== undefined) headers["content-type"] = "application/json";
     if (this.token) headers.authorization = `Bearer ${this.token}`;
@@ -93,7 +94,7 @@ export class BoardClient {
       throw new Unreachable(this.url);
     }
     const parsed = jsonObject(text);
-    if (res.ok && parsed) return parsed as T;
+    if (res.ok && parsed && Object.hasOwn(parsed, field)) return parsed as T;
     const error = parsed as Partial<ErrorBody> | undefined;
     if (res.ok || !error?.code) throw new Unreachable(this.url);
     if (res.status === 401 && error.code === UNAUTHORIZED) throw new TokenRefused();
@@ -105,77 +106,77 @@ export class BoardClient {
     if (query.tag) params.set("tag", query.tag);
     if (query.doneDays !== undefined) params.set("doneDays", String(query.doneDays));
     const qs = params.toString();
-    return this.call("GET", `/api/board${qs ? `?${qs}` : ""}`);
+    return this.call("GET", `/api/board${qs ? `?${qs}` : ""}`, "lanes");
   }
 
   ticket(key: string): Promise<TicketDetailResponse> {
-    return this.call("GET", `/api/tickets/${encodeURIComponent(key)}`);
+    return this.call("GET", `/api/tickets/${encodeURIComponent(key)}`, "ticket");
   }
 
   upsert(key: string, body: UpsertTicketRequest): Promise<UpsertTicketResponse> {
-    return this.call("PUT", `/api/tickets/${encodeURIComponent(key)}`, body);
+    return this.call("PUT", `/api/tickets/${encodeURIComponent(key)}`, "ticket", body);
   }
 
   tags(key: string, body: TagsRequest): Promise<TagsResponse> {
-    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/tags`, body);
+    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/tags`, "ticket", body);
   }
 
   move(key: string, body: MoveRequest): Promise<MoveResponse> {
-    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/moves`, body);
+    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/moves`, "ticket", body);
   }
 
   comment(
     key: string,
     body: { body: string; author?: string; questions?: string[] },
   ): Promise<Omit<CommentResponse, "ticket"> & { ticket?: Ticket }> {
-    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/comments`, body);
+    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/comments`, "comment", body);
   }
 
   start(key: string, body: StartRequest): Promise<StartResponse> {
-    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/start`, body);
+    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/start`, "ticket", body);
   }
 
   release(key: string, body: ReleaseRequest): Promise<ReleaseResponse> {
-    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/release`, body);
+    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/release`, "run", body);
   }
 
   hold(key: string, body: HoldRequest): Promise<HoldResponse> {
-    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/hold`, body);
+    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/hold`, "run", body);
   }
 
   drop(key: string, body: HoldRequest): Promise<DropResponse> {
-    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/drop`, body);
+    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/drop`, "run", body);
   }
 
   runs(): Promise<RunsResponse> {
-    return this.call("GET", "/api/runs");
+    return this.call("GET", "/api/runs", "runs");
   }
 
   answer(key: string, number: number, body: AnswerRequest): Promise<AnswerResponse> {
-    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/questions/${number}/answer`, body);
+    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/questions/${number}/answer`, "question", body);
   }
 
   needs(project?: string): Promise<NeedsResponse> {
-    return this.call("GET", `/api/needs${project ? `?${new URLSearchParams({ project })}` : ""}`);
+    return this.call("GET", `/api/needs${project ? `?${new URLSearchParams({ project })}` : ""}`, "needs");
   }
 
   questions(project?: string): Promise<QuestionsResponse> {
-    return this.call("GET", `/api/questions${project ? `?${new URLSearchParams({ project })}` : ""}`);
+    return this.call("GET", `/api/questions${project ? `?${new URLSearchParams({ project })}` : ""}`, "questions");
   }
 
   sync(body: SyncRequest): Promise<SyncResponse> {
-    return this.call("POST", "/api/sync", body);
+    return this.call("POST", "/api/sync", "created", body);
   }
 
   sprints(): Promise<SprintsResponse> {
-    return this.call("GET", "/api/sprints");
+    return this.call("GET", "/api/sprints", "active");
   }
 
   sprint(number: number): Promise<SprintDetailResponse> {
-    return this.call("GET", `/api/sprints/${number}`);
+    return this.call("GET", `/api/sprints/${number}`, "tickets");
   }
 
   startSprint(body: StartSprintRequest): Promise<StartSprintResponse> {
-    return this.call("POST", "/api/sprints", body);
+    return this.call("POST", "/api/sprints", "sprint", body);
   }
 }

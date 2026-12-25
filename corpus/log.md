@@ -833,7 +833,7 @@ The owner had the Backlog's open todos read on 2026-12-24 and asked for every it
 data stays as it is, and a person sees no difference without an approved drawing. Each item was checked again in the
 code before it became a brief. Nothing was built.
 
-- [Brief 52](briefs/todo/52-only-the-boards-own-reply-counts-as-the-board.md), Only the board's own reply counts as
+- [Brief 52](briefs/done/52-only-the-boards-own-reply-counts-as-the-board.md), Only the board's own reply counts as
   the board: a 200 from another service at the board's address counts as a board that can't be reached, exit 3, and no
   longer as a fault of the command.
 - [Brief 53](briefs/todo/53-a-test-holds-that-the-panel-keeps-a-comments-lines.md), A test holds that the panel keeps
@@ -856,3 +856,10 @@ shows "brief-board can't be reached" with Try again. It deploys with the next ch
 `architecture.md` and `status.md` were at the corpus check's limit of 200 lines. The section on the server is now
 [server.md](wiki/server.md), and the paragraphs on briefs 08 to 31 are [built-briefs.md](wiki/built-briefs.md), word for
 word. Nothing to deploy. [Brief 55](briefs/done/55-housekeeping-two-full-wiki-pages-get-room.md).
+
+## [2026-12-25] done | Brief 52: only the board's own reply counts as the board
+
+A 200 with some other service's JSON object is now a board that can't be reached: one line, exit 3. Each call names one
+field that its reply always has. Before, a comment sent to such a service printed "comment added" and was lost. Live once
+the CLI is rebuilt; nothing to deploy.
+[Brief 52](briefs/done/52-only-the-boards-own-reply-counts-as-the-board.md).
