@@ -167,6 +167,7 @@ linked CLI. [47](../briefs/done/47-a-move-ends-only-the-run-it-means.md), a move
 [42](../briefs/todo/42-visits-an-agent-on-a-ticket-without-a-run.md), visits; 43, gestures; 44, objects, which needs only 41.
 [55](../briefs/done/55-housekeeping-two-full-wiki-pages-get-room.md), room in two full wiki pages, is built (2026-12-25).
 [52](../briefs/done/52-only-the-boards-own-reply-counts-as-the-board.md), only the board's own reply counts, is built (2026-12-25), live once the CLI is rebuilt.
+[53](../briefs/done/53-a-test-holds-that-the-panel-keeps-a-comments-lines.md), a test for the panel's comment lines, is built (2026-12-25), nothing to deploy.
 
 The briefs built before December: [built-briefs.md](built-briefs.md).
 

@@ -1,19 +1,12 @@
 import { useEffect, useState } from "react";
-import {
-  openRun,
-  runDurationText,
-  STATUS_LABELS,
-  type MessageRole,
-  type Status,
-  type TicketDetailResponse,
-} from "@brief-board/shared";
+import { openRun, runDurationText, STATUS_LABELS, type Status, type TicketDetailResponse } from "@brief-board/shared";
 import { fetchTicket } from "./api";
 import { Panel, PanelTitle } from "./components/ui/Dialog";
-import { ROLE_LABELS } from "./labels";
 import { cn } from "./lib/cn";
-import { FACTS, SECTION, TAG } from "./looks";
+import { FACTS, HEAD, ROLE_BADGE_BASE, SECTION, TAG } from "./looks";
 import { MarkdownText } from "./MarkdownText";
 import { runEnding, runLine } from "./runs";
+import { TicketComment } from "./TicketComment";
 import { when } from "./time";
 
 const STATUS_CHIP: Record<Status, string> = {
@@ -25,24 +18,6 @@ const STATUS_CHIP: Record<Status, string> = {
   ready_for_deploy: "border-ready_for_deploy text-ready_for_deploy",
   done: "border-done text-done",
 };
-
-const ROLE_BADGE: Record<MessageRole, string> = {
-  block_reason: "border-danger bg-danger-wash text-danger",
-  test_notes: "border-ready_for_test bg-test-wash text-ready_for_test",
-  deploy_steps: "border-ready_for_deploy bg-surface text-ready_for_deploy",
-  confirmation: "border-in_progress bg-question-wash text-in_progress",
-  conclusion: "border-done bg-done-wash text-done",
-  comment: "border-line bg-surface-sunk text-ink-muted",
-};
-
-const ROLE_BADGE_BASE = "rounded-badge border px-2 text-small";
-
-const roleBadge = (role: MessageRole | null) => {
-  const tint = ROLE_BADGE[role ?? "comment"];
-  return cn(ROLE_BADGE_BASE, tint);
-};
-
-const HEAD = "mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-small font-normal";
 
 const SECTION_BOX = "border-t border-line pt-4";
 
@@ -214,21 +189,7 @@ export function DetailPanel({
             ) : (
               <ol>
                 {shown.comments.map((comment) => (
-                  <li key={comment.id} className="py-3 not-first:border-t not-first:border-line first:pt-1">
-                    <div className={HEAD}>
-                      <span className={roleBadge(comment.role)}>{ROLE_LABELS[comment.role ?? "comment"]}</span>
-                      <span className="font-strong">{comment.author}</span>
-                      {comment.move && (
-                        <span className="text-ink-muted">
-                          {STATUS_LABELS[comment.move.from]} → {STATUS_LABELS[comment.move.to]}
-                        </span>
-                      )}
-                      <time className="text-ink-muted" dateTime={comment.createdAt}>
-                        {when(comment.createdAt)}
-                      </time>
-                    </div>
-                    <MarkdownText keepLines>{comment.body}</MarkdownText>
-                  </li>
+                  <TicketComment key={comment.id} comment={comment} />
                 ))}
               </ol>
             )}

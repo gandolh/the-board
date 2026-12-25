@@ -1,6 +1,6 @@
 ---
 summary: How the read-only board in the browser is built, as of 2026-11-13 (the redesign "The queue and the lanes": a Needs you queue, one sticky status row from 1100 px, lanes that stack below it, a bottom bar under 720 px). Its GETs and where the API is, polling every 10 s and the banner when the API is down, the tag filter (in the browser, carried between pages), lanes that stack below 1100 px and never scroll sideways (2026-11-13), cells past five cards that stop at 600px and scroll (2026-11-09), the Older Done page for Done past the board's 14 days and how a ticket is on exactly one of the two (2026-11-09), the shared header and the active sprint in it, the Sprints page of closed sprints (2026-11-10), the non-modal Base UI detail panel and the wrappers Base UI sits behind (2026-11-11), the Tailwind stylesheet, its tokens and the Light / Dark / System switch (2026-11-11), and the demo seed script.
-updated: 2026-11-30
+updated: 2026-12-25
 ---
 
 # Board UI
@@ -137,7 +137,7 @@ records what shipped. In short:
   `web/src/lib/needsOpen.ts` under `brief-board.needs-open`.
 - **Lanes** (`Board.tsx`): a band 38 px high (a 36 px toggle in a 1 px edge), wells hanging 4 px below it. One DOM serves
   both layouts: each cell is a well from 1100 px and a heading with its cards below it.
-- **Panel** (`DetailPanel.tsx`, and `Dialog.tsx` under `web/src/components/ui/`): still the non-modal Base UI dialog; under 720 px a bottom
+- **Panel** (`DetailPanel.tsx`, one comment in `TicketComment.tsx`, and `Dialog.tsx` under `web/src/components/ui/`): still the non-modal Base UI dialog; under 720 px a bottom
   sheet below a dimmed strip of the screen, with no drag handle.
 - **Checks**: `web/e2e/` (Playwright, Vite alone with every GET stubbed from `fixtures.ts`, a frozen clock) runs the
   focus ring, reduced motion, 390 and 360 px overflow and theme-switch specs in light, dark and system;

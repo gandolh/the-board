@@ -11,6 +11,10 @@ export const FACTS = "grid grid-cols-[max-content_1fr] gap-x-3 gap-y-2 [&_dd]:mi
 
 export const SECTION = "mb-2 text-heading font-bold";
 
+export const HEAD = "mb-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-small font-normal";
+
+export const ROLE_BADGE_BASE = "rounded-badge border px-2 text-small";
+
 export const BRAND = "text-display font-strong tracking-[-0.01em]";
 
 export const NOTICE = "rounded-card bg-banner-bg px-3 py-2 text-banner-text";

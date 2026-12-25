@@ -836,7 +836,7 @@ code before it became a brief. Nothing was built.
 - [Brief 52](briefs/done/52-only-the-boards-own-reply-counts-as-the-board.md), Only the board's own reply counts as
   the board: a 200 from another service at the board's address counts as a board that can't be reached, exit 3, and no
   longer as a fault of the command.
-- [Brief 53](briefs/todo/53-a-test-holds-that-the-panel-keeps-a-comments-lines.md), A test holds that the panel keeps
+- [Brief 53](briefs/done/53-a-test-holds-that-the-panel-keeps-a-comments-lines.md), A test holds that the panel keeps
   a comment's lines: the gate fails when the ticket's panel stops keeping the lines of a comment.
 - [Brief 54](briefs/todo/54-quotes-and-lists-in-a-comment-look-as-they-did.md), Quotes and lists in a comment look as
   they did: only a comment's own paragraphs keep their line breaks, and quotes and lists look as before, as the
@@ -863,3 +863,9 @@ A 200 with some other service's JSON object is now a board that can't be reached
 field that its reply always has. Before, a comment sent to such a service printed "comment added" and was lost. Live once
 the CLI is rebuilt; nothing to deploy.
 [Brief 52](briefs/done/52-only-the-boards-own-reply-counts-as-the-board.md).
+
+## [2026-12-25] done | Brief 53: a test holds that the panel keeps a comment's lines
+
+One comment of the ticket's panel is a component of its own, `TicketComment`, and a unit test fails when it stops
+keeping the lines its author broke. No difference on the screen, nothing to deploy.
+[Brief 53](briefs/done/53-a-test-holds-that-the-panel-keeps-a-comments-lines.md).

@@ -56,3 +56,25 @@ All settled. None is open.
 - The captures of the open panel are the same before and after, at every width and in light and dark.
 - `npm run test:e2e` exits 0, and `npm run check` exits 0. Going live needs nothing: nothing that a person sees
   changes.
+
+## Outcome (2026-12-25)
+
+Built in the commit that ends in "(brief 53)". One comment is `TicketComment` in `web/src/TicketComment.tsx`, with the
+markup it had in the panel, and `web/src/TicketComment.test.tsx` draws one of two lines.
+
+- **The test without `keepLines`**, in a scratch copy:
+
+  ```
+  FAIL  web/src/TicketComment.test.tsx > a ticket's comment > keeps the lines its author broke
+  AssertionError: expected [ 'wrap-anywhere', …(16) ] to deeply equal ArrayContaining{…}
+  -   "[&amp;_p]:whitespace-pre-line",
+  -   "[&amp;_p_br]:hidden",
+  ```
+
+- **The open panel is the same before and after,** pixel by pixel and in its HTML, at 1280 and 390 px, light and dark.
+  At 390 px in the dark, 13 pixels of the dimmed board behind the panel differ by at most 2 steps of 255, on the round
+  corners of the status tiles. Two runs of the same code differ there too, so it is the browser's drawing, not the change.
+- **`ROLE_BADGE_BASE` went to `looks.ts`, not with the component.** The panel's questions use it too, which is the
+  brief's own reason for `HEAD`.
+- `npm run test:e2e` exits 0 (142 passed; the 66 captures are skipped without `SHOTS_DIR`), and `npm run check` exits 0.
+- Nothing to deploy: a person sees no difference.
