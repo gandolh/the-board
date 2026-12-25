@@ -10,7 +10,7 @@ const LOOK = [
   "[&_pre]:overflow-x-auto [&_pre]:rounded-badge [&_pre]:bg-surface-sunk [&_pre]:p-2",
 ].join(" ");
 
-const KEEP_LINES = "[&_p]:whitespace-pre-line [&_p_br]:hidden";
+const KEEP_LINES = "[&>p]:whitespace-pre-line [&>p_br]:hidden";
 
 export function MarkdownText({ children, keepLines }: { children: string; keepLines?: boolean }): ReactNode {
   return (

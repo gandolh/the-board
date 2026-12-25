@@ -18,7 +18,7 @@ describe("a ticket's comment", () => {
     );
     const body = /<div class="([^"]*)"><p>Commits: abc1234\nChecks run: npm run check<\/p><\/div>/.exec(html);
     expect(body?.[1]?.split(" ")).toEqual(
-      expect.arrayContaining(["[&amp;_p]:whitespace-pre-line", "[&amp;_p_br]:hidden"]),
+      expect.arrayContaining(["[&amp;&gt;p]:whitespace-pre-line", "[&amp;&gt;p_br]:hidden"]),
     );
   });
 });

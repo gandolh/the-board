@@ -56,3 +56,29 @@ All settled. None is open.
   join their lines, and a hard break is one line break everywhere.
 - The two pictures `proposed-1280.webp` and `proposed-390.webp` still hold for a comment of plain paragraphs.
 - `npm run test:e2e` exits 0, and `npm run check` exits 0. Deploy step: the web part, the owner's.
+
+## Outcome (2026-12-25)
+
+Built in the commit that ends in "(brief 54)". `KEEP_LINES` in `web/src/MarkdownText.tsx` is now
+`[&>p]:whitespace-pre-line [&>p_br]:hidden`, so only a comment's own paragraphs keep their lines.
+
+The lines that Chromium shows (`innerText`), the same at 1280 and 390 px, light and dark:
+
+| Part | Before | After |
+|---|---|---|
+| Six plain lines | 6 lines | 6 lines |
+| A quote over two lines | "The first line of the quote", "and its second line." | "The first line of the quote and its second line." |
+| A list with blank lines, two items of two lines | "the first item", "goes on here", "the second item", "goes on too" | "the first item goes on here", "the second item goes on too" |
+| The same list without blank lines | 2 lines, one per item | the same |
+| A code block of two lines | 2 lines | the same |
+| A hard break in a paragraph, a quote and both lists | one line break | the same |
+
+- **The tests.** With the old classes, and again without the class that hides the `<br>`, both
+  `web/src/MarkdownText.test.tsx` and `web/src/TicketComment.test.tsx` fail. The second one names the two classes too, so it
+  changed with them.
+- **Against the drawing of brief 51:** `proposed-1280.webp` and `proposed-390.webp` hold. The six lines of a hand-back stand
+  one per line as drawn; the captures differ in their made-up content.
+- **In the browser's fixtures** the comment with the test notes has a quote and a list with blank lines, both wrapped by
+  hand, so the captures of the open panel show them.
+- `npm run test:e2e` exits 0 (142 passed; the 66 captures are skipped without `SHOTS_DIR`), and `npm run check` exits 0.
+- **To go live:** brief-board's web part.

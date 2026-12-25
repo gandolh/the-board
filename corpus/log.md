@@ -838,7 +838,7 @@ code before it became a brief. Nothing was built.
   longer as a fault of the command.
 - [Brief 53](briefs/done/53-a-test-holds-that-the-panel-keeps-a-comments-lines.md), A test holds that the panel keeps
   a comment's lines: the gate fails when the ticket's panel stops keeping the lines of a comment.
-- [Brief 54](briefs/todo/54-quotes-and-lists-in-a-comment-look-as-they-did.md), Quotes and lists in a comment look as
+- [Brief 54](briefs/done/54-quotes-and-lists-in-a-comment-look-as-they-did.md), Quotes and lists in a comment look as
   they did: only a comment's own paragraphs keep their line breaks, and quotes and lists look as before, as the
   drawing of brief 51 says.
 - [Brief 55](briefs/done/55-housekeeping-two-full-wiki-pages-get-room.md), Housekeeping: two full wiki pages get room:
@@ -869,3 +869,9 @@ the CLI is rebuilt; nothing to deploy.
 One comment of the ticket's panel is a component of its own, `TicketComment`, and a unit test fails when it stops
 keeping the lines its author broke. No difference on the screen, nothing to deploy.
 [Brief 53](briefs/done/53-a-test-holds-that-the-panel-keeps-a-comments-lines.md).
+
+## [2026-12-25] done | Brief 54: quotes and lists in a comment look as they did
+
+Only a comment's own paragraphs keep their line breaks. A quote and a list with blank lines join their hand-wrapped lines
+again, as the drawing of brief 51 says. Web-only deploy, the owner's.
+[Brief 54](briefs/done/54-quotes-and-lists-in-a-comment-look-as-they-did.md).

@@ -168,6 +168,7 @@ linked CLI. [47](../briefs/done/47-a-move-ends-only-the-run-it-means.md), a move
 [55](../briefs/done/55-housekeeping-two-full-wiki-pages-get-room.md), room in two full wiki pages, is built (2026-12-25).
 [52](../briefs/done/52-only-the-boards-own-reply-counts-as-the-board.md), only the board's own reply counts, is built (2026-12-25), live once the CLI is rebuilt.
 [53](../briefs/done/53-a-test-holds-that-the-panel-keeps-a-comments-lines.md), a test for the panel's comment lines, is built (2026-12-25), nothing to deploy.
+[54](../briefs/done/54-quotes-and-lists-in-a-comment-look-as-they-did.md), quotes and lists in a comment, is built (2026-12-25), ready for the web-only deploy.
 
 The briefs built before December: [built-briefs.md](built-briefs.md).
 
