@@ -14,6 +14,7 @@ interface Screen {
   full?: boolean;
   linkError?: boolean;
   folded?: boolean;
+  heading?: string;
 }
 
 const SCREENS: Screen[] = [
@@ -24,6 +25,8 @@ const SCREENS: Screen[] = [
   { name: "older-done", path: "done" },
   { name: "sprints", path: "sprints", full: true },
   { name: "blocked-by", path: "blocked", full: true },
+  { name: "rooms", path: "rooms", full: true, heading: "Projects" },
+  { name: "rooms-many", path: "rooms", stub: { projects: 29 }, heading: "Projects" },
   { name: "account", path: "account" },
   { name: "account-link-error", path: "account", linkError: true },
   { name: "login", path: "login", stub: { signedOut: true } },
@@ -53,6 +56,7 @@ for (const theme of ["light", "dark"] as const) {
           );
         }
         await page.goto(BASE + screen.path);
+        if (screen.heading) await page.getByRole("heading", { name: screen.heading }).waitFor();
         if (screen.linkError) {
           await page.getByLabel("Current password").fill("not-the-password");
           await page.getByRole("button", { name: "Link Ward" }).click();

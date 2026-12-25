@@ -15,6 +15,12 @@ describe("pages by path", () => {
     expect(pageOf("/brief-board/account", base)).toBe("account");
   });
 
+  it("maps rooms to its page, though nothing links to it", () => {
+    expect(pageOf("/brief-board/rooms", base)).toBe("rooms");
+    expect(pageOf("/brief-board/rooms/", base)).toBe("rooms");
+    expect(pageOf("/brief-board/rooms/more", base)).toBe("board");
+  });
+
   it("maps the base, and anything else under it or outside it, to the board", () => {
     expect(pageOf("/brief-board/", base)).toBe("board");
     expect(pageOf("/brief-board/done/more", base)).toBe("board");

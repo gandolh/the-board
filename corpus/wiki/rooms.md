@@ -1,13 +1,14 @@
 ---
-summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); one sample room is drawn and approved (brief 39, 2026-12-26), the page isn't built - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, and how the art is made: the sizes, the palette, the grids and the bake. Read before changing anything about the page. The research behind it is research-agent-rooms.md.
+summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); the page with its map and its list is built (brief 40, 2026-12-26), empty of characters and linked from nowhere until brief 41 - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, how the art is made (the sizes, the palette, the grids and the bake), and how the page is built (where the rooms and the streets are, the zoom's steps, the labels, what the library does). Read before changing anything about the page. The research behind it is research-agent-rooms.md.
 updated: 2026-12-26
 ---
 
 # The Rooms page
 
-Agreed with the owner on 2026-12-22. One room is drawn as a sample ([39](../briefs/done/39-one-finished-room-day-and-night.md)),
-and the owner approved it on 2026-12-26. The page isn't built. The other briefs are
-[40](../briefs/todo/40-the-rooms-page-a-map-of-every-project.md),
+Agreed with the owner on 2026-12-22. The owner approved the sample room
+([39](../briefs/done/39-one-finished-room-day-and-night.md)) on 2026-12-26, and the page with its map and its list is
+built ([40](../briefs/done/40-the-rooms-page-a-map-of-every-project.md)). Nobody is drawn on it and nothing links to it
+yet. The other briefs are
 [41](../briefs/todo/41-the-lounge-and-the-first-two-characters.md),
 [42](../briefs/todo/42-visits-an-agent-on-a-ticket-without-a-run.md),
 [43](../briefs/todo/43-the-other-agents-get-their-gestures.md) and
@@ -95,6 +96,31 @@ sheets with the grids pixel by pixel, so it fails when somebody changes a grid a
   another height. A step may be one pixel lower, and a pose marked `low` sits.
 - **On the page** an art pixel is a whole number of device pixels, and things stand on whole art pixels. The sample,
   [design/rooms/](../../design/rooms/README.md), shows how to do both, the walk and the hammering.
+
+## The page
+
+Code: [web/src/rooms/](../../web/src/rooms/). Three functions with no screen in them do the work: `rooms.ts` turns the
+board's lanes into rooms with their lines, `layout.ts` gives every room its place and lays the streets, `camera.ts` works
+out the zoom.
+
+- **Places.** Rows that fit into each other, as in the approved sample, the longest in the middle. Two rooms side by side
+  are 14 tiles apart and two rows 13, so four tiles of ground lie between two rooms: a street along the open front of
+  each, and three that the next room's 40 px wall hides. The lounge's plot of 12x8 tiles takes four places at the centre.
+  The shape is the smallest from corner to corner that holds every project. Only a new or a gone project moves a room, and
+  then the map opens again, because its old place may be empty ground by now.
+- **Streets** (`streets`, in tiles) are one tile wide. From every door, the lounge's too, a lane runs behind the wall to
+  the street of its row and up to the next one. A test walks from the lounge's door to every other, for 1 to 60 rooms.
+- **A room** is built from the art's frames: the object is `object/<project>` when the sheet has it, else the crate. So a
+  newly drawn object needs no code. The project's name picks one of 4 places for the shelf, 4 for the plant and 3 for
+  the rug. They look alike from afar; the label tells them apart.
+- **The zoom has steps**, each a whole number of device pixels to an art pixel, from half a CSS pixel to six. The wheel
+  and two fingers zoom freely and settle on the nearest step. The map opens at the largest step where a room and its
+  label fit the box, by width and by height: by width alone a room is cut off in a wide box.
+- **The library** (`react-zoom-pan-pinch`, 4.4.0) moves the map with one CSS transform. Two things to know: its style
+  sheet is off, so the board's classes size the box, and each React render writes the place without our rounding, so
+  `RoomsMap.tsx` puts it back in a layout effect.
+- **Pointer and keyboard.** A room's box overlaps its neighbours' empty corners, so only the drawn part and the label
+  take the pointer. The map is hidden from the keyboard and from screen readers, and the list holds all of it.
 
 ## What it changes elsewhere
 

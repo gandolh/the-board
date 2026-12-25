@@ -7,6 +7,8 @@ interface Screen {
   stub?: StubOptions;
   open?: string;
   folded?: boolean;
+  /** A heading to wait for, on a page that loads as a chunk of its own. */
+  heading?: string;
 }
 
 const SCREENS: Screen[] = [
@@ -16,6 +18,8 @@ const SCREENS: Screen[] = [
   { name: "older done", path: "done" },
   { name: "sprints", path: "sprints" },
   { name: "blocked by", path: "blocked" },
+  { name: "rooms", path: "rooms", heading: "Projects" },
+  { name: "rooms with the panel open", path: "rooms", open: "shelfmark-33: Change username in the account page" },
   { name: "account", path: "account" },
   { name: "sign-in", path: "login", stub: { signedOut: true } },
   { name: "empty board", path: "", stub: { empty: true } },
@@ -30,7 +34,8 @@ async function visit(page: Page, screen: Screen, mode: Mode) {
   if (screen.folded) await page.addInitScript(() => localStorage.setItem("brief-board.needs-open", "false"));
   await stubBoard(page, screen.stub);
   await page.goto(BASE + screen.path);
-  if (screen.open) await page.getByRole("button", { name: screen.open }).click();
+  if (screen.heading) await page.getByRole("heading", { name: screen.heading }).waitFor();
+  if (screen.open) await page.getByRole("button", { name: screen.open }).first().click();
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(150);
 }

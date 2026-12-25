@@ -1,0 +1,87 @@
+import { cn } from "../lib/cn";
+import { BUTTON, COUNT } from "../looks";
+import { NO_RUNS, type Room, type RoomRun } from "./rooms";
+
+const GROUP = "overflow-hidden rounded-band border border-line bg-surface shadow-card";
+const HEADING = "flex items-baseline gap-1 border-b border-line px-4 py-3 text-title font-bold";
+const ROW = "px-4 py-3 not-first:border-t not-first:border-line";
+
+export function RoomsList({
+  rooms,
+  onOpen,
+  onShow,
+}: {
+  rooms: readonly Room[];
+  onOpen: (key: string) => void;
+  onShow: (project: string) => void;
+}) {
+  const working = rooms.flatMap((room) =>
+    room.runs.filter((run) => run.open).map((run) => ({ project: room.project, run })),
+  );
+  return (
+    <div className="flex min-w-0 flex-col gap-4 phone:gap-3">
+      <section className={GROUP} aria-labelledby="rooms-working">
+        <h3 id="rooms-working" className={HEADING}>
+          Working now <span className={COUNT}>{working.length}</span>
+        </h3>
+        {working.length === 0 ? (
+          <p className="px-4 py-3 text-ink-muted">No run is open.</p>
+        ) : (
+          <ul>
+            {working.map(({ project, run }) => (
+              <li key={run.key} className={ROW}>
+                <span className="block text-heading font-bold wrap-anywhere">{project}</span>
+                <RunText run={run} onOpen={onOpen} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className={GROUP} aria-labelledby="rooms-projects">
+        <h3 id="rooms-projects" className={HEADING}>
+          Projects <span className={COUNT}>{rooms.length}</span>
+        </h3>
+        <ul>
+          {rooms.map((room) => (
+            <li key={room.project} className={cn(ROW, "flex items-start justify-between gap-3")}>
+              <div className="min-w-0">
+                <span className="block text-heading font-bold wrap-anywhere">{room.project}</span>
+                {room.runs.map((run) => (
+                  <RunText key={run.key} run={run} onOpen={onOpen} />
+                ))}
+                {room.runs.length === 0 && <p className="text-ink-muted">{NO_RUNS}</p>}
+              </div>
+              <button
+                type="button"
+                className={cn(BUTTON, "flex-none")}
+                aria-label={`Show on map: ${room.project}`}
+                onClick={() => onShow(room.project)}
+              >
+                Show on map
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/** A run's line with its ticket's key as the button that opens the ticket. */
+function RunText({ run, onOpen }: { run: RoomRun; onOpen: (key: string) => void }) {
+  return (
+    <p className={cn("wrap-anywhere", run.stale ? "font-medium text-warn" : "text-ink-muted")}>
+      {!run.open && "Last: "}
+      <button
+        type="button"
+        className="min-h-6 cursor-pointer font-mono text-ink underline underline-offset-[3px] phone:-my-2 phone:py-2"
+        aria-label={`${run.key}: ${run.title}`}
+        onClick={() => onOpen(run.key)}
+      >
+        {run.key}
+      </button>
+      {run.open ? " · " : ", "}
+      {run.text}
+    </p>
+  );
+}

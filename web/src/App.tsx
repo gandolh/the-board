@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import type { Lane as LaneData, NeedKind } from "@brief-board/shared";
 import { AccountPage } from "./AccountPage";
 import { BlockedPage } from "./BlockedPage";
@@ -6,12 +6,14 @@ import { fetchBoard, fetchNeeds } from "./api";
 import { Board, orderLanes, withoutBlockedBy } from "./Board";
 import { DetailPanel } from "./DetailPanel";
 import { DonePage } from "./DonePage";
-import { EMPTY, MAIN } from "./looks";
+import { EMPTY, GATE, MAIN } from "./looks";
 import { needKeys, NeedsStrip } from "./NeedsStrip";
 import { usePage } from "./route";
 import { SprintsPage } from "./SprintsPage";
 import { BottomBar, TopBar } from "./TopBar";
 import { usePolling } from "./usePolling";
+
+const RoomsPage = lazy(() => import("./rooms/RoomsPage").then((module) => ({ default: module.RoomsPage })));
 
 export function App() {
   const page = usePage();
@@ -20,6 +22,18 @@ export function App() {
   if (page === "done") return <DonePage tag={tag} onTag={setTag} />;
   if (page === "blocked") return <BlockedPage tag={tag} onTag={setTag} />;
   if (page === "sprints") return <SprintsPage />;
+  if (page === "rooms")
+    return (
+      <Suspense
+        fallback={
+          <main className={GATE} aria-busy="true">
+            <p className="text-ink-muted">Loading…</p>
+          </main>
+        }
+      >
+        <RoomsPage />
+      </Suspense>
+    );
   return <BoardPage tag={tag} onTag={setTag} />;
 }
 

@@ -1,7 +1,7 @@
 import { runDurationText, STATUS_LABELS, type Run } from "@brief-board/shared";
 import { since } from "./time";
 
-function ago(iso: string, now: Date): string {
+export function ago(iso: string, now: Date): string {
   const span = since(iso, now);
   return span === "now" ? "just now" : `${span} ago`;
 }

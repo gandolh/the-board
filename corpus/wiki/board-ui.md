@@ -1,6 +1,6 @@
 ---
-summary: How the read-only board in the browser is built, as of 2026-11-13 (the redesign "The queue and the lanes": a Needs you queue, one sticky status row from 1100 px, lanes that stack below it, a bottom bar under 720 px). Its GETs and where the API is, polling every 10 s and the banner when the API is down, the tag filter (in the browser, carried between pages), lanes that stack below 1100 px and never scroll sideways (2026-11-13), cells past five cards that stop at 600px and scroll (2026-11-09), the Older Done page for Done past the board's 14 days and how a ticket is on exactly one of the two (2026-11-09), the shared header and the active sprint in it, the Sprints page of closed sprints (2026-11-10), the non-modal Base UI detail panel and the wrappers Base UI sits behind (2026-11-11), the Tailwind stylesheet, its tokens and the Light / Dark / System switch (2026-11-11), and the demo seed script.
-updated: 2026-12-25
+summary: How the read-only board in the browser is built, as of 2026-11-13 (the redesign "The queue and the lanes": a Needs you queue, one sticky status row from 1100 px, lanes that stack below it, a bottom bar under 720 px). Its GETs and where the API is, polling every 10 s and the banner when the API is down, the tag filter (in the browser, carried between pages), lanes that stack below 1100 px and never scroll sideways (2026-11-13), cells past five cards that stop at 600px and scroll (2026-11-09), the Older Done page for Done past the board's 14 days and how a ticket is on exactly one of the two (2026-11-09), the shared header and the active sprint in it, the Sprints page of closed sprints (2026-11-10), the non-modal Base UI detail panel and the wrappers Base UI sits behind (2026-11-11), the Tailwind stylesheet, its tokens and the Light / Dark / System switch (2026-11-11), where the Rooms page sits (2026-12-26; the page itself is rooms.md), and the demo seed script.
+updated: 2026-12-26
 ---
 
 # Board UI
@@ -74,6 +74,13 @@ it). The group is `display: contents` (class `contents`), so its radios lay out
 in the strip's own row; a box of its own wrapped the strip differently at
 390 px, and Chrome keeps the `radiogroup` role on a `contents` element. The
 wrappers take their utility classes as props from the caller.
+
+## The Rooms page (2026-12-26)
+
+`web/src/rooms/`, at `<base>rooms`: a room per lane of `GET /api/board` on a map, and a list that says the same. Nothing
+links to it before brief 41, so `route.ts` keeps `rooms` out of `Page`, the type that the header and the bottom bar have
+an icon for. `App.tsx` loads it with `lazy`, as a chunk of its own. It polls as the board does and keeps its last picture
+behind the banner. How the map, its places and its zoom work: [rooms.md](rooms.md), "The page".
 
 ## Styling and themes
 

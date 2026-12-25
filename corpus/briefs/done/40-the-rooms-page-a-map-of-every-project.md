@@ -89,3 +89,27 @@ All settled. None of them is open.
 
 - Settled 2026-12-22 (owner): a room per project plus a lounge, and a place to drag and zoom. The order of the rooms,
   the library, the list beside the map and the box's size are the controller's calls.
+
+## Outcome (2026-12-26)
+
+Built in the commit whose subject ends in "(brief 40)". `<base>rooms` shows a map with a room per lane and a list that
+says the same. Nothing links to it, nobody is drawn in the rooms, and the lounge is an empty plot with its name on it.
+
+- **The size:** the board's entry script grew by 0.85 KB gzipped. The page's own chunk is 22.3 KB gzipped and the two
+  sheets are 8.2 KB, so 31 KB travel. The acceptance line's 60 KB is read as gzipped: unpacked, the chunk is 77 KB. About
+  12 KB of those are the text grids of the room's shell, which come along because `PLACES` sits in the same file as they do.
+- **Dragging,** with 29 rooms on the map, in headless Chromium on the laptop: 61 frames a second at 390x844 with the CPU
+  slowed four times, 95% of the frames within 22 ms, the slowest 62 ms. At 1280x800, slowed the same, 62 frames, 25 ms and
+  37 ms. With other work on the laptop the same walk gave 55 frames, 34 ms and 91 ms at 390x844. Not measured on a phone.
+- **One change to a decision above:** the map opens at the largest step where a room and its label fit the box by width
+  *and by height*. On a phone that is the same step. In a wide box the width alone gives a room higher than the box, with
+  its label cut off.
+- **Between two rooms** lie four tiles of ground, not one: a 40 px wall hides almost three tiles behind it. The street is
+  the one tile that is seen, and a lane goes from it to each door.
+- **`Page` in `route.ts` doesn't hold `rooms`,** because the header has an icon for every `Page` and `TopBar.tsx` was not
+  to be touched. Brief 41 moves it in and drops `Address` and `NO_TAB`.
+- **When the sprint's projects change under an open map,** the map opens again. Its old place on a map
+  of another size could be nothing but empty ground, as the first build of the page showed.
+- **The tests:** 73 new unit cases (48 of them are four checks of the layout at 12 sizes) and 20 browser cases in
+  `web/e2e/rooms.spec.ts`, which is new, beside the specs that the brief names. Each rule was broken once and a test failed.
+- **To go live:** nothing on its own. It goes with brief 41's deploy.

@@ -13,7 +13,7 @@ interface Spec {
   status: string;
   tags: string[];
   age: number;
-  run?: { author: string; started: number; heard: number; stale?: boolean };
+  run?: { author: string; started: number; heard: number; stale?: boolean; endedTo?: string };
   questions?: number;
   blockedBy?: string;
 }
@@ -42,9 +42,9 @@ function ticket(project: string, s: Spec) {
           startedAt: ago(s.run.started),
           lastHeardAt: ago(s.run.heard),
           stale: s.run.stale ?? false,
-          endedAt: null,
-          ended: null,
-          endedTo: null,
+          endedAt: s.run.endedTo ? ago(s.run.heard) : null,
+          ended: s.run.endedTo ? "moved" : null,
+          endedTo: s.run.endedTo ?? null,
         }
       : null,
     openQuestions: s.questions ?? 0,
@@ -95,7 +95,9 @@ const LANES = [
         blockedBy: "A stronger  machine",
       }),
       spec("lantern-19", "A redesign with Hallmark", "todo", ["web", "design"], 14 * H),
-      spec("lantern-18", "The server in the code structure", "done", ["server"], 18 * H),
+      spec("lantern-18", "The server in the code structure", "done", ["server"], 18 * H, {
+        run: { author: "builder-a", started: 19 * H, heard: 18 * H, endedTo: "done" },
+      }),
     ],
   },
   {
@@ -121,6 +123,29 @@ const LANES = [
     ],
   },
 ].map((lane) => ({ project: lane.project, tickets: lane.tickets.map((s) => ticket(lane.project, s)) }));
+
+/** A board of `count` projects for the Rooms page: every third has an open run, every fourth none at all. */
+function manyLanes(count: number) {
+  return [
+    "game-engine",
+    ...Array.from({ length: count - 1 }, (_, i) => `project-${String(i + 1).padStart(2, "0")}`),
+  ].map((project, i) => {
+    const run =
+      i % 3 === 0
+        ? { author: `builder-${i}`, started: 90, heard: 4 }
+        : { author: `builder-${i}`, started: 30 * H, heard: 26 * H, endedTo: "ready_for_deploy" };
+    const status = i % 3 === 0 ? "in_progress" : "ready_for_deploy";
+    return {
+      project,
+      tickets: [
+        ticket(
+          project,
+          spec(`${project}-7`, "Search results page", status, ["web"], 2 * H, i % 4 === 3 ? {} : { run }),
+        ),
+      ],
+    };
+  });
+}
 
 const NEEDS = [
   [
@@ -313,6 +338,8 @@ export interface StubOptions {
   hang?: boolean;
   hangData?: boolean;
   sessionDown?: boolean;
+  /** This many projects instead of the four. */
+  projects?: number;
 }
 
 const json = (route: Route, body: unknown, status = 200) =>
@@ -335,8 +362,10 @@ export async function stubBoard(page: Page, options: StubOptions = {}): Promise<
     }
     if (options.hangData) return new Promise(() => undefined);
     if (options.apiDown && path !== "/auth/session") return route.abort();
-    if (path === "/api/board")
-      return json(route, { sprint: { number: 3, startedOn: "2026-11-02" }, lanes: options.empty ? [] : LANES });
+    if (path === "/api/board") {
+      const lanes = options.projects ? manyLanes(options.projects) : LANES;
+      return json(route, { sprint: { number: 3, startedOn: "2026-11-02" }, lanes: options.empty ? [] : lanes });
+    }
     if (path === "/api/needs") return json(route, { needs: options.empty ? [] : NEEDS });
     if (path === "/api/done") return json(route, { tickets: options.empty ? [] : OLDER });
     if (path === "/api/sprints") return json(route, { active: SPRINT, closed: CLOSED });

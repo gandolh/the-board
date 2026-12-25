@@ -1,6 +1,6 @@
 ---
-summary: The board's vocabulary. Ticket vs brief vs todo, project, lane, project tag and tag, a tag's kind and a tag event (2026-11-12), sync, the guide, a run and a stale run, a hold and a leftover, a question, a sprint and an active or closed one (2026-11-10), the Rooms page's room, lounge and visit (2026-12-22, not built), the statuses (Backlog, To Do, In Progress, Blocked, Ready for test, Ready for deploy, Done) and Blocked by, the condition a file in a blocked/ folder waits on, and the messages a move can carry (conclusion, block reason, confirmation, test notes, deploy steps), each with the words they replace.
-updated: 2026-12-23
+summary: The board's vocabulary. Ticket vs brief vs todo, project, lane, project tag and tag, a tag's kind and a tag event (2026-11-12), sync, the guide, a run and a stale run, a hold and a leftover, a question, a sprint and an active or closed one (2026-11-10), the Rooms page's room, lounge and visit (2026-12-22, the visit not built), the statuses (Backlog, To Do, In Progress, Blocked, Ready for test, Ready for deploy, Done) and Blocked by, the condition a file in a blocked/ folder waits on, and the messages a move can carry (conclusion, block reason, confirmation, test notes, deploy steps), each with the words they replace.
+updated: 2026-12-26
 ---
 
 # Glossary
@@ -114,7 +114,7 @@ threshold (4 hours by default), worked out when the board is read. The next
 write makes it fresh again.
 _Avoid_: dead, expired, abandoned
 
-## The Rooms page (agreed 2026-12-22, not built)
+## The Rooms page (agreed 2026-12-22, visits not built)
 
 **Room**:
 The drawing of one project on the Rooms page. Its label carries the facts; its

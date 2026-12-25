@@ -890,3 +890,11 @@ sleeps and leaves. The art is text grids in `web/src/rooms/art/`; `npm run bake:
 The owner took the recommended answers on the sample page: the room by day and by night, the builder and the map with
 29 rooms. No frame rate was read on the phone, so briefs 40 and 41 look at it on the real page. Briefs 40 to 44 are
 free to build.
+
+## [2026-12-26] done | Brief 40: the Rooms page, a map of every project
+
+`<base>rooms` has a map that is dragged and zoomed, with a room for every project of the active sprint. A room's label says
+who works there or which run ended last, and a list beside the map says the same for the keyboard and screen readers. The
+rooms are empty, and nothing links to the page until brief 41. New in `web/`: `react-zoom-pan-pinch` 4.4.0. How the page
+works: [rooms.md](wiki/rooms.md), "The page". It goes live with brief 41's deploy.
+[Brief 40](briefs/done/40-the-rooms-page-a-map-of-every-project.md).

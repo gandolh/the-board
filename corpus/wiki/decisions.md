@@ -1,6 +1,6 @@
 ---
-summary: Locked calls for brief-board's board model, each with date, rejected alternative and reason. One ticket per brief keyed <project>-<NN> with no hand-made tickets (revisited 2026-11-03: open todos get sync-owned tickets in a Backlog column; 2026-11-07: so do briefs in blocked/; 2026-11-30: the board shows those only on a Blocked by page); Blocked only by agreement with the owner, apart from a blocked/ folder's Blocked by; which moves are allowed and which need a message; six columns with Ready for test and Ready for deploy as the owner's; the corpus wins over the board (revisited 2026-11-06: sync waits for a fresh run; 2026-12-23: ending another's run takes its author's name, --of); a read-only UI; one project tag per ticket decides its lane; sync only by hand; a corpus nested deeper names itself, as churchix and scoala-ramna-theme do (2026-11-03); sprints, one active, the CLI starting the next on the owner's ask (2026-11-10); tags the one write a closed sprint's ticket or a Backlog ticket takes (2026-11-12); nothing on the board scrolls sideways, lanes stack below 1100 px (2026-11-13; one exception agreed 2026-12-22, the Rooms page's map, whose decisions are in rooms.md). The CLI, the token, the VPS, Base UI and the house style are in decisions-engineering.md. Read before proposing to change any of these.
-updated: 2026-12-22
+summary: Locked calls for brief-board's board model, each with date, rejected alternative and reason. One ticket per brief keyed <project>-<NN> with no hand-made tickets (revisited 2026-11-03: open todos get sync-owned tickets in a Backlog column; 2026-11-07: so do briefs in blocked/; 2026-11-30: the board shows those only on a Blocked by page); Blocked only by agreement with the owner, apart from a blocked/ folder's Blocked by; which moves are allowed and which need a message; six columns with Ready for test and Ready for deploy as the owner's; the corpus wins over the board (revisited 2026-11-06: sync waits for a fresh run; 2026-12-23: ending another's run takes its author's name, --of); a read-only UI; one project tag per ticket decides its lane; sync only by hand; a corpus nested deeper names itself, as churchix and scoala-ramna-theme do (2026-11-03); sprints, one active, the CLI starting the next on the owner's ask (2026-11-10); tags the one write a closed sprint's ticket or a Backlog ticket takes (2026-11-12); nothing on the board scrolls sideways, lanes stack below 1100 px (2026-11-13; one exception, the Rooms page's map, agreed 2026-12-22 and built 2026-12-26, whose decisions are in rooms.md). The CLI, the token, the VPS, Base UI and the house style are in decisions-engineering.md. Read before proposing to change any of these.
+updated: 2026-12-26
 ---
 
 # Decisions
@@ -180,6 +180,6 @@ sideways scroll is easy to miss on a phone, and each lane then repeats the colum
 narrow screen (it can't stay aligned with seven columns that are no longer there). The history line above is kept as
 it was written.
 
-**Revisited 2026-12-22**, the owner: the Rooms page ([rooms.md](rooms.md), not built) has a map that is dragged and
-zoomed inside its own box. The page around it still doesn't scroll sideways, and a list beside the map holds
-everything on it. Its other decisions are on that page.
+**Revisited 2026-12-22**, the owner: the Rooms page ([rooms.md](rooms.md), built 2026-12-26) has a map that is dragged
+and zoomed inside its own box. The page around it still doesn't scroll sideways, which the browser specs hold at 1280,
+390 and 360 px, and a list beside the map holds everything on it. Its other decisions are on that page.

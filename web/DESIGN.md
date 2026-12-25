@@ -60,6 +60,12 @@ columns are one status row that is the column header for every lane.
 - **Blocked by.** Older Done's patterns: one column, 880 px at most, a summary line ("18 blocked, waiting on 10
   conditions.") over raised groups, one per condition (the condition as an `h3` with its count); a row is the key, the
   title and the project at the right. The tab follows Sprints; its bottom bar icon is a slashed circle.
+- **Rooms.** The map in a 12 px band with a line edge on the page colour, 70% of the screen's height and 640 px at most.
+  Beside it, from 1100 px, a column of 360 px with two raised groups, "Working now" and "Projects"; the map stays in view
+  while the list scrolls. Below 1100 px the list is under the map. The streets and the lounge's plot are `well-edge`. A
+  label is a raised card over its room: the name in `small`, a line in `meta` for each run, `warn` for a stale one. The
+  map's controls are one raised group in its lower right corner, 44 px high. The art and its colours are in
+  [corpus/wiki/rooms.md](../corpus/wiki/rooms.md).
 - **Sprints.** Older Done's patterns: a lane-style band per sprint (a `Collapsible` heading) over its raised groups.
 - **Sign-in, account and the gate.** A raised card on the page, fields 36 px high (44 on a phone) with an `outline` edge, ink
   buttons; the account page's facts sit on a sunk well and the theme is a radio group of three buttons.
@@ -67,9 +73,12 @@ columns are one status row that is the column header for every lane.
 ## Rules this design keeps
 
 - The board only reads. Nothing is a control that writes; the theme switch writes to the device only.
-- Nothing ends in an ellipsis or a clamp, and nothing scrolls sideways.
+- Nothing ends in an ellipsis or a clamp, and nothing scrolls sideways. One exception: the Rooms page's map is dragged
+  and zoomed inside its own box. The page around it doesn't scroll sideways, and the list says all that the map says.
 - Status colour is for a status, never decoration. Ink is the primary.
-- Under reduced motion nothing runs: the only transition is the lane chevron's turn, and it is off.
+- Motion is the lane chevron's turn, and nothing else. One exception: inside the Rooms page's map a zoom glides to its
+  step, a drag runs on, and the characters will walk.
+- Under reduced motion nothing runs, in the map either: a zoom is there at once and a drag stops where it is let go.
 
 ## What was not drawn
 
