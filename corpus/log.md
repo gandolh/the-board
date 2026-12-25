@@ -875,3 +875,12 @@ keeping the lines its author broke. No difference on the screen, nothing to depl
 Only a comment's own paragraphs keep their line breaks. A quote and a list with blank lines join their hand-wrapped lines
 again, as the drawing of brief 51 says. Web-only deploy, the owner's.
 [Brief 54](briefs/done/54-quotes-and-lists-in-a-comment-look-as-they-did.md).
+
+## [2026-12-26] built, waits for the owner | Brief 39: one finished room, day and night
+
+The Rooms page's first room is drawn: game-engine's, with an arcade cabinet and the builder, who walks in, hammers,
+sleeps and leaves. The art is text grids in `web/src/rooms/art/`; `npm run bake:rooms` makes the day and the night sheet,
+8.3 KB together, and refuses art that breaks the rules in [rooms.md](wiki/rooms.md). The sample page is
+[design/rooms/](../design/rooms/README.md). The board itself doesn't change and nothing is deployed. The brief stays in
+`todo/` until the owner has judged the page on the phone and read the frame rate with "29 rooms" on.
+[Brief 39](briefs/todo/39-one-finished-room-day-and-night.md).

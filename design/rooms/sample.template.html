@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One room, day and night</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f0f0f4; --surface: #fdfdff; --line: #c9c8d4; --outline: #7a7990; --ink: #1a1a24; --muted: #575668;
+  --sheet: url("__DAY__");
+}
+:root[data-time="night"] {
+  color-scheme: dark;
+  --page: #141419; --surface: #2a2a35; --line: #40404c; --outline: #82819a; --ink: #e9e8f0; --muted: #a3a2b3;
+  --sheet: url("__NIGHT__");
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; background: var(--page); color: var(--ink);
+  font: 400 0.875rem/1.25rem system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font-size: 1.125rem; line-height: 1.5rem; font-weight: 700; }
+header p { margin: 0; color: var(--muted); flex: 1 1 16rem; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.group { display: flex; border: 1px solid var(--outline); border-radius: 8px; overflow: hidden; }
+button {
+  min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; background: var(--surface); color: var(--ink);
+  font: inherit; cursor: pointer; touch-action: manipulation;
+}
+.group span { align-self: center; padding: 0 12px; color: var(--muted); }
+.group * + button { border-left: 1px solid var(--outline); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+button[aria-pressed="true"]:focus-visible { outline-color: var(--page); }
+#map { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+#map.dragging { cursor: grabbing; }
+#zoom { position: absolute; right: 12px; bottom: 12px; }
+#rate { margin: 0; padding: 8px 16px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.room, .sprite, .figure { position: absolute; }
+.room { contain: layout style; }
+.sprite, .strip { background-image: var(--sheet); image-rendering: pixelated; }
+.figure { opacity: 0; pointer-events: none; }
+.frame { overflow: hidden; }
+.frame.turned { transform: scaleX(-1); }
+</style>
+</head>
+<body>
+<header>
+  <h1>One room, day and night</h1>
+  <p>Drag to move, pinch or scroll to zoom. The data is made up.</p>
+  <div class="controls">
+    <div class="group" role="group" aria-label="Light">
+      <button type="button" data-time="day">Day</button><button type="button" data-time="night">Night</button>
+    </div>
+    <div class="group" role="group" aria-label="The builder">
+      <span>Builder</span><button type="button" data-goal="away">Away</button><button type="button" data-goal="working">Working</button><button type="button" data-goal="asleep">Asleep</button>
+    </div>
+    <div class="group"><button type="button" id="many" aria-pressed="false">29 rooms</button></div>
+  </div>
+</header>
+<div id="map" role="img" aria-label="A pixel-art room with an arcade cabinet, where a builder in a hard hat works">
+  <div id="world"></div>
+  <div class="group" id="zoom" role="group" aria-label="Zoom">
+    <button type="button" data-zoom="-1" aria-label="Zoom out">&minus;</button><button type="button" data-zoom="1" aria-label="Zoom in">+</button><button type="button" data-zoom="0">Center</button>
+  </div>
+</div>
+<p id="rate">Measuring the frame rate</p>
+<script>
+"use strict";
+const { SHEET, FRAMES, ROOM, PLACES, STANDS_AT, POSES } = __DATA__;
+const root = document.documentElement;
+const map = document.getElementById("map");
+const world = document.getElementById("world");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Everything is measured in art pixels. --px is one art pixel in CSS pixels, a whole number of device pixels.
+const px = (n) => `calc(${n} * var(--px))`;
+const floor = ([column, row]) => [(column - row) * 16, (column + row) * 8].map(Math.round);
+
+function sprite(name, [column, row]) {
+  const { x, y, w, h, ax, ay } = FRAMES[name];
+  const [left, top] = floor([column, row]);
+  const el = document.createElement("div");
+  el.className = "sprite";
+  Object.assign(el.style, {
+    left: px(ROOM.ax + left - ax), top: px(ROOM.ay + top - ay), width: px(w), height: px(h),
+    backgroundSize: `${px(SHEET.w)} ${px(SHEET.h)}`, backgroundPosition: `${px(-x)} ${px(-y)}`,
+  });
+  return el;
+}
+
+const frameAt = (pose) => ({ transform: `translateX(${px(-32 * POSES.indexOf(pose))})` });
+/** Holds each pose for its time, in a loop. */
+function poses(strip, held, delay = 0) {
+  const duration = held.reduce((sum, [, ms]) => sum + ms, 0);
+  let offset = 0;
+  const frames = held.map(([pose, ms]) => {
+    const frame = { ...frameAt(pose), offset, easing: "step-end" };
+    offset += ms / duration;
+    return frame;
+  });
+  return strip.animate([...frames, { ...frameAt(held[0][0]), offset: 1 }], { duration, delay, iterations: Infinity });
+}
+const WALK = (way) => [1, 2, 3, 4].map((step) => [way + step, 120]);
+const HAMMER = [["work1", 380], ["work2", 180], ["work1", 320], ["work2", 180], ["stand", 800]];
+const SPEED = 1.8;
+
+/** The builder of one room. `at` is how far it is from the door along the way to the object, in tiles. */
+function figure(room, phase) {
+  const el = document.createElement("div");
+  const frame = document.createElement("div");
+  const strip = document.createElement("div");
+  el.className = "figure"; frame.className = "frame"; strip.className = "strip";
+  const [sx, sy] = STANDS_AT;
+  const first = FRAMES["brief-builder/stand"];
+  Object.assign(el.style, { left: px(ROOM.ax - sx), top: px(ROOM.ay - sy) });
+  Object.assign(frame.style, { width: px(32), height: px(32) });
+  Object.assign(strip.style, {
+    width: px(32 * POSES.length), height: px(32),
+    backgroundSize: `${px(SHEET.w)} ${px(SHEET.h)}`, backgroundPosition: `${px(-first.x)} ${px(-first.y)}`,
+  });
+  frame.append(strip); el.append(frame); room.append(el);
+
+  const way = [PLACES.door, PLACES.turn, PLACES.work];
+  const legs = [0, 1].map((i) => Math.abs(way[i + 1][0] - way[i][0]) + Math.abs(way[i + 1][1] - way[i][1]));
+  const end = legs[0] + legs[1];
+  const pointAt = (d) => {
+    const i = d <= legs[0] ? 0 : 1;
+    const t = (d - (i ? legs[0] : 0)) / legs[i];
+    return floor([0, 1].map((axis) => way[i][axis] + (way[i + 1][axis] - way[i][axis]) * t));
+  };
+  const spot = (d) => `translate(${pointAt(d).map(px).join(", ")})`;
+  let at = 0, turn = 0, moving = null, acting = null;
+
+  function act(held, turned, delay) {
+    acting?.cancel();
+    frame.classList.toggle("turned", turned);
+    strip.style.transform = frameAt(held[0][0]).transform;
+    acting = still.matches || held.length === 1 ? null : poses(strip, held, delay);
+  }
+  function arrive(goal) {
+    el.style.transform = spot(at);
+    el.style.opacity = goal === "away" ? 0 : 1;
+    if (goal === "working") act(HAMMER, true, phase);
+    else if (goal === "asleep") act([["asleep", 1]], true);
+    else acting?.cancel();
+  }
+  return async (goal) => {
+    const mine = ++turn;
+    if (moving) {
+      const { from, to, animation } = moving;
+      at = from + (to - from) * (animation.effect.getComputedTiming().progress ?? 0);
+      animation.cancel(); moving = null;
+    }
+    const target = goal === "away" ? 0 : end;
+    if (still.matches) { at = target; arrive(goal); return; }
+    el.style.opacity = 1;
+    if (at === 0 && target > 0) el.animate([{ opacity: 0 }, { opacity: 1 }], 260);
+    while (Math.abs(at - target) > 0.001) {
+      const inward = target > at;
+      const onFirst = inward ? at < legs[0] - 0.001 : at <= legs[0] + 0.001;
+      const to = onFirst ? (inward ? legs[0] : 0) : inward ? end : legs[0];
+      // From the door it comes toward the viewer, then turns away to the object. Both ways in look to the left.
+      act(WALK(onFirst === inward ? "toward" : "away"), inward, 0);
+      const rows = Math.max(1, Math.abs(pointAt(to)[1] - pointAt(at)[1]));
+      el.style.transform = spot(to);
+      const animation = el.animate([{ transform: spot(at) }, { transform: spot(to) }], {
+        duration: (Math.abs(to - at) / SPEED) * 1000, easing: `steps(${rows})`,
+      });
+      moving = { from: at, to, animation };
+      await animation.finished.catch(() => {});
+      if (mine !== turn) return;
+      moving = null; at = to;
+    }
+    if (goal === "away") await el.animate([{ opacity: 1 }, { opacity: 0 }], 220).finished;
+    if (mine === turn) arrive(goal);
+  };
+}
+
+const THINGS = [["prop/shelf", "shelf"], ["prop/rug", "rug"], ["prop/plant", "plant"], ["prop/crate", "crate"], ["object/game-engine", "object"], ["prop/lamp", "lamp"]];
+function room(left, top) {
+  const el = document.createElement("div");
+  el.className = "room";
+  Object.assign(el.style, { left: px(left), top: px(top), width: px(ROOM.w), height: px(ROOM.h) });
+  el.append(sprite("room/shell", [0, 0]), ...THINGS.map(([name, place]) => sprite(name, PLACES[place])));
+  return el;
+}
+
+let figures = [], size = [ROOM.w, ROOM.h], middle = [ROOM.w / 2, ROOM.h / 2], many = false, goal = "working";
+/** One room, or 29 in five rows that fit into each other, with a builder in 14 of them. */
+function fill() {
+  world.replaceChildren();
+  const spots = many
+    ? [5, 6, 7, 6, 5].flatMap((count, row) => Array.from({ length: count }, (_, i) => [(7 - count) * 104 + i * 208, row * 104]))
+    : [[0, 0]];
+  figures = [];
+  spots.forEach(([left, top], i) => {
+    const el = room(left, top);
+    world.append(el);
+    if (!many || i % 2 === 1) figures.push(figure(el, -i * 137));
+  });
+  size = many ? [7 * 208, 4 * 104 + ROOM.h] : [ROOM.w, ROOM.h];
+  middle = many ? [3 * 208 + ROOM.w / 2, 2 * 104 + ROOM.h / 2] : [ROOM.w / 2, ROOM.h / 2];
+  for (const send of figures) send(goal);
+}
+
+// The camera: the world's corner in CSS pixels, and how many device pixels one art pixel takes.
+let step = 1, x = 0, y = 0, pinch = 1;
+const artPixel = () => step / devicePixelRatio;
+function draw() {
+  const box = map.getBoundingClientRect();
+  const whole = (n, from) => Math.round((from + n) * devicePixelRatio) / devicePixelRatio - from;
+  world.style.transform = `translate3d(${whole(x, box.left)}px, ${whole(y, box.top)}px, 0) scale(${pinch})`;
+}
+function keepInside() {
+  const [w, h] = size.map((n) => n * artPixel() * pinch);
+  x = Math.min(map.clientWidth * 0.6, Math.max(map.clientWidth * 0.4 - w, x));
+  y = Math.min(map.clientHeight * 0.6, Math.max(map.clientHeight * 0.4 - h, y));
+}
+/** Moves to a whole number of device pixels per art pixel, with the point under (cx, cy) held where it is. */
+function settle(next, cx, cy) {
+  const before = artPixel() * pinch;
+  step = Math.min(16, Math.max(1, Math.round(next)));
+  pinch = 1;
+  world.style.setProperty("--px", `${artPixel()}px`);
+  x = cx - ((cx - x) / before) * artPixel();
+  y = cy - ((cy - y) / before) * artPixel();
+  keepInside(); draw();
+}
+function center() {
+  const fits = Math.min(map.clientWidth / ROOM.w, map.clientHeight / (ROOM.h + 8)) * devicePixelRatio;
+  settle(many ? Math.max(1, fits / 2) : Math.floor(fits), 0, 0);
+  [x, y] = [map.clientWidth / 2 - middle[0] * artPixel(), map.clientHeight / 2 - middle[1] * artPixel()];
+  draw();
+}
+
+const fingers = new Map();
+const spread = () => {
+  const [a, b] = [...fingers.values()];
+  return { distance: Math.hypot(a[0] - b[0], a[1] - b[1]), cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 };
+};
+const inMap = (event) => {
+  const box = map.getBoundingClientRect();
+  return [event.clientX - box.left, event.clientY - box.top];
+};
+map.addEventListener("pointerdown", (event) => {
+  if (event.target.closest("button")) return;
+  map.setPointerCapture(event.pointerId);
+  fingers.set(event.pointerId, inMap(event));
+  map.classList.add("dragging");
+});
+map.addEventListener("pointermove", (event) => {
+  if (!fingers.has(event.pointerId)) return;
+  const was = fingers.size === 2 ? spread() : null;
+  const [ox, oy] = fingers.get(event.pointerId);
+  const now = inMap(event);
+  fingers.set(event.pointerId, now);
+  if (was) {
+    const { distance, cx, cy } = spread();
+    const wanted = Math.min(16, Math.max(1, (step * pinch * distance) / was.distance)) / step;
+    x = cx - (was.cx - x) * (wanted / pinch);
+    y = cy - (was.cy - y) * (wanted / pinch);
+    pinch = wanted;
+  } else if (fingers.size === 1) {
+    x += now[0] - ox; y += now[1] - oy;
+  }
+  keepInside(); draw();
+});
+function lift(event) {
+  if (!fingers.has(event.pointerId)) return;
+  if (fingers.size === 2) {
+    const { cx, cy } = spread();
+    settle(step * pinch, cx, cy);
+  }
+  fingers.delete(event.pointerId);
+  map.classList.toggle("dragging", fingers.size > 0);
+}
+for (const end of ["pointerup", "pointercancel"]) map.addEventListener(end, lift);
+let wheeled = 0;
+map.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  wheeled += event.deltaY;
+  if (Math.abs(wheeled) < 60) return;
+  settle(step - Math.sign(wheeled), ...inMap(event));
+  wheeled = 0;
+}, { passive: false });
+
+const press = (buttons, chosen) => buttons.forEach((button) => button.setAttribute("aria-pressed", button === chosen));
+const lights = [...document.querySelectorAll("button[data-time]")];
+const goals = [...document.querySelectorAll("button[data-goal]")];
+function light(time) {
+  root.dataset.time = time;
+  press(lights, lights.find((button) => button.dataset.time === time));
+}
+for (const button of lights) button.addEventListener("click", () => light(button.dataset.time));
+for (const button of goals) button.addEventListener("click", () => {
+  goal = button.dataset.goal;
+  press(goals, button);
+  for (const send of figures) send(goal);
+});
+document.getElementById("many").addEventListener("click", (event) => {
+  many = !many;
+  event.currentTarget.setAttribute("aria-pressed", many);
+  fill(); center(); slowest = Infinity;
+});
+for (const button of document.querySelectorAll("button[data-zoom]")) button.addEventListener("click", () => {
+  const by = Number(button.dataset.zoom);
+  if (by === 0) center();
+  else settle(step + by, map.clientWidth / 2, map.clientHeight / 2);
+});
+
+function watchRatio() {
+  matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener("change", () => { center(); watchRatio(); }, { once: true });
+}
+new ResizeObserver(center).observe(map);
+
+// Frames per second over half a second, and the slowest half second while a finger moves the map.
+let since = 0, count = 0, dragged = true, slowest = Infinity;
+const rate = document.getElementById("rate");
+function tick(now) {
+  if (!since || now - since > 2000) { since = now; count = 0; dragged = true; }
+  else count += 1;
+  dragged &&= fingers.size > 0;
+  if (now - since >= 500) {
+    const fps = Math.round((count * 1000) / (now - since));
+    if (dragged) slowest = Math.min(slowest, fps);
+    rate.textContent = `${fps} frames a second` + (slowest < Infinity ? `, ${slowest} at the slowest while you dragged` : "");
+    since = now; count = 0; dragged = true;
+  }
+  requestAnimationFrame(tick);
+}
+
+light(matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day");
+press(goals, goals.find((button) => button.dataset.goal === goal));
+fill(); center(); watchRatio(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

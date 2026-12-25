@@ -1,12 +1,12 @@
 ---
-summary: The Rooms page as agreed in the grill of 2026-12-22, not built yet (briefs 39 to 44) - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), and the seven owner decisions with what was rejected and why. Read before changing anything about the page. The research behind it is research-agent-rooms.md.
-updated: 2026-12-22
+summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); one sample room is drawn (brief 39, 2026-12-26) and waits for the owner's yes, the page isn't built - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, and how the art is made: the sizes, the palette, the grids and the bake. Read before changing anything about the page. The research behind it is research-agent-rooms.md.
+updated: 2026-12-26
 ---
 
 # The Rooms page
 
-Agreed with the owner on 2026-12-22, not built. The briefs are
-[39](../briefs/todo/39-one-finished-room-day-and-night.md),
+Agreed with the owner on 2026-12-22. One room is drawn as a sample ([39](../briefs/todo/39-one-finished-room-day-and-night.md),
+2026-12-26) and waits for the owner's yes. The page isn't built. The other briefs are
 [40](../briefs/todo/40-the-rooms-page-a-map-of-every-project.md),
 [41](../briefs/todo/41-the-lounge-and-the-first-two-characters.md),
 [42](../briefs/todo/42-visits-an-agent-on-a-ticket-without-a-run.md),
@@ -71,6 +71,30 @@ The controller's calls, reported to the owner the same day:
   (86 KB), whose extra is a minimap this page doesn't need.
 - **The tab is on the desktop header; the phone gets an icon in the header**, because the bottom bar holds five items
   at 360 px.
+
+## The art, as drawn for the sample room
+
+The source is text grids in [web/src/rooms/art/](../../web/src/rooms/art/), one character per art pixel.
+`npm run bake:rooms` writes `day.png`, `night.png` and `frames.ts` from them; commit all three. A test compares the
+sheets with the grids pixel by pixel, so it fails when somebody changes a grid and doesn't bake.
+
+- **Sizes.** A floor tile is 32x16. A room is 6x6 tiles and its picture 200x145, with the floor's back corner at
+  100,43. The walls are 40 high, with a cut edge of 3 on top. A figure stands 28 high in a 32x32 frame, on row 29. An
+  object is at most 48 high; the cabinet is 32x47 on one tile.
+- **One picture for the shell.** Floor, walls, window, doorway and the two patches of light are baked together. Rug,
+  shelf, plant, lamp, crate and object are pictures of their own. `PLACES` in `room.ts` says where they stand, in tiles.
+- **Two sheets with the same pixels.** Only the colours differ. A colour can look like the floor by day and like
+  lamplight at night (`o`, `O`, `e`), so the lamp's light needs no picture of its own.
+- **The palette is full**: 32 of 32 colours. Another skin or hair colour takes an existing wood or skin tone, or
+  replaces a colour.
+- **A look over a body.** The body's digits are slots for clothes, and head, hat and the thing in the hand are layers
+  (`body.ts`, `builder.ts`). All figures look to the right, and the page turns them round for the left. A new character
+  is one look.
+- **What the bake refuses**: more than 32 colours, a strong red, amber or green outside a lamp, a window or a screen, an
+  unknown colour, a pixel that stands alone and isn't marked, and a character's frame on another floor row or of
+  another height. A step may be one pixel lower, and a pose marked `low` sits.
+- **On the page** an art pixel is a whole number of device pixels, and things stand on whole art pixels. The sample,
+  [design/rooms/](../../design/rooms/README.md), shows how to do both, the walk and the hammering.
 
 ## What it changes elsewhere
 

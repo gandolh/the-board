@@ -89,3 +89,20 @@ All settled. None of them is open.
 - Settled 2026-12-22 (owner): angled pixel rooms; day and night follow the board's theme; each agent does its own job
   on the project's object; one finished room is approved before the rest is drawn. Tile sizes, the palette and the
   sample page are the controller's calls.
+
+## Outcome so far
+
+Built 2026-12-26, in the commit whose subject ends in "(brief 39)". The ticket is at Ready for test with the three
+questions of step 7. Still open: publishing `design/rooms/sample.html` as a private page (step 6, the controller), the
+owner's verdict and the frame rate on the phone.
+
+- **Drawn:** the room by day and by night with every shared part, the arcade cabinet, and the builder's twelve frames as
+  layers over one body. The two sheets are 8,328 bytes together, and a second bake changes no file.
+- **pixel-draw** drew the plant and the crate, each from its first run. Everything else was drafted with throwaway
+  scripts and is kept as grids: the figure by hand, the room, cabinet, rug, lamp and shelf from their geometry.
+- **The window at night** is lit by the moon, not by a lamp, since the room is seen from inside.
+- **"One height" has two exceptions**, both in the check: a walking body is one pixel lower on each contact, and the
+  sleeping builder sits, which its pose marks as `low`.
+- **The palette has no colour left** for brief 41's skin and hair; [rooms.md](../../wiki/rooms.md) says what to do.
+- **More than asked:** the page can also send the builder to sleep, so that frame is judged too, and it has zoom buttons
+  for whoever can't pinch.

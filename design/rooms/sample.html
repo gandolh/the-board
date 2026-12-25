@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One room, day and night</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f0f0f4; --surface: #fdfdff; --line: #c9c8d4; --outline: #7a7990; --ink: #1a1a24; --muted: #575668;
+  --sheet: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAACyCAMAAAB83OifAAAAY1BMVEUAAAAsJzgsJzjc2OLGwtLGwtLz7+jStJa3l3rs1bTStJbStJawh2OMZ0lkSDawj6mLaop3h7VWZJo6QnDmvZvFlXrz6MLWwo/DxtSChpuTqYtkfWzv4sjT5vCy0OKPprhGUGuUnkXsAAAAIXRSTlMA/zj///////////////////////////////////////9/a53VAAAPb0lEQVR42u2di3ajOAyGUS9JOoUk4E5TOtm27/+Ue3zDF2zLGAwkxWfO7nSMwPyfLMuCpEWxta1tTTagbbNPPPnYqxcA77SFToKM8I7tVSfINvjqmP7v7+8Xeo4LJN3hGuzpCS457LXBwQdtbQsDRx+jvzjFJUWheez9CnNxWff09sbgXADw0Y8HgBwwj71fYRTAGHtjcLSVVgiaCMDlwv5zSXHReexRAS+XcQDc9vbgoISBo48AcNEaDCc0i31A4az2dmcfAHb12BzMucDHXeOu7a3OHgDrgOBAvACOf9/egP6BJELL24uWw94anAOAcYA7U8IA/MUECCs0g31QYRzACHtrcA4AfyMAIJMC/r7xBmmEstsjCov+v95twBh7c3DQH6RxgMiTrEwJ26oxgfz3jyqU3z6sMADvzWJvDA7q+g3Co3fMkYiNJrJ0IArltw8rnNXeWGLrugZkgXEmqshGs67f39sAIuQGF7enptS+r854ezW4unbqr/XXYqs2dKNZIwIgAuW3RwTW+muY2F4N7lLT1oCvv+bNsUagG016Wn4NSBEoxr4eYY8LDKIfGucB0r72AQjYq8FRAk0D/sHXTdM0dT/Q4htF7RyZ+uu6jgLgsX9HBK6RfugANN4LRABw7tPMfleYA3SjSM/RstaAp1sKVMNg+6Kg98VmkXeGINfHADStaOBc56XA4AMQsNcGh4kXykAA2B/PAW9vkqF7+PIKbeu8AcSeukDDo6N7kOj1604fj8BvElABoRO45Q/ba4MDRLzUJJzNEe7gTg9llxAh2n2OsD0Pwk3TvL2B5yYirk8PuHgTRRFfwe9gfAr47j9g3w0OICzeiG0WnYSsEZ8+3QghwV7eIYB/I8LN8et7zAm/vj/Nx+yJ317cWxMeu78/YpuCC0hIxCAIIRDuJkkA2PVJUGHRjw2PJABAbbF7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");
+}
+:root[data-time="night"] {
+  color-scheme: dark;
+  --page: #141419; --surface: #2a2a35; --line: #40404c; --outline: #82819a; --ink: #e9e8f0; --muted: #a3a2b3;
+  --sheet: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAYAAAACyCAMAAAB83OifAAAAY1BMVEUAAAAQDxkIBxJFQ1w3NUx1YFqKh55LQlQ6M0ZqaJCHZ1NlUVJrU1BPPkI1KzNqVHBMPFhSXIg7RHAnLU6wjX6KambLvZeajHKNkKhaXXVWal46S0j/35iTs+xti9CP8OovjqZVu2yTAAAAIXRSTlMA/2b////////////////////////////////////////PYhxpAAAPb0lEQVR42u2di3ajOAyGUS9JOoUk4E5TOtm27/+Ue3zDF2zLGAwkxWfO7nSMwPyfLMuCpEWxta1tTTagbbNPPPnYqxcA77SFToKM8I7tVSfINvjqmP7v7+8Xeo4LJN3hGuzpCS457LXBwQdtbQsDRx+jvzjFJUWheez9CnNxWff09sbgXADw0Y8HgBwwj71fYRTAGHtjcLSVVgiaCMDlwv5zSXHReexRAS+XcQDc9vbgoISBo48AcNEaDCc0i31A4az2dmcfAHb12BzMucDHXeOu7a3OHgDrgOBAvACOf9/egP6BJELL24uWw94anAOAcYA7U8IA/MUECCs0g31QYRzACHtrcA4AfyMAIJMC/r7xBmmEstsjCov+v95twBh7c3DQH6RxgMiTrEwJ26oxgfz3jyqU3z6sMADvzWJvDA7q+g3Co3fMkYiNJrJ0IArltw8rnNXeWGLrugZkgXEmqshGs67f39sAIuQGF7enptS+r854ezW4unbqr/XXYqs2dKNZIwIgAuW3RwTW+muY2F4N7lLT1oCvv+bNsUagG016Wn4NSBEoxr4eYY8LDKIfGucB0r72AQjYq8FRAk0D/sHXTdM0dT/Q4htF7RyZ+uu6jgLgsX9HBK6RfugANN4LRABw7tPMfleYA3SjSM/RstaAp1sKVMNg+6Kg98VmkXeGINfHADStaOBc56XA4AMQsNcGh4kXykAA2B/PAW9vkqF7+PIKbeu8AcSeukDDo6N7kOj1604fj8BvElABoRO45Q/ba4MDRLzUJJzNEe7gTg9llxAh2n2OsD0Pwk3TvL2B5yYirk8PuHgTRRFfwe9gfAr47j9g3w0OICzeiG0WnYSsEZ8+3QghwV7eIYB/I8LN8et7zAm/vj/Nx+yJ317cWxMeu78/YpuCC0hIxCAIIRDuJkkA2PVJUGHRjw2PJABAbbF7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");
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  display: flex; flex-direction: column; background: var(--page); color: var(--ink);
+  font: 400 0.875rem/1.25rem system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+h1 { margin: 0; font-size: 1.125rem; line-height: 1.5rem; font-weight: 700; }
+header p { margin: 0; color: var(--muted); flex: 1 1 16rem; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.group { display: flex; border: 1px solid var(--outline); border-radius: 8px; overflow: hidden; }
+button {
+  min-height: 44px; min-width: 44px; padding: 0 12px; border: 0; background: var(--surface); color: var(--ink);
+  font: inherit; cursor: pointer; touch-action: manipulation;
+}
+.group span { align-self: center; padding: 0 12px; color: var(--muted); }
+.group * + button { border-left: 1px solid var(--outline); }
+button[aria-pressed="true"] { background: var(--ink); color: var(--page); }
+button:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
+button[aria-pressed="true"]:focus-visible { outline-color: var(--page); }
+#map { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+#map.dragging { cursor: grabbing; }
+#zoom { position: absolute; right: 12px; bottom: 12px; }
+#rate { margin: 0; padding: 8px 16px; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+#world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.room, .sprite, .figure { position: absolute; }
+.room { contain: layout style; }
+.sprite, .strip { background-image: var(--sheet); image-rendering: pixelated; }
+.figure { opacity: 0; pointer-events: none; }
+.frame { overflow: hidden; }
+.frame.turned { transform: scaleX(-1); }
+</style>
+</head>
+<body>
+<header>
+  <h1>One room, day and night</h1>
+  <p>Drag to move, pinch or scroll to zoom. The data is made up.</p>
+  <div class="controls">
+    <div class="group" role="group" aria-label="Light">
+      <button type="button" data-time="day">Day</button><button type="button" data-time="night">Night</button>
+    </div>
+    <div class="group" role="group" aria-label="The builder">
+      <span>Builder</span><button type="button" data-goal="away">Away</button><button type="button" data-goal="working">Working</button><button type="button" data-goal="asleep">Asleep</button>
+    </div>
+    <div class="group"><button type="button" id="many" aria-pressed="false">29 rooms</button></div>
+  </div>
+</header>
+<div id="map" role="img" aria-label="A pixel-art room with an arcade cabinet, where a builder in a hard hat works">
+  <div id="world"></div>
+  <div class="group" id="zoom" role="group" aria-label="Zoom">
+    <button type="button" data-zoom="-1" aria-label="Zoom out">&minus;</button><button type="button" data-zoom="1" aria-label="Zoom in">+</button><button type="button" data-zoom="0">Center</button>
+  </div>
+</div>
+<p id="rate">Measuring the frame rate</p>
+<script>
+"use strict";
+const { SHEET, FRAMES, ROOM, PLACES, STANDS_AT, POSES } = {"SHEET":{"w":384,"h":178},"FRAMES":{"brief-builder/stand":{"x":0,"y":0,"w":32,"h":32,"ax":16,"ay":29},"brief-builder/toward1":{"x":32,"y":0,"w":32,"h":32,"ax":16,"ay":29},"brief-builder/toward2":{"x":64,"y":0,"w":32,"h":32,"ax":16,"ay":29},"brief-builder/toward3":{"x":96,"y":0,"w":32,"h":32,"ax":16,"ay":29},"brief-builder/toward4":{"x":128,"y":0,"w":32,"h":32,"ax":16,"ay":29},"brief-builder/away1":{"x":160,"y":0,"w":32,"h":32,"ax":16,"ay":29},"brief-builder/away2":{"x":192,"y":0,"w":32,"h":32,"ax":16,"ay":29},"brief-builder/away3":{"x":224,"y":0,"w":32,"h":32,"ax":16,"ay":29},"brief-builder/away4":{"x":256,"y":0,"w":32,"h":32,"ax":16,"ay":29},"brief-builder/work1":{"x":288,"y":0,"w":32,"h":32,"ax":16,"ay":29},"brief-builder/work2":{"x":320,"y":0,"w":32,"h":32,"ax":16,"ay":29},"brief-builder/asleep":{"x":352,"y":0,"w":32,"h":32,"ax":16,"ay":29},"room/shell":{"x":0,"y":33,"w":200,"h":145,"ax":100,"ay":43},"prop/rug":{"x":201,"y":33,"w":95,"h":48,"ax":41,"ay":0},"object/game-engine":{"x":297,"y":33,"w":32,"h":47,"ax":17,"ay":40},"prop/lamp":{"x":330,"y":33,"w":20,"h":42,"ax":10,"ay":39},"prop/plant":{"x":351,"y":33,"w":22,"h":30,"ax":10,"ay":29},"prop/crate":{"x":351,"y":64,"w":28,"h":28,"ax":14,"ay":20},"prop/shelf":{"x":297,"y":81,"w":30,"h":28,"ax":0,"ay":34}},"ROOM":{"x":0,"y":33,"w":200,"h":145,"ax":100,"ay":43},"PLACES":{"shelf":[1.75,0],"rug":[1.5,2.3],"crate":[3.5,0.62],"plant":[0.55,1.55],"lamp":[0.75,5],"object":[2.5,2.2],"work":[4,2.5],"door":[4.87,0],"turn":[4.87,2.5]},"STANDS_AT":[16,29],"POSES":["stand","toward1","toward2","toward3","toward4","away1","away2","away3","away4","work1","work2","asleep"]};
+const root = document.documentElement;
+const map = document.getElementById("map");
+const world = document.getElementById("world");
+const still = matchMedia("(prefers-reduced-motion: reduce)");
+
+// Everything is measured in art pixels. --px is one art pixel in CSS pixels, a whole number of device pixels.
+const px = (n) => `calc(${n} * var(--px))`;
+const floor = ([column, row]) => [(column - row) * 16, (column + row) * 8].map(Math.round);
+
+function sprite(name, [column, row]) {
+  const { x, y, w, h, ax, ay } = FRAMES[name];
+  const [left, top] = floor([column, row]);
+  const el = document.createElement("div");
+  el.className = "sprite";
+  Object.assign(el.style, {
+    left: px(ROOM.ax + left - ax), top: px(ROOM.ay + top - ay), width: px(w), height: px(h),
+    backgroundSize: `${px(SHEET.w)} ${px(SHEET.h)}`, backgroundPosition: `${px(-x)} ${px(-y)}`,
+  });
+  return el;
+}
+
+const frameAt = (pose) => ({ transform: `translateX(${px(-32 * POSES.indexOf(pose))})` });
+/** Holds each pose for its time, in a loop. */
+function poses(strip, held, delay = 0) {
+  const duration = held.reduce((sum, [, ms]) => sum + ms, 0);
+  let offset = 0;
+  const frames = held.map(([pose, ms]) => {
+    const frame = { ...frameAt(pose), offset, easing: "step-end" };
+    offset += ms / duration;
+    return frame;
+  });
+  return strip.animate([...frames, { ...frameAt(held[0][0]), offset: 1 }], { duration, delay, iterations: Infinity });
+}
+const WALK = (way) => [1, 2, 3, 4].map((step) => [way + step, 120]);
+const HAMMER = [["work1", 380], ["work2", 180], ["work1", 320], ["work2", 180], ["stand", 800]];
+const SPEED = 1.8;
+
+/** The builder of one room. `at` is how far it is from the door along the way to the object, in tiles. */
+function figure(room, phase) {
+  const el = document.createElement("div");
+  const frame = document.createElement("div");
+  const strip = document.createElement("div");
+  el.className = "figure"; frame.className = "frame"; strip.className = "strip";
+  const [sx, sy] = STANDS_AT;
+  const first = FRAMES["brief-builder/stand"];
+  Object.assign(el.style, { left: px(ROOM.ax - sx), top: px(ROOM.ay - sy) });
+  Object.assign(frame.style, { width: px(32), height: px(32) });
+  Object.assign(strip.style, {
+    width: px(32 * POSES.length), height: px(32),
+    backgroundSize: `${px(SHEET.w)} ${px(SHEET.h)}`, backgroundPosition: `${px(-first.x)} ${px(-first.y)}`,
+  });
+  frame.append(strip); el.append(frame); room.append(el);
+
+  const way = [PLACES.door, PLACES.turn, PLACES.work];
+  const legs = [0, 1].map((i) => Math.abs(way[i + 1][0] - way[i][0]) + Math.abs(way[i + 1][1] - way[i][1]));
+  const end = legs[0] + legs[1];
+  const pointAt = (d) => {
+    const i = d <= legs[0] ? 0 : 1;
+    const t = (d - (i ? legs[0] : 0)) / legs[i];
+    return floor([0, 1].map((axis) => way[i][axis] + (way[i + 1][axis] - way[i][axis]) * t));
+  };
+  const spot = (d) => `translate(${pointAt(d).map(px).join(", ")})`;
+  let at = 0, turn = 0, moving = null, acting = null;
+
+  function act(held, turned, delay) {
+    acting?.cancel();
+    frame.classList.toggle("turned", turned);
+    strip.style.transform = frameAt(held[0][0]).transform;
+    acting = still.matches || held.length === 1 ? null : poses(strip, held, delay);
+  }
+  function arrive(goal) {
+    el.style.transform = spot(at);
+    el.style.opacity = goal === "away" ? 0 : 1;
+    if (goal === "working") act(HAMMER, true, phase);
+    else if (goal === "asleep") act([["asleep", 1]], true);
+    else acting?.cancel();
+  }
+  return async (goal) => {
+    const mine = ++turn;
+    if (moving) {
+      const { from, to, animation } = moving;
+      at = from + (to - from) * (animation.effect.getComputedTiming().progress ?? 0);
+      animation.cancel(); moving = null;
+    }
+    const target = goal === "away" ? 0 : end;
+    if (still.matches) { at = target; arrive(goal); return; }
+    el.style.opacity = 1;
+    if (at === 0 && target > 0) el.animate([{ opacity: 0 }, { opacity: 1 }], 260);
+    while (Math.abs(at - target) > 0.001) {
+      const inward = target > at;
+      const onFirst = inward ? at < legs[0] - 0.001 : at <= legs[0] + 0.001;
+      const to = onFirst ? (inward ? legs[0] : 0) : inward ? end : legs[0];
+      // From the door it comes toward the viewer, then turns away to the object. Both ways in look to the left.
+      act(WALK(onFirst === inward ? "toward" : "away"), inward, 0);
+      const rows = Math.max(1, Math.abs(pointAt(to)[1] - pointAt(at)[1]));
+      el.style.transform = spot(to);
+      const animation = el.animate([{ transform: spot(at) }, { transform: spot(to) }], {
+        duration: (Math.abs(to - at) / SPEED) * 1000, easing: `steps(${rows})`,
+      });
+      moving = { from: at, to, animation };
+      await animation.finished.catch(() => {});
+      if (mine !== turn) return;
+      moving = null; at = to;
+    }
+    if (goal === "away") await el.animate([{ opacity: 1 }, { opacity: 0 }], 220).finished;
+    if (mine === turn) arrive(goal);
+  };
+}
+
+const THINGS = [["prop/shelf", "shelf"], ["prop/rug", "rug"], ["prop/plant", "plant"], ["prop/crate", "crate"], ["object/game-engine", "object"], ["prop/lamp", "lamp"]];
+function room(left, top) {
+  const el = document.createElement("div");
+  el.className = "room";
+  Object.assign(el.style, { left: px(left), top: px(top), width: px(ROOM.w), height: px(ROOM.h) });
+  el.append(sprite("room/shell", [0, 0]), ...THINGS.map(([name, place]) => sprite(name, PLACES[place])));
+  return el;
+}
+
+let figures = [], size = [ROOM.w, ROOM.h], middle = [ROOM.w / 2, ROOM.h / 2], many = false, goal = "working";
+/** One room, or 29 in five rows that fit into each other, with a builder in 14 of them. */
+function fill() {
+  world.replaceChildren();
+  const spots = many
+    ? [5, 6, 7, 6, 5].flatMap((count, row) => Array.from({ length: count }, (_, i) => [(7 - count) * 104 + i * 208, row * 104]))
+    : [[0, 0]];
+  figures = [];
+  spots.forEach(([left, top], i) => {
+    const el = room(left, top);
+    world.append(el);
+    if (!many || i % 2 === 1) figures.push(figure(el, -i * 137));
+  });
+  size = many ? [7 * 208, 4 * 104 + ROOM.h] : [ROOM.w, ROOM.h];
+  middle = many ? [3 * 208 + ROOM.w / 2, 2 * 104 + ROOM.h / 2] : [ROOM.w / 2, ROOM.h / 2];
+  for (const send of figures) send(goal);
+}
+
+// The camera: the world's corner in CSS pixels, and how many device pixels one art pixel takes.
+let step = 1, x = 0, y = 0, pinch = 1;
+const artPixel = () => step / devicePixelRatio;
+function draw() {
+  const box = map.getBoundingClientRect();
+  const whole = (n, from) => Math.round((from + n) * devicePixelRatio) / devicePixelRatio - from;
+  world.style.transform = `translate3d(${whole(x, box.left)}px, ${whole(y, box.top)}px, 0) scale(${pinch})`;
+}
+function keepInside() {
+  const [w, h] = size.map((n) => n * artPixel() * pinch);
+  x = Math.min(map.clientWidth * 0.6, Math.max(map.clientWidth * 0.4 - w, x));
+  y = Math.min(map.clientHeight * 0.6, Math.max(map.clientHeight * 0.4 - h, y));
+}
+/** Moves to a whole number of device pixels per art pixel, with the point under (cx, cy) held where it is. */
+function settle(next, cx, cy) {
+  const before = artPixel() * pinch;
+  step = Math.min(16, Math.max(1, Math.round(next)));
+  pinch = 1;
+  world.style.setProperty("--px", `${artPixel()}px`);
+  x = cx - ((cx - x) / before) * artPixel();
+  y = cy - ((cy - y) / before) * artPixel();
+  keepInside(); draw();
+}
+function center() {
+  const fits = Math.min(map.clientWidth / ROOM.w, map.clientHeight / (ROOM.h + 8)) * devicePixelRatio;
+  settle(many ? Math.max(1, fits / 2) : Math.floor(fits), 0, 0);
+  [x, y] = [map.clientWidth / 2 - middle[0] * artPixel(), map.clientHeight / 2 - middle[1] * artPixel()];
+  draw();
+}
+
+const fingers = new Map();
+const spread = () => {
+  const [a, b] = [...fingers.values()];
+  return { distance: Math.hypot(a[0] - b[0], a[1] - b[1]), cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2 };
+};
+const inMap = (event) => {
+  const box = map.getBoundingClientRect();
+  return [event.clientX - box.left, event.clientY - box.top];
+};
+map.addEventListener("pointerdown", (event) => {
+  if (event.target.closest("button")) return;
+  map.setPointerCapture(event.pointerId);
+  fingers.set(event.pointerId, inMap(event));
+  map.classList.add("dragging");
+});
+map.addEventListener("pointermove", (event) => {
+  if (!fingers.has(event.pointerId)) return;
+  const was = fingers.size === 2 ? spread() : null;
+  const [ox, oy] = fingers.get(event.pointerId);
+  const now = inMap(event);
+  fingers.set(event.pointerId, now);
+  if (was) {
+    const { distance, cx, cy } = spread();
+    const wanted = Math.min(16, Math.max(1, (step * pinch * distance) / was.distance)) / step;
+    x = cx - (was.cx - x) * (wanted / pinch);
+    y = cy - (was.cy - y) * (wanted / pinch);
+    pinch = wanted;
+  } else if (fingers.size === 1) {
+    x += now[0] - ox; y += now[1] - oy;
+  }
+  keepInside(); draw();
+});
+function lift(event) {
+  if (!fingers.has(event.pointerId)) return;
+  if (fingers.size === 2) {
+    const { cx, cy } = spread();
+    settle(step * pinch, cx, cy);
+  }
+  fingers.delete(event.pointerId);
+  map.classList.toggle("dragging", fingers.size > 0);
+}
+for (const end of ["pointerup", "pointercancel"]) map.addEventListener(end, lift);
+let wheeled = 0;
+map.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  wheeled += event.deltaY;
+  if (Math.abs(wheeled) < 60) return;
+  settle(step - Math.sign(wheeled), ...inMap(event));
+  wheeled = 0;
+}, { passive: false });
+
+const press = (buttons, chosen) => buttons.forEach((button) => button.setAttribute("aria-pressed", button === chosen));
+const lights = [...document.querySelectorAll("button[data-time]")];
+const goals = [...document.querySelectorAll("button[data-goal]")];
+function light(time) {
+  root.dataset.time = time;
+  press(lights, lights.find((button) => button.dataset.time === time));
+}
+for (const button of lights) button.addEventListener("click", () => light(button.dataset.time));
+for (const button of goals) button.addEventListener("click", () => {
+  goal = button.dataset.goal;
+  press(goals, button);
+  for (const send of figures) send(goal);
+});
+document.getElementById("many").addEventListener("click", (event) => {
+  many = !many;
+  event.currentTarget.setAttribute("aria-pressed", many);
+  fill(); center(); slowest = Infinity;
+});
+for (const button of document.querySelectorAll("button[data-zoom]")) button.addEventListener("click", () => {
+  const by = Number(button.dataset.zoom);
+  if (by === 0) center();
+  else settle(step + by, map.clientWidth / 2, map.clientHeight / 2);
+});
+
+function watchRatio() {
+  matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener("change", () => { center(); watchRatio(); }, { once: true });
+}
+new ResizeObserver(center).observe(map);
+
+// Frames per second over half a second, and the slowest half second while a finger moves the map.
+let since = 0, count = 0, dragged = true, slowest = Infinity;
+const rate = document.getElementById("rate");
+function tick(now) {
+  if (!since || now - since > 2000) { since = now; count = 0; dragged = true; }
+  else count += 1;
+  dragged &&= fingers.size > 0;
+  if (now - since >= 500) {
+    const fps = Math.round((count * 1000) / (now - since));
+    if (dragged) slowest = Math.min(slowest, fps);
+    rate.textContent = `${fps} frames a second` + (slowest < Infinity ? `, ${slowest} at the slowest while you dragged` : "");
+    since = now; count = 0; dragged = true;
+  }
+  requestAnimationFrame(tick);
+}
+
+light(matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day");
+press(goals, goals.find((button) => button.dataset.goal === goal));
+fill(); center(); watchRatio(); requestAnimationFrame(tick);
+</script>
+</body>
+</html>

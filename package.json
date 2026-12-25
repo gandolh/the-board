@@ -28,6 +28,7 @@
     "check": "node vendor/house-style/bin/check.mjs typecheck lint format:check check:contrast check:conventions test",
     "check:fast": "npm run typecheck && node vendor/house-style/bin/check-fast.mjs",
     "check:conventions": "knip && depcruise server/src web/src shared/src cli/src --cache node_modules/.cache/dependency-cruiser && node vendor/house-style/bin/check-base-ui.mjs && node vendor/house-style/bin/check-structure.mjs && node vendor/house-style/bin/check-models.mjs",
+    "bake:rooms": "node scripts/bake-rooms.mjs",
     "check:contrast": "node scripts/check-contrast.mjs",
     "test:e2e": "npm run test:e2e -w @brief-board/web"
   },
