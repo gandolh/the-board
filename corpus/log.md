@@ -843,3 +843,10 @@ code before it became a brief. Nothing was built.
   drawing of brief 51 says.
 - [Brief 55](briefs/todo/55-housekeeping-two-full-wiki-pages-get-room.md), Housekeeping: two full wiki pages get room:
   the server has its own wiki page and so do the briefs built before December, and the two full pages have room again.
+
+## [2026-12-25] maintenance | ward-auth 1.4.0
+
+`server/vendor/ward/` and `web/vendor/ward/` hold ward-auth 1.4.0, byte for byte the libraries repository's copy. No
+code of the board changed. The guard keeps its own `guardedPath`, which answers 401 for an unknown API path also when
+the page is served at `/` ([sign-in.md](wiki/sign-in.md)). A session answer that isn't JSON, such as a proxy's own page,
+shows "brief-board can't be reached" with Try again. It deploys with the next change.
