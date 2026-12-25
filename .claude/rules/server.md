@@ -7,7 +7,7 @@ paths:
 # The API (`server/src`, `shared/src`)
 
 - Read the `code-structure` skill before you add or move a route, a plugin or
-  a module, and [corpus/wiki/architecture.md](../../corpus/wiki/architecture.md)
+  a module, and [corpus/wiki/server.md](../../corpus/wiki/server.md)
   and [corpus/wiki/sync.md](../../corpus/wiki/sync.md).
 - The contract is `shared/src/api.ts`. The server sends nothing beyond it.
 - The error body is `{ code, message, allowed? }`, flat. The CLI and the board

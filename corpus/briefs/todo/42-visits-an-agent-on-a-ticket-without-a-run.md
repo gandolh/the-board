@@ -61,7 +61,7 @@ All settled. None of them is open.
 - `cli/src/commands/visits.ts` (new), `cli/src/commands/read.ts`, `cli/src/client.ts`, `cli/src/main.ts`,
   `cli/src/format.ts`, `cli/src/guide.md`, their tests
 - `web/src/rooms/`, `web/src/api.ts`, `web/src/DetailPanel.tsx`, their tests, `web/e2e/fixtures.ts`
-- `docs/` where it lists the commands, `corpus/wiki/glossary.md` (Visit is there, marked not built), `corpus/wiki/architecture.md`,
+- `docs/` where it lists the commands, `corpus/wiki/glossary.md` (Visit is there, marked not built), `corpus/wiki/server.md`,
   `corpus/wiki/rooms.md`, `corpus/wiki/status.md`, `corpus/log.md`
 
 ## Files you must NOT touch
