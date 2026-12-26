@@ -21,9 +21,14 @@ import {
   type SummarySource,
   type TagEvent,
   type Ticket,
+  type Visit,
+  type VisitEntry,
 } from "@brief-board/shared";
 import { DEFAULT_STALE_HOURS } from "../config.js";
 import type { Db } from "../db.js";
+
+/** No agent that a session sends out takes this long, so a visit open for longer is one that nobody ended. */
+const VISIT_STALE_MS = 60 * 60 * 1000;
 
 const ACTIVE_SPRINT = "(SELECT number FROM sprints WHERE ended_on IS NULL)";
 
@@ -95,6 +100,15 @@ interface RunRow {
   ended_at: string | null;
   ended: RunEnding | null;
   ended_status: Status | null;
+}
+
+interface VisitRow {
+  id: number;
+  ticket_key: string;
+  agent: string;
+  author: string;
+  started_at: string;
+  ended_at: string | null;
 }
 
 interface HoldRow {
@@ -536,6 +550,81 @@ export class Store {
     this.db
       .prepare("UPDATE runs SET ended_at = ?, ended = ?, ended_status = ? WHERE ticket_key = ? AND ended_at IS NULL")
       .run(this.now(), how, to, key);
+  }
+
+  private toVisit(row: VisitRow): Visit {
+    const open = row.ended_at === null;
+    return {
+      id: row.id,
+      agent: row.agent,
+      author: row.author,
+      startedAt: row.started_at,
+      endedAt: row.ended_at,
+      stale: open && this.clock().getTime() - Date.parse(row.started_at) > VISIT_STALE_MS,
+    };
+  }
+
+  visits(key: string): Visit[] {
+    return (this.db.prepare("SELECT * FROM visits WHERE ticket_key = ? ORDER BY id").all(key) as VisitRow[]).map(
+      (row) => this.toVisit(row),
+    );
+  }
+
+  private openVisitsBy(key: string, agent: string): Visit[] {
+    return this.visits(key).filter((visit) => visit.agent === agent && visit.endedAt === null);
+  }
+
+  visit(key: string, agent: string, author: string): { visit: Visit; open: number } {
+    return this.db.transaction(() => {
+      this.writable(key);
+      this.db
+        .prepare("INSERT INTO visits (ticket_key, agent, author, started_at) VALUES (?, ?, ?, ?)")
+        .run(key, agent, author, this.now());
+      const open = this.openVisitsBy(key, agent);
+      const visit = open.at(-1);
+      if (!visit) throw new Error(`the visit by ${agent} on ${key} is missing`);
+      return { visit, open: open.length };
+    })();
+  }
+
+  /** Ends the visit that began first. A stale one goes last: its agent left long ago, and another one leaves now. */
+  leave(key: string, agent: string): { visit: Visit | null; open: number } {
+    return this.db.transaction(() => {
+      this.writable(key);
+      const open = this.openVisitsBy(key, agent);
+      const leaver = open.find((visit) => !visit.stale) ?? open[0];
+      if (!leaver) return { visit: null, open: 0 };
+      const endedAt = this.now();
+      this.db.prepare("UPDATE visits SET ended_at = ? WHERE id = ?").run(endedAt, leaver.id);
+      return { visit: { ...leaver, endedAt, stale: false }, open: open.length - 1 };
+    })();
+  }
+
+  private visitEntries(sql: string): VisitEntry[] {
+    const rows = this.db.prepare(sql).all() as (VisitRow & { project: string; title: string })[];
+    return rows.map((row) => ({
+      key: row.ticket_key,
+      project: row.project,
+      title: row.title,
+      visit: this.toVisit(row),
+    }));
+  }
+
+  openVisits(): VisitEntry[] {
+    return this.visitEntries(
+      `SELECT v.*, t.project, t.title FROM visits v JOIN tickets t ON t.key = v.ticket_key
+       WHERE v.ended_at IS NULL AND t.sprint = ${ACTIVE_SPRINT} ORDER BY v.id`,
+    );
+  }
+
+  latestVisits(): VisitEntry[] {
+    return this.visitEntries(
+      `SELECT v.*, t.project, t.title
+       FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY agent ORDER BY COALESCE(ended_at, started_at) DESC, id DESC) AS place
+             FROM visits) v
+       JOIN tickets t ON t.key = v.ticket_key
+       WHERE v.place = 1 ORDER BY v.agent`,
+    );
   }
 
   requireTicket(key: string): Ticket {

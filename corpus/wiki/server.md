@@ -1,6 +1,6 @@
 ---
-summary: How brief-board's server is put together. The files and features under `server/src/`, a schema on every route, the error codes and which rule each stands for, migrations with foreign keys off, runs and questions as tables of their own (at most one open run, the stale time, holds, the checked model), sprints and the frozen closed one (migration 7), and the paths behind the sub-path (what Caddy and the server strip, what an unknown path answers). Read before changing `server/`. The rest of the project is architecture.md, sign-in is sign-in.md, sync's rules are sync.md.
-updated: 2026-12-25
+summary: How brief-board's server is put together. The files and features under `server/src/`, a schema on every route, the error codes and which rule each stands for, migrations with foreign keys off, runs and questions as tables of their own (at most one open run, the stale time, holds, the checked model), visits (an agent on a ticket without a run, migration 9), sprints and the frozen closed one (migration 7), and the paths behind the sub-path (what Caddy and the server strip, what an unknown path answers). Read before changing `server/`. The rest of the project is architecture.md, sign-in is sign-in.md, sync's rules are sync.md.
+updated: 2026-12-26
 ---
 
 # The server
@@ -13,7 +13,7 @@ close-with-grace), `app.ts` (`buildApp({ dbPath })`, which tests call with
 `user_version` migrations), `server/src/db/store.ts` (the whole `Store`),
 `server/src/plugins/errors.ts` and `server/src/plugins/auth/` (the guard and the accounts), and one
 folder per feature in `features/`: `health`, `board`, `runs`, `questions`,
-`sprints`, `tickets` and `sync` (whose `service.ts` is `runSync`). `app.ts`
+`sprints`, `tickets`, `visits` and `sync` (whose `service.ts` is `runSync`). `app.ts`
 registers the error handler, the zod compilers, the guard, then the features.
 Every route declares its schemas from `shared/`, replies included. Author defaults to `agent`; a `PUT` naming `tags` replaces them, deduplicated, never the
 project, and one leaving them out keeps them; `POST .../tags` is in [tags.md](tags.md) (2026-11-12). A `PUT` that creates answers
@@ -36,6 +36,17 @@ run: those left when it ends stay on it as leftovers, and the board's tickets om
 A checked model ([verify-runs](../../.claude/skills/verify-runs/SKILL.md), 2026-12-23) tries sessions and syncs in every
 order: at most one run is open, a sync never takes a live one, a move or a release ends another's run only when `--of`
 names its author (`runToEnd` in the store), and a session that lost its run is told by its next command.
+
+Visits (2026-12-26, migration 9) are a table of their own: ticket, agent type, author, start, end. A visit opens and
+refreshes no run, moves nothing, writes no history row and is unknown to sync, so none of the above changes with one.
+- `POST /api/tickets/:key/visit` and `/leave`, on any ticket of the active sprint but one in Backlog (`sync_owned`); in a
+  closed sprint both answer `sprint_closed`. The type is lower-case words joined by hyphens, 50 characters at most. The
+  server keeps no list of types.
+- Two agents of one type on a ticket are two visits. `leave` ends the oldest that is still in time, and a stale one only
+  when no other is open. With none open it answers 200 and `visit: null`.
+- Stale after one hour (`VISIT_STALE_MS`), worked out on read; nothing is stored, so its end stays empty.
+- `GET /api/visits` has the open visits of the active sprint, stale ones too, and the latest of each type in any sprint, by
+  when the board last heard of it (its end, else its start). A ticket's detail has all of its own.
 
 Sprints (2026-11-10, migration 7): a `sprints` table whose unique partial
 index lets one row at most go without an end date (it indexes a constant:

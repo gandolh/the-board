@@ -1,6 +1,6 @@
-import type { Lane, Run, Ticket } from "@brief-board/shared";
+import type { Lane, Run, Ticket, Visit, VisitEntry, VisitsResponse } from "@brief-board/shared";
 import { describe, expect, it } from "vitest";
-import { agentsOf, characterOf, figuresOf, type Figure } from "./figures";
+import { agentsOf, characterOf, figuresOf, visitorOf, type Figure } from "./figures";
 
 const NOW = new Date("2026-12-01T12:00:00.000Z");
 
@@ -44,6 +44,22 @@ const lane = (project: string, ...runs: (Run | null)[]): Lane => ({
   tickets: runs.map((of, i) => ticket(`${project}-${i + 1}`, of)),
 });
 
+const visit = (id: number, key: string, agent: string, from: string, fields: Partial<Visit> = {}): VisitEntry => ({
+  key,
+  project: key.split("-")[0]!,
+  title: `The brief ${key}`,
+  visit: {
+    id,
+    agent,
+    author: "controller",
+    startedAt: `2026-12-01T${from}:00.000Z`,
+    endedAt: null,
+    stale: false,
+    ...fields,
+  },
+});
+const visits = (open: VisitEntry[], latest: VisitEntry[] = open): VisitsResponse => ({ open, latest });
+
 /** Where the figures of one character are, each as a short line. */
 const where = (figures: readonly Figure[], character: string) =>
   figures
@@ -67,6 +83,19 @@ describe("the name decides the character", () => {
     "%s is a helper",
     (name) => {
       expect(characterOf(name)).toBe("helper");
+    },
+  );
+});
+
+describe("a visit names its agent, so it has a character of its own", () => {
+  it.each(["design-critic", "brief-auditor", "impeccable-documenter", "brief-builder", "controller"])("%s", (type) => {
+    expect(visitorOf(type)).toBe(type);
+  });
+
+  it.each(["sql-tuner", "builder-a", "helper", "constructor"])(
+    "%s is a type the page doesn't know, a helper",
+    (type) => {
+      expect(visitorOf(type)).toBe("helper");
     },
   );
 });
@@ -134,6 +163,54 @@ describe("who stands where", () => {
   });
 });
 
+describe("where a visit puts its agent", () => {
+  it("in the ticket's room, beside the builder whose run it is, and away from its desk", () => {
+    const lanes = [lane("almanac", null), lane("wicket", run("builder-a", "11:00"))];
+    const figures = figuresOf(lanes, NOW, [], visits([visit(7, "wicket-1", "brief-auditor", "11:40")]));
+    expect(figures).toHaveLength(14);
+    expect(where(figures, "brief-builder")).toEqual(["builder-a in wicket, 0"]);
+    expect(where(figures, "brief-auditor")).toEqual(["brief-auditor in wicket, 1"]);
+  });
+
+  it("twice for two judges on one ticket, and once more at the desk only when both have left", () => {
+    const [first, second] = [
+      visit(7, "wicket-1", "design-judge", "11:40"),
+      visit(8, "wicket-1", "design-judge", "11:41"),
+    ];
+    const lanes = [lane("wicket", null)];
+    const both = figuresOf(lanes, NOW, [], visits([first, second]));
+    expect(where(both, "design-judge")).toEqual(["design-judge in wicket, 0", "design-judge in wicket, 1"]);
+    expect(new Set(both.map(({ id }) => id)).size).toBe(both.length);
+    const one = figuresOf(lanes, NOW, both, visits([second]));
+    expect(where(one, "design-judge")).toEqual(["design-judge in wicket, 1"]);
+    expect(where(figuresOf(lanes, NOW, one, visits([])), "design-judge")).toEqual(["design-judge at the desk"]);
+  });
+
+  it("back at its desk, awake, when nobody ended the visit", () => {
+    const forgotten = visit(7, "wicket-1", "design-critic", "09:00", { stale: true });
+    const figures = figuresOf([lane("wicket", null)], NOW, [], visits([forgotten]));
+    expect(where(figures, "design-critic")).toEqual(["design-critic at the desk"]);
+    expect(figures.filter((figure) => figure.asleep)).toEqual([]);
+  });
+
+  it("as a helper with its name when the page doesn't know the type", () => {
+    const figures = figuresOf([lane("wicket", null)], NOW, [], visits([visit(7, "wicket-1", "sql-tuner", "11:40")]));
+    expect(where(figures, "helper")).toEqual(["sql-tuner in wicket, 0"]);
+    expect(figures).toHaveLength(15);
+  });
+
+  it("among the four places of the room: a fifth waits at the door", () => {
+    const four = ["09:00", "09:10", "09:20", "09:30"].map((at, i) => run(`builder-${i + 1}`, at));
+    const figures = figuresOf(
+      [lane("wicket", ...four)],
+      NOW,
+      [],
+      visits([visit(7, "wicket-1", "design-critic", "11:40")]),
+    );
+    expect(where(figures, "design-critic")).toEqual(["design-critic at wicket's door"]);
+  });
+});
+
 describe("what the lounge says of an agent", () => {
   const saying = (lanes: Lane[]) => new Map(agentsOf(lanes, NOW).map((agent) => [agent.name, agent]));
 
@@ -153,11 +230,51 @@ describe("what the lounge says of an agent", () => {
     expect(agents.get("controller")).toEqual({ name: "controller", out: [], text: "No recent runs." });
   });
 
-  it("says of the other twelve that they don't report yet, also when a run carries such a name", () => {
+  it("says of the other twelve that they never reported, also when a run carries such a name", () => {
     const agents = agentsOf([lane("almanac", run("design-critic"))], NOW);
     expect(agents.slice(0, 2).map((agent) => agent.name)).toEqual(["brief-builder", "controller"]);
-    expect(agents.slice(2).map(({ text, out }) => [text, out.length])).toEqual(
-      Array.from({ length: 12 }, () => ["Doesn't report yet.", 0]),
+    expect(agents.slice(2).map(({ text, out, silent }) => [text, out.length, silent])).toEqual(
+      Array.from({ length: 12 }, () => ["Never reported.", 0, true]),
+    );
+  });
+
+  it("says of one that visited where it was last, or that it left without a word", () => {
+    const latest = [
+      visit(3, "atrium-50", "brief-auditor", "08:00", { endedAt: "2026-11-29T11:00:00.000Z" }),
+      visit(4, "atrium-51", "design-critic", "08:30", { stale: true }),
+    ];
+    const agents = new Map(
+      agentsOf([lane("wicket", null)], NOW, visits([latest[1]!], latest)).map((agent) => [agent.name, agent]),
+    );
+    expect(agents.get("brief-auditor")).toMatchObject({ out: [], text: "Last: atrium-50, 2d ago" });
+    expect(agents.get("design-critic")).toMatchObject({ out: [], text: "Left atrium-51 without a word, 3h ago" });
+    expect([...agents.values()].filter((agent) => agent.silent)).toHaveLength(10);
+  });
+
+  it("gives an agent that signs runs whichever ended last, its run or its visit", () => {
+    const lanes = [lane("almanac", ended("builder-a", "09:00"), ended("controller", "11:30"))];
+    const latest = ["brief-builder", "controller"].map((agent, i) =>
+      visit(i, "wicket-4", agent, "09:30", { endedAt: "2026-12-01T10:00:00.000Z" }),
+    );
+    const agents = agentsOf(lanes, NOW, visits([], latest));
+    expect(agents.slice(0, 2).map(({ text }) => text)).toEqual([
+      "Last: wicket-4, 2h ago",
+      "Last: almanac-2, moved to Done, 30m ago",
+    ]);
+  });
+
+  it("names the rooms that an agent visits, and counts its runs and its visits apart", () => {
+    const out = (runs: Run[], open: VisitEntry[], agent: string) =>
+      agentsOf([lane("almanac", ...runs)], NOW, visits(open)).find(({ name }) => name === agent);
+    const judges = [visit(1, "almanac-1", "design-judge", "11:40"), visit(2, "wicket-1", "design-judge", "11:41")];
+    expect(out([], [judges[0]!], "design-judge")).toEqual({
+      name: "design-judge",
+      out: ["almanac"],
+      text: "A visit in almanac.",
+    });
+    expect(out([], judges, "design-judge")?.text).toBe("2 visits, in almanac and wicket.");
+    expect(out([run("controller")], [visit(3, "wicket-1", "controller", "11:40")], "controller")?.text).toBe(
+      "An open run and a visit, in almanac and wicket.",
     );
   });
 

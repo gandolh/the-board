@@ -99,3 +99,32 @@ All settled. None of them is open.
 
 - Settled 2026-12-22 (owner): the main session reports the agents it sends out, rather than a hook or showing only the
   builder and the main session. The word "visit", the commands and the hour are the controller's calls.
+
+## Outcome (2026-12-26)
+
+Built in the commit whose subject ends in "(brief 42)". The session that sends an agent out types `visit` and `leave`; the
+agent walks to the project's room and home again, and `show` and the ticket's panel list the visit. How it works:
+[server.md](../../wiki/server.md), "Visits", and [rooms.md](../../wiki/rooms.md), "Who is on it, and how they walk".
+
+- **Watched for real** on a scratch board with made-up projects, the page open: `visit <ticket> design-judge` twice on a Done
+  ticket and then `leave` twice sent two judges in and out, one at a time. A visit set back to 61 minutes ago went home
+  by itself, and its label said "Left photo-archive-02 without a word, 1h ago".
+- **The migration** ran on a database that the server from before it had written, with rows in the tickets, runs, holds,
+  comments, history, questions, sprints, tags and accounts. Every row was the same after it, and after a second start.
+- **`leave` ends the oldest visit that is still in time.** A stale one goes only when no other is open: its agent left long
+  ago, and the one that leaves now is another.
+- **"Left … 3h ago" counts from when the visit began**, the last thing the board heard of it.
+- **A project whose tickets are all past the board's 14 days** has no lane there. A visit on such a ticket gives it a room.
+- **A visit left open when its sprint closes** can't be ended, as nothing in a closed sprint can. It goes stale by itself.
+- **The lounge's sign** names the two agents heard from last and counts the others. With visits up to 14 can have something
+  to say, and three filled more height than there is over the lounge. The list has all 14.
+- **Names over the figures no longer cover each other**, a repair of brief 41: one hangs a line higher where two would touch,
+  and one that would come under the room's label is left out. A browser test holds it with four in a room at 360 px at
+  every zoom. A name that is on its way may still pass another.
+- **The guide** was at its 130 lines, so the new point's five lines were won by shortening four other sentences and dropping
+  section 7's first line. No rule was dropped.
+- **The gestures** are brief 43's. Until then a visitor stands at the object with its own thing in hand.
+- **Also moved:** the art's section of `rooms.md` to [rooms-art.md](../../wiki/rooms-art.md), in a commit before this one. The
+  architecture page had room, so nothing of it moved.
+- **To go live:** the deploy under Owner steps. Brief 81 in my-personal-skills, which makes the skills report visits, waits for
+  it. Until then `visit` answers that the board doesn't take visits yet.

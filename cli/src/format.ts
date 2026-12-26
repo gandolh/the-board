@@ -4,6 +4,7 @@ import {
   parseTodoKey,
   runDurationText,
   STATUS_LABELS,
+  visitText,
   type Hold,
   type MessageRole,
   type MoveCheck,
@@ -142,7 +143,7 @@ export function openQuestionLine({ key, question }: OpenQuestionEntry, now: Date
 }
 
 export function ticketDetail(
-  { ticket, comments, history, runs = [], questions = [], tagEvents = [] }: TicketDetailResponse,
+  { ticket, comments, history, runs = [], questions = [], tagEvents = [], visits = [] }: TicketDetailResponse,
   now: Date = new Date(),
 ): string[] {
   const open = openRun(ticket);
@@ -167,6 +168,16 @@ export function ticketDetail(
       const leftovers = run.holds.length ? `; leftovers: ${holdList(run.holds)}` : "";
       lines.push(
         `  [${run.startedAt}] ${run.author}: ${runEnding(run)}, ${runDurationText(run, now)}, ended ${run.endedAt}${leftovers}`,
+      );
+    }
+    lines.push("");
+  }
+  if (visits.length > 0) {
+    lines.push(`Visits (${visits.length}):`);
+    for (const visit of visits) {
+      const ended = visit.endedAt === null ? "" : `, ended ${visit.endedAt}`;
+      lines.push(
+        `  [${visit.startedAt}] ${visit.agent}: ${visitText(visit, now)}${ended}, reported by ${visit.author}`,
       );
     }
     lines.push("");

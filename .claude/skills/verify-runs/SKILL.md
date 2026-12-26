@@ -89,5 +89,7 @@ The first needs Java 11 or later and takes half a minute. It downloads TLC once.
 - A command that got no answer (exit 3) is left out. Its write may have landed, and the session hasn't been told.
 - Between two reads of the corpus a brief can move, so the model lets a sync post an old folder. No rule breaks by it.
   A ticket can stand in the wrong column until the next sync.
+- Left out: visits. `visit` and `leave` write a table of their own and touch no run and no status, so no step here changes
+  with them. The route's tests hold that.
 - Left out: closed sprints, whose tickets are Done and frozen; todos, which no session starts; and `superseded/`. A sync
   hides such a ticket even while its run is fresh. The run and its commands go on, so no rule here speaks of it.

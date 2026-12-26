@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as api from "./api.js";
 import {
+  agentTypeSchema,
   boardQuerySchema,
   commentRequestSchema,
   moveRequestSchema,
@@ -190,5 +191,28 @@ describe("the response schemas", () => {
 
   it.each(responses)("%s holds nothing that only decodes", (_name, schema) => {
     expect(oneWayNodes(schema)).toEqual([]);
+  });
+});
+
+describe("an agent's type", () => {
+  it.each(["design-critic", "brief-auditor", "a", "phase-2-judge", "x".repeat(50)])("takes %s", (type) => {
+    expect(agentTypeSchema.parse(` ${type} `)).toBe(type);
+  });
+
+  it.each([
+    "",
+    " ",
+    "Explore",
+    "design critic",
+    "design_critic",
+    "-judge",
+    "judge-",
+    "a--b",
+    "plugin:judge",
+    "x".repeat(51),
+  ])("refuses %j, and says what one is", (type) => {
+    expect(agentTypeSchema.safeParse(type).error?.issues.map((issue) => issue.message)).toEqual([
+      "an agent type is lower-case words joined by hyphens, 50 characters at most, like design-critic",
+    ]);
   });
 });

@@ -1,4 +1,4 @@
-import type { Run } from "./api.js";
+import type { Run, Visit } from "./api.js";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -30,4 +30,13 @@ export function runDurationText(run: Run, now: Date): string {
   const span = `${atLeast ? "≥ " : ""}${formatDuration(ms)}`;
   if (run.endedAt !== null) return `took ${span}`;
   return run.stale ? `ran ${span}` : `running ${span}`;
+}
+
+/** A stale visit's length is nobody's to say. */
+export function visitText(visit: Visit, now: Date): string {
+  if (visit.stale) return "left without a word";
+  const span = formatDuration(
+    (visit.endedAt === null ? now.getTime() : Date.parse(visit.endedAt)) - Date.parse(visit.startedAt),
+  );
+  return visit.endedAt === null ? `visiting for ${span}` : `stayed ${span}`;
 }

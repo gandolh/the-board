@@ -913,3 +913,12 @@ home when the run ends. The lounge has the 14 agents at their desks, the list sa
 motion" stops it all. The way in is a "Rooms" tab, and on a phone a door icon in the header. Below 1400 px the header's
 tabs stand closer together to make room. How the walks work: [rooms.md](wiki/rooms.md), "Who is on it, and how they walk".
 [Brief 41](briefs/done/41-the-lounge-and-the-first-two-characters.md).
+
+## [2026-12-26] built, ready for the full deploy | Brief 42: visits, an agent on a ticket without a run
+
+`brief-board visit <ticket> <agent>` and `leave` report an auditor or a judge that works on a ticket and opens no run. It
+walks to the project's room on the Rooms page, and `show` and the ticket's panel list it. A visit moves nothing, and an
+hour without a `leave` makes it stale. The database gets a table `visits` (migration 9), so this deploy is the full one,
+`brief-board all`. Names over the figures no longer cover each other. How visits work: [server.md](wiki/server.md) and
+[rooms.md](wiki/rooms.md). The art's section of `rooms.md` is a page now, [rooms-art.md](wiki/rooms-art.md).
+[Brief 42](briefs/done/42-visits-an-agent-on-a-ticket-without-a-run.md).

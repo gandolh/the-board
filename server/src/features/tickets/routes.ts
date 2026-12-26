@@ -47,6 +47,7 @@ export const ticketRoutes: FastifyPluginAsyncZod<TicketOptions> = async (app, { 
         runs: store.runs(key),
         questions: store.questions(key),
         tagEvents: store.tagEvents(key),
+        visits: store.visits(key),
       };
     },
   );

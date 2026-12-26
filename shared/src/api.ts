@@ -40,6 +40,18 @@ export type Hold = z.infer<typeof holdSchema>;
 export const runWithHoldsSchema = runSchema.extend({ holds: z.array(holdSchema) });
 export type RunWithHolds = z.infer<typeof runWithHoldsSchema>;
 
+/** An agent, other than the run's own, at work on a ticket, reported by the session that sent it. */
+export const visitSchema = z.object({
+  id: z.number().int(),
+  agent: z.string(),
+  author: z.string(),
+  startedAt: timestamp,
+  endedAt: timestamp.nullable(),
+  /** Open for longer than any agent takes: nobody said that it left. */
+  stale: z.boolean(),
+});
+export type Visit = z.infer<typeof visitSchema>;
+
 export const questionSchema = z.object({
   number: z.number().int().positive(),
   text: z.string(),
@@ -210,6 +222,7 @@ export const ticketDetailResponseSchema = z.object({
   runs: z.array(runWithHoldsSchema),
   questions: z.array(questionSchema),
   tagEvents: z.array(tagEventSchema).optional(),
+  visits: z.array(visitSchema).optional(),
 });
 export type TicketDetailResponse = z.infer<typeof ticketDetailResponseSchema>;
 
@@ -354,6 +367,49 @@ export const dropResponseSchema = z.object({
   run: runWithHoldsSchema,
 });
 export type DropResponse = z.infer<typeof dropResponseSchema>;
+
+export const agentTypeSchema = z
+  .string()
+  .trim()
+  .regex(/^(?=.{1,50}$)[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+    error: "an agent type is lower-case words joined by hyphens, 50 characters at most, like design-critic",
+  });
+
+export const visitRequestSchema = z.object({ agent: agentTypeSchema, author });
+export type VisitRequest = z.infer<typeof visitRequestSchema>;
+
+export const visitResponseSchema = z.object({
+  visit: visitSchema,
+  /** How many visits by this agent type are open on the ticket now, this one too. */
+  open: z.number().int().positive(),
+});
+export type VisitResponse = z.infer<typeof visitResponseSchema>;
+
+export const leaveRequestSchema = z.object({ agent: agentTypeSchema });
+export type LeaveRequest = z.infer<typeof leaveRequestSchema>;
+
+export const leaveResponseSchema = z.object({
+  /** Null when none was open. */
+  visit: visitSchema.nullable(),
+  open: z.number().int().nonnegative(),
+});
+export type LeaveResponse = z.infer<typeof leaveResponseSchema>;
+
+export const visitEntrySchema = z.object({
+  key: z.string(),
+  project: z.string(),
+  title: z.string(),
+  visit: visitSchema,
+});
+export type VisitEntry = z.infer<typeof visitEntrySchema>;
+
+export const visitsResponseSchema = z.object({
+  /** Every open visit in the active sprint, the longest first. */
+  open: z.array(visitEntrySchema),
+  /** For each agent type the visit it was last heard of on, in any sprint. */
+  latest: z.array(visitEntrySchema),
+});
+export type VisitsResponse = z.infer<typeof visitsResponseSchema>;
 
 export const QUESTION_NOT_OPEN = "question_not_open";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Figure } from "./figures";
+import { figuresOf, type Figure } from "./figures";
 import { layOut } from "./layout";
 import { follow, placed, type Actor } from "./stage";
 import { groundOf, whereOn } from "./ways";
@@ -155,5 +155,44 @@ describe("the walks between two answers", () => {
           .toSorted(),
       ).toEqual(news.map(({ id }) => id).toSorted());
     }
+  });
+});
+
+describe("the walks of two judges on one ticket", () => {
+  const NOW = new Date("2026-12-01T12:00:00.000Z");
+  const lanes = ["almanac", "wicket"].map((project) => ({ project, tickets: [] }));
+  const judges = (...ids: number[]) => ({
+    open: ids.map((id) => ({
+      key: "wicket-4",
+      project: "wicket",
+      title: "A brief",
+      visit: {
+        id,
+        agent: "design-judge",
+        author: "controller",
+        startedAt: `2026-12-01T11:4${id}:00.000Z`,
+        endedAt: null,
+        stale: false,
+      },
+    })),
+    latest: [],
+  });
+
+  it("one after the other they come, and one after the other they go", () => {
+    let figures = figuresOf(lanes, NOW, [], judges());
+    let actors: readonly Actor[] = placed(figures);
+    /** Who walks after the news, from where to where. All the walks before it are over. */
+    const news = (...ids: number[]) => {
+      figures = figuresOf(lanes, NOW, figures, judges(...ids));
+      actors = after(arrived(actors), figures);
+      return actors.filter((actor) => actor.walk).map((actor) => [actor.figure.name, from(actor), to(actor)]);
+    };
+    const { block } = ground.stands.get("wicket")!;
+    const [spotA, spotB] = [spotIn("wicket"), [block.c + 2.8, block.r + 3.7]];
+    const desk = [5.5, 5.5];
+    expect(news(1)).toEqual([["design-judge", desk, spotA]]);
+    expect(news(1, 2)).toEqual([["design-judge", DOORSTEP, spotB]]);
+    expect(news(2)).toEqual([["design-judge", spotA, DOORSTEP]]);
+    expect(news()).toEqual([["design-judge", spotB, desk]]);
   });
 });

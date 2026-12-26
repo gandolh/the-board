@@ -8,7 +8,7 @@ import { LOUNGE_SIGHT, lookAt, nearestStep, openingStep, ROOM_SIGHT, stepRange, 
 import type { Agent } from "./figures";
 import { Figures } from "./Figures";
 import { layOut, onMap, outline, PICTURE, type Block, type Village } from "./layout";
-import { LoungeLabel, RoomLabel } from "./RoomLabel";
+import { LABEL_END, LoungeLabel, RoomLabel } from "./RoomLabel";
 import { RoomPicture } from "./RoomPicture";
 import type { Room } from "./rooms";
 import type { Answer } from "./stage";
@@ -161,7 +161,7 @@ export function RoomsMap({ rooms, agents, answer, still, onOpen, ref }: MapProps
             data-testid="lounge"
           >
             <RoomPicture project={null} z={layerOf(null)} />
-            <LoungeLabel agents={agents} far={far} x={LOUNGE_X} y={2} width={width} />
+            <LoungeLabel agents={agents} far={far} x={LOUNGE_X} y={LABEL_END} width={width} />
           </div>
           {rooms.map((room) => {
             const block = blockOf(room.project);
@@ -174,7 +174,7 @@ export function RoomsMap({ rooms, agents, answer, still, onOpen, ref }: MapProps
                   place={plotAt(block, PICTURE.ax, PICTURE.ay, PICTURE.w, PICTURE.h)}
                   onOpen={onOpen}
                 >
-                  <RoomLabel room={room} far={far} x={PICTURE.ax} y={2} width={width} />
+                  <RoomLabel room={room} far={far} x={PICTURE.ax} y={LABEL_END} width={width} />
                 </MapRoom>
               )
             );

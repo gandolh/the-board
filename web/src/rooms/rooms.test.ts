@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Run, Ticket } from "@brief-board/shared";
-import { labelText, roomsOf } from "./rooms";
+import type { Run, Ticket, Visit, VisitEntry } from "@brief-board/shared";
+import { labelText, lastVisit, roomsOf } from "./rooms";
 
 const NOW = new Date("2026-12-01T12:00:00.000Z");
 
@@ -63,11 +63,13 @@ describe("what a room says", () => {
     const [room] = roomsOf([{ project: "p", tickets: [ticket("p-1", { run: stale })] }], NOW);
     expect(room!.runs).toEqual([
       {
+        id: "p-1 builder-a",
         key: "p-1",
         title: "The brief p-1",
         author: "builder-a",
         open: true,
         stale: true,
+        at: Date.parse("2026-12-01T10:00:00.000Z"),
         text: "builder-a · stale run, heard 1h ago · ran ≥ 20m",
       },
     ]);
@@ -111,5 +113,68 @@ describe("what a room says", () => {
       tickets: [ticket(`${project}-1`, project === "wicket" ? { run: run({}) } : {})],
     }));
     expect(roomsOf(lanes, NOW).map((room) => room.project)).toEqual(["almanac", "Lantern", "wicket"]);
+  });
+});
+
+describe("what a room says of a visit", () => {
+  let id = 0;
+  const visit = (key: string, agent: string, from: string, fields: Partial<Visit> = {}): VisitEntry => ({
+    key,
+    project: key.split("-")[0]!,
+    title: `The brief ${key}`,
+    visit: {
+      id: ++id,
+      agent,
+      author: "controller",
+      startedAt: `2026-12-01T${from}:00.000Z`,
+      endedAt: null,
+      stale: false,
+      ...fields,
+    },
+  });
+  const says = (tickets: Ticket[], ...open: VisitEntry[]) =>
+    roomsOf([{ project: "p", tickets }], NOW, { open, latest: [] }).map((room) => [
+      room.project,
+      room.runs.map(labelText),
+    ]);
+
+  it("stands among the runs by when it began, two by the same type too", () => {
+    const builder = ticket("p-1", { run: run({ startedAt: "2026-12-01T11:30:00.000Z" }) });
+    const judges = [visit("p-1", "design-judge", "11:20"), visit("p-1", "design-judge", "11:48")];
+    expect(says([builder], ...judges)).toEqual([
+      [
+        "p",
+        [
+          "design-judge · visiting for 40m",
+          "builder-a · running 30m · heard 3m ago",
+          "design-judge · visiting for 12m",
+        ],
+      ],
+    ]);
+  });
+
+  it("takes the place of the last run, and leaves it to that run when nobody ended it", () => {
+    const done = ticket("p-1", { run: ended("2026-12-01T11:00:00.000Z") });
+    expect(says([done], visit("p-1", "brief-auditor", "11:50"))).toEqual([["p", ["brief-auditor · visiting for 10m"]]]);
+    expect(says([done], visit("p-1", "brief-auditor", "09:00", { stale: true }))).toEqual([
+      ["p", ["Last: p-1, moved to Done, 1h ago"]],
+    ]);
+  });
+
+  it("gives a project a room that the board has no lane for", () => {
+    expect(says([ticket("p-1")], visit("almanac-9", "brief-auditor", "11:50"))).toEqual([
+      ["almanac", ["brief-auditor · visiting for 10m"]],
+      ["p", []],
+    ]);
+  });
+
+  it("says when an agent left, and when nobody said so, how long ago it came", () => {
+    const line = (entry: VisitEntry) => labelText(lastVisit(entry, NOW));
+    expect(line(visit("atrium-50", "design-critic", "08:00", { endedAt: "2026-11-29T11:00:00.000Z" }))).toBe(
+      "Last: atrium-50, 2d ago",
+    );
+    expect(line(visit("atrium-50", "design-critic", "08:30", { stale: true }))).toBe(
+      "Left atrium-50 without a word, 3h ago",
+    );
   });
 });

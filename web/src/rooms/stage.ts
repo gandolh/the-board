@@ -1,4 +1,4 @@
-import type { Lane } from "@brief-board/shared";
+import type { Lane, VisitsResponse } from "@brief-board/shared";
 import { figuresOf, type Figure, type Place } from "./figures";
 import { standing, walkTo, whereOn, type Ground, type Walk } from "./ways";
 
@@ -71,6 +71,7 @@ export function follow(
 /** What the board said, and when. */
 export interface Answer {
   lanes: readonly Lane[];
+  visits: VisitsResponse;
   now: Date;
 }
 
@@ -101,7 +102,7 @@ export function createStage(ground: Ground) {
       last = answer;
       if (hidden) missed = true;
       const isWalked = !still && !missed;
-      if (isNew) figures = figuresOf(answer.lanes, answer.now, figures);
+      if (isNew) figures = figuresOf(answer.lanes, answer.now, figures, answer.visits);
       if (isNew && !hidden) missed = false;
       if (!isWalked) set(placed(figures));
       else if (isNew) set(follow(actors, figures, ground, ({ key }) => clocks.get(key)?.() ?? 0));

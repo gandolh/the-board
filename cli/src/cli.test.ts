@@ -740,6 +740,121 @@ describe("tag and untag", () => {
   });
 });
 
+describe("visit and leave", () => {
+  /** The block that show prints under Visits. */
+  const visitsOf = async (key: string) => {
+    const { out } = await run(["show", key]);
+    const lines = out.split("\n");
+    const from = lines.findIndex((line) => line.startsWith("Visits ("));
+    return from < 0 ? [] : lines.slice(from, lines.indexOf("", from));
+  };
+  const TIME = String.raw`\[\d{4}-\d\d-\d\dT[\d:.]+Z\]`;
+
+  it("opens two visits by the same type, ends them one by one, and says when none is left", async () => {
+    const key = await ticket();
+    const say = async (...argv: string[]) => {
+      const { code, out, err } = await run([...argv, "--author", "controller"]);
+      return [code, out, err];
+    };
+    expect(await earlier(12 * MINUTE, () => say("visit", key, "design-judge"))).toEqual([
+      0,
+      `${key}: design-judge is visiting`,
+      "",
+    ]);
+    expect(await say("visit", key, "design-judge")).toEqual([
+      0,
+      `${key}: design-judge is visiting; 2 visits by design-judge are open`,
+      "",
+    ]);
+    expect(await say("leave", key, "design-judge")).toEqual([
+      0,
+      expect.stringMatching(
+        new RegExp(`^${key}: design-judge left, stayed 1[23]m; 1 visit by design-judge still open$`),
+      ),
+      "",
+    ]);
+    expect(await say("leave", key, "design-judge")).toEqual([0, `${key}: design-judge left, stayed <1m`, ""]);
+    expect(await say("leave", key, "design-judge")).toEqual([0, `${key}: no visit by design-judge is open`, ""]);
+  });
+
+  it("shows a ticket's visits after its runs, whoever reported them, and nothing where there are none", async () => {
+    const key = await ticket();
+    expect(await visitsOf(key)).toEqual([]);
+    await run(["start", key]);
+    await run(["move", key, "done"]);
+    await earlier(3 * HOUR, () => run(["visit", key, "design-critic", "--author", "ana"]));
+    await run(["visit", key, "brief-auditor", "--author", "controller"]);
+    await run(["visit", key, "owner-steps", "--author", "controller"]);
+    await run(["leave", key, "owner-steps"]);
+    expect(await visitsOf(key)).toEqual([
+      "Visits (3):",
+      expect.stringMatching(new RegExp(`^  ${TIME} design-critic: left without a word, reported by ana$`)),
+      expect.stringMatching(new RegExp(`^  ${TIME} brief-auditor: visiting for <1m, reported by controller$`)),
+      expect.stringMatching(new RegExp(`^  ${TIME} owner-steps: stayed <1m, ended \\S+Z, reported by controller$`)),
+    ]);
+    const { out } = await run(["show", key]);
+    expect(out.indexOf("Earlier runs (1):")).toBeGreaterThan(0);
+    expect(out.indexOf("Visits (3):")).toBeGreaterThan(out.indexOf("Earlier runs (1):"));
+    expect(out).toContain("Status:  Done");
+  });
+
+  it("drops a plugin's prefix, and takes a brief's number for the ticket", async () => {
+    const key = await ticket();
+    const number = key.split("-").at(-1)!;
+    expect((await run(["visit", number, "personal-skills:design-critic"])).out).toBe(
+      `${key}: design-critic is visiting`,
+    );
+    expect((await run(["leave", number, "design-critic"])).code).toBe(0);
+  });
+
+  it("refuses a bad agent type and a missing one before it asks the board, exit 1", async () => {
+    const down = { env: { BRIEF_BOARD_URL: `http://127.0.0.1:${await freePort()}`, BRIEF_BOARD_TOKEN: TOKEN } };
+    for (const verb of ["visit", "leave"]) {
+      const bad = await run([verb, "7", "Design_Judge"], down);
+      expect([bad.code, bad.err]).toEqual([
+        1,
+        'brief-board: "Design_Judge": an agent type is lower-case words joined by hyphens, 50 characters at most, like design-critic',
+      ]);
+      const missing = await run([verb, "7"], down);
+      expect([missing.code, missing.err]).toEqual([1, `brief-board: ${verb} <ticket> <agent>`]);
+    }
+  });
+
+  it("prints why a ticket in Backlog takes none, and exits 2", async () => {
+    const projects = join(scratch, "projects");
+    const blocked = join(projects, "harbor", "corpus", "briefs", "blocked");
+    mkdirSync(blocked, { recursive: true });
+    writeFileSync(join(blocked, "98-later.md"), "# Later\n\n**Blocked by:** a date\n");
+    const env = { BRIEF_BOARD_URL: url, BRIEF_BOARD_TOKEN: TOKEN, BRIEF_BOARD_PROJECTS_DIR: projects };
+    expect((await run(["sync"], { env })).code).toBe(0);
+    const res = await run(["visit", "harbor-98", "design-critic"]);
+    expect([res.code, res.out]).toEqual([2, ""]);
+    expect(res.err).toContain("harbor-98 waits in Backlog because its brief is in blocked/");
+  });
+
+  it("says plainly when the board's server is older than visits, and exits 2", async () => {
+    const old = createHttpServer((req, res) => {
+      res.writeHead(404, { "content-type": "application/json" });
+      res.end(JSON.stringify({ code: "not_found", message: `no route ${req.method} ${req.url}` }));
+    });
+    await new Promise<void>((resolve) => old.listen(0, "127.0.0.1", resolve));
+    const { port } = old.address() as AddressInfo;
+    try {
+      for (const verb of ["visit", "leave"]) {
+        const res = await run([verb, "sports-app-07", "design-critic"], {
+          env: { BRIEF_BOARD_URL: `http://127.0.0.1:${port}`, BRIEF_BOARD_TOKEN: TOKEN },
+        });
+        expect([res.code, res.out]).toEqual([2, ""]);
+        expect(res.err).toBe(
+          "brief-board: the board's server doesn't take visits yet; sports-app-07 is unchanged. Tell the owner it needs a deploy.",
+        );
+      }
+    } finally {
+      await new Promise((resolve) => old.close(resolve));
+    }
+  });
+});
+
 describe("errors and exit codes", () => {
   it("exits 3 with exactly one line when nothing is listening", async () => {
     const port = await freePort();

@@ -96,6 +96,16 @@ describe("the guide", () => {
     expect(controller).toContain("At a hand-back, show the owner `brief-board needs` first.");
   });
 
+  it("tells a session that sends out an agent without a run to report it, and when it leaves", () => {
+    const controller = guide.slice(guide.indexOf("## 7. Running other agents"), guide.indexOf("## 8."));
+    expect(controller).toContain("- Report an agent that works on a ticket but opens no run of its own");
+    expect(controller).toContain("as you send it and when it hands back or you stop it");
+    expect(controller).toContain("work without a ticket isn't reported");
+    expect(controller).toContain(
+      "\n  brief-board visit <ticket> <agent type>\n  brief-board leave <ticket> <agent type>\n",
+    );
+  });
+
   it("asks for the report lines in the end move, and questions as --question", () => {
     const finishing = guide.slice(guide.indexOf("## 5. Finishing"), guide.indexOf("## 6."));
     for (const line of ["  Commits: ", "  Checks run: ", "  Checks skipped: ", "  Owner steps: "])

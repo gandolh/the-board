@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FRAMES } from "../src/rooms/art/frames";
-import { BASE, runsBoard, stubBoard } from "./fixtures";
+import { BASE, runsBoard, stubBoard, visitTo } from "./fixtures";
 
 /** Who has an open run on which ticket. */
 type Runs = Record<string, string>;
@@ -50,9 +50,9 @@ async function open(page: Page, runs: Runs, before?: () => Promise<void>) {
 
 /** Asks the board now, and waits until the page has shown the answer. */
 async function poll(page: Page) {
-  const answer = page.waitForResponse("**/brief-board-api/api/board");
+  const answers = ["board", "visits"].map((what) => page.waitForResponse(`**/brief-board-api/api/${what}`));
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
-  await (await answer).finished();
+  for (const answer of await Promise.all(answers)) await answer.finished();
   await page.evaluate(() => new Promise((done) => setTimeout(() => requestAnimationFrame(done), 50)));
 }
 
@@ -246,6 +246,107 @@ test("a fifth run in a room has no figure, and the label counts it", async ({ pa
   await walkOn(page, WHOLE_WALK);
   expect(await abroad(page)).toEqual(["builder-1 work", "builder-2 work", "builder-3 work", "builder-4 work"]);
   await expect(page.getByRole("region", { name: "Working now" })).toContainText("wicket-5 · Helga · running");
+});
+
+test("two judges visit one ticket: they come one after the other, and leave one after the other", async ({ page }) => {
+  const [first, second] = [visitTo("wicket-1", "design-judge", 1, 12), visitTo("wicket-1", "design-judge", 2, 11)];
+  const board = await open(page, { "wicket-1": "builder-a" });
+  const desk = await feetOf(page, "design-judge");
+  const working = page.getByRole("region", { name: "Working now" });
+  /** What the board says of visits from its next answer on, and that answer. */
+  const say = async (...open: ReturnType<typeof visitTo>[]) => {
+    await page.route("**/brief-board-api/api/visits", (route) => route.fulfill({ json: { open, latest: open } }));
+    await board.say({ "wicket-1": "builder-a" });
+  };
+
+  await say(first);
+  expect([await seated(page), await abroad(page)]).toEqual([12, ["builder-a work", "design-judge walk"]]);
+  await expect(page.locator('[data-figure="design-judge"]')).toHaveAttribute("data-character", "design-judge");
+  expect(await feetOf(page, "design-judge")).toEqual(desk);
+  await walkOn(page, WHOLE_WALK);
+  await say(first, second);
+  expect(await abroad(page)).toEqual(["builder-a work", "design-judge walk", "design-judge work"]);
+  await walkOn(page, WHOLE_WALK);
+  expect(await abroad(page)).toEqual(["builder-a work", "design-judge work", "design-judge work"]);
+  await expect(page.locator('[data-room="wicket"]')).toContainText("design-judge · visiting for 11m");
+  await expect(working.getByRole("listitem")).toHaveCount(3);
+  await expect(working).toContainText("wicket-1 · design-judge · visiting for 12m");
+
+  await say(second);
+  expect(await abroad(page)).toEqual(["builder-a work", "design-judge walk", "design-judge work"]);
+  await walkOn(page, WHOLE_WALK);
+  expect([await seated(page), await abroad(page)]).toEqual([12, ["builder-a work", "design-judge work"]]);
+  await say();
+  expect(await abroad(page)).toEqual(["builder-a work", "design-judge walk"]);
+  await walkOn(page, WHOLE_WALK);
+  expect([await seated(page), await abroad(page)]).toEqual([13, ["builder-a work"]]);
+  expect(await feetOf(page, "design-judge")).toEqual(desk);
+});
+
+test.describe("on a phone 360 px wide", () => {
+  test.use({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 3 });
+
+  test("no name covers another one, and no label a name, with four in a room at any zoom", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const open = [
+      visitTo("wicket-1", "impeccable-manual-edit-applier", 1, 12),
+      visitTo("wicket-2", "design-director", 2, 5),
+    ];
+    await stubBoard(page);
+    await page.route("**/brief-board-api/api/visits", (route) => route.fulfill({ json: { open, latest: open } }));
+    const runs = { "wicket-1": "controller", "wicket-2": "builder-shelfmark-12" };
+    await page.route("**/brief-board-api/api/board", (route) => route.fulfill({ json: runsBoard(PROJECTS, runs) }));
+    await page.goto(`${BASE}rooms`);
+    const map = page.getByTestId("rooms-map");
+    await expect(map.locator('[data-doing="work"]')).toHaveCount(4);
+    await page.evaluate(() => document.fonts.ready);
+
+    const four = [...Object.values(runs), ...open.map(({ visit }) => visit.agent)];
+    /** The names that are shown, each with its box and whether all of it can be read, and the room's label. */
+    const shown = async () => {
+      const names = await Promise.all(four.map((name) => map.getByText(name, { exact: true }).all()));
+      const label = map.locator('[data-room="wicket"]').getByText("wicket", { exact: true }).locator("..");
+      return Promise.all(
+        [...names.flat(), label].map((box, i, { length }) =>
+          box.evaluate(
+            (el, isLabel) => {
+              const { left, right, top, bottom } = el.getBoundingClientRect();
+              const whole = el.scrollWidth <= el.clientWidth;
+              return { name: isLabel ? "the label" : el.textContent, left, right, top, bottom, whole };
+            },
+            i === length - 1,
+          ),
+        ),
+      );
+    };
+    const zoom = (to: string) => map.locator("button", { hasText: to }).click();
+
+    /** How many names each zoom shows, from the opening one down, and from there up. */
+    const counts: number[] = [];
+    const look = async () => {
+      const all = await shown();
+      counts.push(all.length - 1);
+      for (const [i, a] of all.entries()) {
+        expect(a.whole, `${a.name} at look ${counts.length}`).toBe(true);
+        for (const b of all.slice(i + 1)) {
+          const across = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+          const down = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+          expect(across > 0.5 && down > 0.5, `${a.name} and ${b.name} at look ${counts.length}`).toBe(false);
+        }
+      }
+    };
+    for (const to of ["", "−", "−"]) {
+      if (to) await zoom(to);
+      await look();
+    }
+    // Under the label there is room for three at the zoom before the last. The furthest one shows none.
+    expect(counts).toEqual([4, 3, 0]);
+    for (let i = 0; i < 16; i++) {
+      await zoom("+");
+      await look();
+    }
+    expect(counts.slice(4)).toEqual(Array.from({ length: 15 }, () => 4));
+  });
 });
 
 test("a stale run's figure sleeps", async ({ page }) => {

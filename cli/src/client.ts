@@ -7,6 +7,8 @@ import {
   type ErrorBody,
   type HoldRequest,
   type HoldResponse,
+  type LeaveRequest,
+  type LeaveResponse,
   type MoveRequest,
   type MoveResponse,
   type NeedsResponse,
@@ -28,6 +30,8 @@ import {
   type TicketDetailResponse,
   type UpsertTicketRequest,
   type UpsertTicketResponse,
+  type VisitRequest,
+  type VisitResponse,
   UNAUTHORIZED,
 } from "@brief-board/shared";
 import { Rejected, Unreachable } from "./errors.js";
@@ -146,6 +150,14 @@ export class BoardClient {
 
   drop(key: string, body: HoldRequest): Promise<DropResponse> {
     return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/drop`, "run", body);
+  }
+
+  visit(key: string, body: VisitRequest): Promise<VisitResponse> {
+    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/visit`, "visit", body);
+  }
+
+  leave(key: string, body: LeaveRequest): Promise<LeaveResponse> {
+    return this.call("POST", `/api/tickets/${encodeURIComponent(key)}/leave`, "visit", body);
   }
 
   runs(): Promise<RunsResponse> {

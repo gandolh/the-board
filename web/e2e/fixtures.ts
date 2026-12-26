@@ -167,6 +167,21 @@ export function runsBoard(projects: readonly string[], runs: Readonly<Record<str
   };
 }
 
+/** A visit as the board tells it. It began `from` minutes ago and ended `to` minutes ago, or nobody ended it. */
+export const visitTo = (key: string, agent: string, id: number, from: number, to?: number) => ({
+  key,
+  project: key.replace(/-\d+$/, ""),
+  title: "Search results page",
+  visit: {
+    id,
+    agent,
+    author: "controller",
+    startedAt: ago(from),
+    endedAt: to === undefined ? null : ago(to),
+    stale: to === undefined && from > H,
+  },
+});
+
 /** A board of one project with these tickets: a key and a status each. */
 export function statusBoard(project: string, tickets: readonly (readonly [key: string, status: string])[]) {
   return {
@@ -331,6 +346,10 @@ function detail(key: string) {
           },
         ]
       : [],
+    visits:
+      key === "lantern-18"
+        ? [visitTo(key, "design-critic", 1, 200), visitTo(key, "brief-auditor", 2, 42, 30)].map(({ visit }) => visit)
+        : [],
     questions: ready
       ? [
           {
@@ -394,6 +413,7 @@ export async function stubBoard(page: Page, options: StubOptions = {}): Promise<
       const lanes = options.projects ? manyLanes(options.projects) : LANES;
       return json(route, { sprint: { number: 3, startedOn: "2026-11-02" }, lanes: options.empty ? [] : lanes });
     }
+    if (path === "/api/visits") return json(route, { open: [], latest: [] });
     if (path === "/api/needs") return json(route, { needs: options.empty ? [] : NEEDS });
     if (path === "/api/done") return json(route, { tickets: options.empty ? [] : OLDER });
     if (path === "/api/sprints") return json(route, { active: SPRINT, closed: CLOSED });

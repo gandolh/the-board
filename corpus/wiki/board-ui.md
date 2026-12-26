@@ -11,7 +11,7 @@ read-only". How the rest fits together: [architecture.md](architecture.md).
 `web/src/`; `api.ts` holds the only requests, all GETs (the board, a
 ticket, since 2026-11-06 what needs the owner, for the strip above the
 lanes that narrows the board to one kind at a click, since 2026-11-09
-older Done, and since 2026-11-10 the sprints and one sprint), built from
+older Done, since 2026-11-10 the sprints and one sprint, and since 2026-12-26 the visits, on the Rooms page), built from
 `API_BASE` in `base.ts` (`/brief-board-api`). Vite's `base` is
 `BRIEF_BOARD_BASE`, default `/brief-board/`, so assets load from
 `/brief-board/assets/`; in dev, Vite proxies `/brief-board-api` to
@@ -61,7 +61,7 @@ Since 2026-10-23 the detail panel is a non-modal Base UI `Dialog` with
 instead of closing the panel. `App.tsx` keys it by ticket, so focus lands on
 Close and Escape returns it to the card that opened it. Since 2026-11-11 the
 panel's heading is the `Dialog.Title`; until the ticket loads the panel is
-named by `aria-label="Ticket <key>"`. Lanes and sprints are `Collapsible`s.
+named by `aria-label="Ticket <key>"`. Under "Earlier runs" it lists the ticket's visits (2026-12-26). Lanes and sprints are `Collapsible`s.
 
 Since 2026-11-11 Base UI is imported only under `web/src/components/ui/`:
 `Dialog.tsx` (`Panel` and `PanelTitle`, the side panel `DetailPanel` fills),

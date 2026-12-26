@@ -1,9 +1,12 @@
 import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Body, shiftTo, Strip } from "./Body";
-import type { Figure } from "./figures";
-import { onMap, type Village } from "./layout";
+import { Body, nameAbove, shiftTo, Strip } from "./Body";
+import { FRAMES } from "./art/frames";
+import type { Figure, Place } from "./figures";
+import { onMap, PICTURE, type Village } from "./layout";
+import { liftsOf, widthOf } from "./names";
 import { ASLEEP, SEATED, workOf, type Cycle } from "./poses";
-import { createStage, type Answer } from "./stage";
+import { LABEL_END } from "./RoomLabel";
+import { createStage, type Actor, type Answer } from "./stage";
 import { useHidden } from "./useScreen";
 import { Walker } from "./Walker";
 import { isTurned, standing, type Ground } from "./ways";
@@ -32,17 +35,40 @@ export function Figures({
   useLayoutEffect(() => stage.show(answer, { still, hidden }), [stage, answer, still, hidden]);
   const actors = useSyncExternalStore(stage.subscribe, stage.actors);
   const isMoving = !still && !hidden;
+  const shown = actors.filter(({ figure, walk }) => walk || figure.place.at !== "door");
+  const hasName = ({ figure, walk }: Actor) => (figure.place.at === "desk" && !walk ? scale >= NAMES_FIT : !far);
+  const lifts = liftsOf(
+    shown
+      .filter((actor) => !actor.walk && hasName(actor))
+      .map(({ key, figure }) => {
+        const [x, y] = onMap(village, standing(ground, figure.place).from.at);
+        const at = [x * scale, (y - nameAbove(figure)) * scale] as const;
+        return { id: key, at, width: widthOf(figure.name), roof: labelEnd(village, figure.place) * scale };
+      }),
+  );
 
-  return actors.map(({ key, figure, trip, walk }) => {
-    if (figure.place.at === "door" && !walk) return null;
-    const isNamed = figure.place.at === "desk" && !walk ? scale >= NAMES_FIT : !far;
+  return shown.map((actor) => {
+    const { key, figure, trip, walk } = actor;
     return walk ? (
       // A new walk starts with its own first leg.
-      <Walker key={`${key} ${trip}`} actor={key} {...{ stage, village, figure, walk, isNamed }} />
+      <Walker key={`${key} ${trip}`} actor={key} {...{ stage, village, figure, walk }} isNamed={hasName(actor)} />
     ) : (
-      <Resting key={key} {...{ village, ground, figure, isNamed, isMoving }} />
+      <Resting
+        key={key}
+        {...{ village, ground, figure, isMoving }}
+        isNamed={lifts.has(key)}
+        lift={lifts.get(key) ?? 0}
+      />
     );
   });
+}
+
+/** Where the label of a figure's room ends, in art pixels on the map. */
+function labelEnd(village: Village, place: Place): number {
+  const project = place.at === "desk" ? null : place.project;
+  const room = village.rooms.find((candidate) => candidate.project === project);
+  const { c, r } = room?.block ?? village.lounge;
+  return onMap(village, [c, r])[1] - (room ? PICTURE.ay : FRAMES["lounge/shell"].ay) + LABEL_END;
 }
 
 function restOf({ asleep, place, character }: Figure): Cycle {
@@ -58,12 +84,14 @@ const Resting = memo(function Resting({
   ground,
   figure,
   isNamed,
+  lift,
   isMoving,
 }: {
   village: Village;
   ground: Ground;
   figure: Figure;
   isNamed: boolean;
+  lift: number;
   isMoving: boolean;
 }) {
   const { from: at, z } = standing(ground, figure.place);
@@ -89,7 +117,7 @@ const Resting = memo(function Resting({
   }, [id, character, cycle, isMoving]);
 
   return (
-    <Body at={onMap(village, at.at)} turned={isTurned(figure.place)} {...{ figure, z, isNamed }}>
+    <Body at={onMap(village, at.at)} turned={isTurned(figure.place)} {...{ figure, z, isNamed, lift }}>
       <Strip ref={strip} character={character} pose={cycle[0]?.[0] ?? "stand"} />
     </Body>
   );

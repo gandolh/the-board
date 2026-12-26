@@ -30,16 +30,16 @@
   },
   "confirmed": {
     "code": {
-      "server/src/db/store.ts": "da7961b032a68f7da0456620d227075e07a9e2f2",
+      "server/src/db/store.ts": "1ab8e48245955c930db8b179b2826304a7a02a23",
       "server/src/features/sync/service.ts": "38c48ba1406985acaca9597973681e98686a0458",
-      "server/src/features/tickets/routes.ts": "67227baa8b7f153beca6742b46f1d22b3dfab9b7",
+      "server/src/features/tickets/routes.ts": "71c0fccd1081383e6ea9e348a91fe459e30f0dbb",
       "shared/src/moves.ts": "c939ff0bb44aee19ef97e8b46f7bd0331f890056",
       "cli/src/runtime.ts": "568f42d8ac5612f8b68b3ec838f42775759b3069",
       "cli/src/commands/moves.ts": "95fdd91fe188655e8b797561750066011fc36221",
       "cli/src/commands/runs.ts": "8f524f1ba4ce5a994d9c074e2b4e9a887e79e2be",
       "cli/src/commands/holds.ts": "5ef914149be1bebcce13e4f1bb35583e95a5517c",
       "cli/src/commands/sync.ts": "524e472682371799b64004a0f6137287afa35b23",
-      "cli/src/format.ts": "332a59a2dc8b0d8ba4de4fb388819692093b89ac"
+      "cli/src/format.ts": "a6ed06f84e7541bd36cb20b9fce08adbadca7093"
     },
     "model": "34853fa36c339c8cac360b1eddff5187e367216781ded40e86c5692c746d788f"
   }

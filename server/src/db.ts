@@ -159,6 +159,17 @@ export const MIGRATIONS: string[] = [
   );
   CREATE INDEX tag_events_by_ticket ON tag_events (ticket_key, id);
   `,
+  `
+  CREATE TABLE visits (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ticket_key TEXT NOT NULL REFERENCES tickets(key) ON DELETE CASCADE,
+    agent TEXT NOT NULL,
+    author TEXT NOT NULL,
+    started_at TEXT NOT NULL,
+    ended_at TEXT
+  );
+  CREATE INDEX visits_open ON visits (ticket_key, agent, started_at) WHERE ended_at IS NULL;
+  `,
 ];
 
 export function openDatabase(path: string): Db {

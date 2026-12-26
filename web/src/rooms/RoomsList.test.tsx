@@ -5,11 +5,13 @@ import type { Room, RoomRun } from "./rooms";
 import { RoomsList } from "./RoomsList";
 
 const run = (fields: Partial<RoomRun>): RoomRun => ({
+  id: `${fields.key ?? "p-1"} builder-a`,
   key: "p-1",
   title: "A brief",
   author: "builder-a",
   open: true,
   stale: false,
+  at: 0,
   text: "builder-a · running 2h · heard 3m ago",
   ...fields,
 });
@@ -64,18 +66,26 @@ describe("the list beside the map", () => {
       [
         { name: "brief-builder", out: ["p"], text: "An open run in p." },
         { name: "controller", out: [], last, text: "Last: quiet-9, moved to Done, 21h ago" },
-        { name: "design-critic", out: [], text: "Doesn't report yet.", silent: true },
+        { name: "design-critic", out: [], text: "Never reported.", silent: true },
+        {
+          name: "design-judge",
+          out: [],
+          last: run({ key: "atrium-50", open: false, stale: true, text: "without a word, 3h ago" }),
+          text: "Left atrium-50 without a word, 3h ago",
+        },
       ],
     );
-    expect(section(html, LOUNGE).replaceAll("&#x27;", "'").split("\n").filter(Boolean)).toEqual([
+    expect(section(html, LOUNGE).split("\n").filter(Boolean)).toEqual([
       "Lounge",
       "Show on mapbrief-builder",
       "An open run in p.",
       "controller",
       "Last: quiet-9, moved to Done, 21h ago",
       "design-critic",
-      "Doesn't report yet.",
+      "Never reported.",
+      "design-judge",
+      "Left atrium-50 without a word, 3h ago",
     ]);
-    expect(names(html)).toEqual(["Show on map: the lounge", "quiet-9: A brief"]);
+    expect(names(html)).toEqual(["Show on map: the lounge", "quiet-9: A brief", "atrium-50: A brief"]);
   });
 });

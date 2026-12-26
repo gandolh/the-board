@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { openRun, runDurationText, STATUS_LABELS, type Status, type TicketDetailResponse } from "@brief-board/shared";
+import {
+  openRun,
+  runDurationText,
+  STATUS_LABELS,
+  visitText,
+  type Status,
+  type TicketDetailResponse,
+} from "@brief-board/shared";
 import { fetchTicket } from "./api";
 import { Panel, PanelTitle } from "./components/ui/Dialog";
 import { cn } from "./lib/cn";
@@ -51,6 +58,7 @@ export function DetailPanel({
   const run =
     shown && (open || shown.ticket.status === "in_progress") ? runLine(open, refreshedAt ?? new Date()) : null;
   const ended = shown?.runs.filter((candidate) => candidate.endedAt !== null) ?? [];
+  const visits = shown?.visits ?? [];
   const questions = shown
     ? [...shown.questions.filter((q) => q.answeredAt === null), ...shown.questions.filter((q) => q.answeredAt !== null)]
     : [];
@@ -206,6 +214,28 @@ export function DetailPanel({
                     </span>
                     <span className="text-ink-muted">
                       , {when(earlier.startedAt)} to {earlier.endedAt === null ? "" : when(earlier.endedAt)}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {visits.length > 0 && (
+            <section className={SECTION_BOX}>
+              <h3 className={SECTION}>Visits</h3>
+              <ol>
+                {visits.map((visit) => (
+                  <li key={visit.id} className="py-1 phone:py-2">
+                    <span className="wrap-anywhere">
+                      {visit.agent}: {visitText(visit, refreshedAt ?? new Date())}
+                    </span>
+                    <span className="text-ink-muted">
+                      ,{" "}
+                      {visit.endedAt === null
+                        ? `came ${when(visit.startedAt)}`
+                        : `${when(visit.startedAt)} to ${when(visit.endedAt)}`}
+                      , reported by {visit.author}
                     </span>
                   </li>
                 ))}

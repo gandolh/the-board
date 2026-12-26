@@ -15,8 +15,7 @@ and `brief-board list --sprint <n>` only read.
 Run commands from inside the project's repo. A corpus whose folder name isn't
 its board name puts the name alone in corpus/board-name. <ticket> is a key, or
 a brief number in this project. Exit codes: 0 done, 1 usage mistake, 2 the
-board refused (the output says what is allowed), 3 the board is down or
-refused the token (a 401).
+board refused (the output says why), 3 the board is down or refused the token.
 
 ## 2. Filing a brief
 After you write a brief, put it on the board:
@@ -33,8 +32,7 @@ every comment before you do anything. Earlier sessions and the owner's answers
 are there. Then run `brief-board start <ticket>`. Start opens a run, the
 board's record that you work the ticket; each start, comment and move keeps it
 fresh, and after 4 hours with none it reads as stale. On a ticket already In
-Progress, start records the resume and the run passes to you; add
--m "<what you pick up>" if it helps.
+Progress, start records the resume and the run passes to you; a -m is optional.
 Start a long-lived process, such as a dev server, as your runtime's background
 task, so /tasks shows it with its command line, never with & or nohup. Stop
 what you started before your end move.
@@ -76,18 +74,15 @@ one flag per question, never as prose in the message. Pick one column:
 - Otherwise move to done. Optional conclusion: what shipped, what is left.
 
 ## 6. When the owner reports back
-- "Tested, works": move ready_for_test to done, or to ready_for_deploy if it
-  still needs a deploy.
-- "Failed: X": move back to in_progress with -m saying what failed, then fix it.
+- "Tested, works": move it to done, or to ready_for_deploy if it needs a deploy.
+- "Failed: X" or "The deploy broke X": move it back to in_progress, -m saying X.
 - "Deployed": move ready_for_deploy to done.
-- "The deploy broke X": move back to in_progress with -m saying what broke.
 - On a Blocked ticket, "I did X": start it with -m saying what the owner did,
   or move it to done with a confirmation if nothing is left to do.
 - An answer to a question: brief-board answer <ticket> <n> -m "<the answer>".
   `brief-board questions` lists the open ones.
 
 ## 7. Running other agents
-For a session that starts agents and waits on them:
 - At a hand-back, show the owner `brief-board needs` first.
 - Give each agent a name to pass as --author on every board command.
 - Before a sync the owner asks for, run `brief-board runs` and show the list.
@@ -99,6 +94,11 @@ For a session that starts agents and waits on them:
   brief-board release <ticket> --of <agent> -m "<why, and what it left running: a port, a container>"
   Release prints what the run still held; stop those, or tell the owner.
 - To make an agent's end move for it, add --of <agent> to the move.
+- Report an agent that works on a ticket but opens no run of its own, such as an
+  auditor or a judge, as you send it and when it hands back or you stop it. A
+  builder's run says it already, and work without a ticket isn't reported:
+  brief-board visit <ticket> <agent type>
+  brief-board leave <ticket> <agent type>
 
 ## 8. When the board is down
 A command printing "the board isn't reachable" or "the board refused the token"

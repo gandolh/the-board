@@ -7,8 +7,9 @@ import { NAMES_LAYER, NameTag } from "./RoomLabel";
 
 /** A figure stands on the middle of its frame's row 29. */
 const FRAME = { size: 32, x: 16, y: 29 };
-/** How high a name hangs over somebody who stands, and over somebody who sits or sleeps. */
+/** How high a name hangs over somebody who stands, and over somebody who sits or sleeps, in art pixels. */
 const NAME_AT = { high: 31, low: 27 };
+export const nameAbove = ({ asleep, place }: Figure) => (asleep || place.at === "desk" ? NAME_AT.low : NAME_AT.high);
 
 const SPOT = "pointer-events-none absolute top-0 left-0";
 
@@ -26,6 +27,7 @@ export function Body({
   z,
   turned,
   isNamed,
+  lift = 0,
   isWalking = false,
   children,
 }: {
@@ -37,10 +39,11 @@ export function Body({
   z: number;
   turned: boolean;
   isNamed: boolean;
+  /** How much higher its name hangs to leave the others free, in CSS pixels. */
+  lift?: number;
   isWalking?: boolean;
   children: ReactNode;
 }) {
-  const isLow = !isWalking && (figure.asleep || figure.place.at === "desk");
   return (
     <>
       <div
@@ -61,7 +64,7 @@ export function Body({
       </div>
       {isNamed && (
         <div ref={tag} className={SPOT} style={{ transform: moveTo(at), zIndex: NAMES_LAYER }}>
-          <NameTag name={figure.name} above={isLow ? NAME_AT.low : NAME_AT.high} />
+          <NameTag name={figure.name} above={isWalking ? NAME_AT.high : nameAbove(figure)} lift={lift} />
         </div>
       )}
     </>

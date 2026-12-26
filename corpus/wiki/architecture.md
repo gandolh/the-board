@@ -71,7 +71,7 @@ colon raw or as `%3A`.
 
 ## CLI
 
-`create`, `start`, `move`, `comment`, `release`, `hold`, `drop`, `answer`,
+`create`, `start`, `move`, `comment`, `release`, `hold`, `drop`, `visit`, `leave`, `answer`,
 `show`, `list`, `runs`, `questions`, `needs`, `blocked`, `sync`, `sprint` and `guide`. The project is `--project`, else
 the `corpus/board-name` of the nearest `corpus/` from the working directory up to the git root (2026-11-03, for a nested
 corpus such as churchix), else the git root's directory name; `create` looks for the brief in that same corpus. The
@@ -99,8 +99,11 @@ author is `--author`, else `BRIEF_BOARD_AUTHOR`, else `agent-` and the first fou
 - Sprints (2026-11-10): `sprint` prints the active one; `sprint start <N>`
   starts the next on the owner's ask (a stale N exits 1); `list --sprint
   <n>` lists any sprint, and `list` stays on the board, the active one.
+- Visits (2026-12-26): `visit <ticket> <agent>` and `leave <ticket> <agent>` report an agent that works on a ticket without
+  a run. A plugin's prefix on the type is dropped. A server from before them answers 404 "no route", which exits 2 and
+  says the board needs a deploy. What a visit is: [server.md](server.md).
 - `guide` prints `cli/src/guide.md`, read from `src/` at run time, with the
-  move table filled in from `shared`; a test holds it under 130 lines.
+  move table filled in from `shared`; a test holds it at 130 lines, and it is full: a new line there takes the place of an old one.
 
 ## Server
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fetchBoard } from "../api";
+import { fetchRooms } from "../api";
 import { DetailPanel } from "../DetailPanel";
 import { BUTTON, EMPTY, MAIN } from "../looks";
 import { BottomBar, TopBar } from "../TopBar";
@@ -13,16 +13,19 @@ import type { Answer } from "./stage";
 import { useStill } from "./useScreen";
 
 export function RoomsPage() {
-  const board = usePolling(fetchBoard);
+  const board = usePolling(fetchRooms);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const map = useRef<MapHandle>(null);
   const [paused, asksForLess] = [usePaused(), useStill()];
   const answer = useMemo<Answer | null>(
-    () => (board.data && board.fetchedAt ? { lanes: board.data.lanes, now: board.fetchedAt } : null),
+    () =>
+      board.data && board.fetchedAt
+        ? { lanes: board.data.lanes, visits: board.data.visits, now: board.fetchedAt }
+        : null,
     [board.data, board.fetchedAt],
   );
-  const rooms = useMemo(() => answer && roomsOf(answer.lanes, answer.now), [answer]);
-  const agents = useMemo(() => (answer ? agentsOf(answer.lanes, answer.now) : []), [answer]);
+  const rooms = useMemo(() => answer && roomsOf(answer.lanes, answer.now, answer.visits), [answer]);
+  const agents = useMemo(() => (answer ? agentsOf(answer.lanes, answer.now, answer.visits) : []), [answer]);
 
   useEffect(() => {
     document.title = "Rooms · brief-board";

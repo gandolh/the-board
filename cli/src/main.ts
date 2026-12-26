@@ -11,6 +11,7 @@ import { release, runs } from "./commands/runs.js";
 import { sprint } from "./commands/sprint.js";
 import { sync } from "./commands/sync.js";
 import { tag, untag } from "./commands/tags.js";
+import { leave, visit } from "./commands/visits.js";
 import { TokenRefused } from "./client.js";
 import type { Context } from "./context.js";
 import { Rejected, Unreachable, UsageError } from "./errors.js";
@@ -28,6 +29,8 @@ const USAGE = `brief-board: track corpus briefs on the board.
   untag <ticket> <tag>...             take tags off a ticket
   hold <ticket> <kind> <value>        the open run holds a port, pid, container or path it started
   drop <ticket> <kind> <value>        the open run no longer holds it
+  visit <ticket> <agent>              an agent you sent out, one without a run of its own, is at work on the ticket
+  leave <ticket> <agent>              it handed back, or you stopped it
   answer <ticket> <n> -m <answer>     record the owner's answer to question n
   show <ticket>
   list [--status <status>] [--tag <tag>] [--all] [--sprint <n>]
@@ -59,6 +62,8 @@ const COMMANDS: Record<string, Command> = {
   untag,
   hold,
   drop,
+  visit,
+  leave,
   answer,
   show,
   list,

@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { BASE, stubBoard, type StubOptions } from "./fixtures";
+import { BASE, stubBoard, visitTo, type StubOptions } from "./fixtures";
 
 const mapOf = (page: Page) => page.getByTestId("rooms-map");
 const roomOf = (page: Page, project: string) => mapOf(page).locator(`[data-room="${project}"]`);
@@ -308,11 +308,47 @@ test("the lounge's label gives the last run of the two who sign theirs, and the 
 }) => {
   await open(page);
   const lounge = mapOf(page).getByTestId("lounge");
-  await expect(lounge).toHaveText("Loungecontroller · No recent runs.12 agents don't report yet.");
+  await expect(lounge).toHaveText("Loungecontroller · No recent runs.12 agents never reported.");
   const list = page.getByRole("region", { name: "Lounge" }).getByRole("listitem");
   await expect(list).toHaveCount(14);
   await expect(list.nth(0)).toHaveText("brief-builder2 open runs, in shelfmark and wicket.");
-  await expect(list.nth(2)).toHaveText("brief-auditorDoesn't report yet.");
+  await expect(list.nth(2)).toHaveText("brief-auditorNever reported.");
+});
+
+test("an agent that visited says where it was last, and one that nobody ended is in the lounge and says so", async ({
+  page,
+}) => {
+  const left = visitTo("almanac-4", "brief-auditor", 1, 50 * 60, 49 * 60);
+  const forgotten = visitTo("wicket-13", "design-critic", 2, 200);
+  await stubBoard(page);
+  await page.route("**/brief-board-api/api/visits", (route) =>
+    route.fulfill({ json: { open: [forgotten], latest: [left, forgotten] } }),
+  );
+  await page.goto(`${BASE}rooms`);
+  await expect(mapOf(page).locator('[data-figure="design-critic"]')).toHaveAttribute("data-doing", "desk");
+  await expect(mapOf(page).getByTestId("lounge")).toHaveText(
+    "Loungedesign-critic · Left wicket-13 without a word, 3h agobrief-auditor · Last: almanac-4, 2d ago+1 · 10 agents never reported.",
+  );
+  await expect(roomOf(page, "wicket")).not.toContainText("design-critic");
+  const lounge = page.getByRole("region", { name: "Lounge" });
+  await expect(lounge.getByText("Left wicket-13 without a word, 3h ago")).toHaveCount(1);
+  await lounge.getByRole("button", { name: "almanac-4" }).click();
+  expect(await openedTicket(page)).toBe("almanac-4");
+});
+
+test("a ticket's panel lists its visits after its runs, and has no such part without any", async ({ page }) => {
+  await open(page);
+  await page.getByRole("button", { name: "lantern-18" }).first().click();
+  const panel = page.getByRole("dialog");
+  const visits = panel.locator("section", { has: page.getByRole("heading", { name: "Visits" }) });
+  await expect(visits.getByRole("listitem")).toHaveText([
+    /^design-critic: left without a word, came .+, reported by controller$/,
+    /^brief-auditor: stayed 12m, .+ to .+, reported by controller$/,
+  ]);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "shelfmark-33" }).first().click();
+  await expect(panel.getByRole("heading", { name: "History" })).toBeVisible();
+  await expect(visits).toHaveCount(0);
 });
 
 test("the tab after Blocked by opens the page, and on a phone the icon in the header does", async ({ page }) => {

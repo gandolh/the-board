@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Run } from "./api.js";
-import { formatDuration, runDuration, runDurationText } from "./duration.js";
+import type { Run, Visit } from "./api.js";
+import { formatDuration, runDuration, runDurationText, visitText } from "./duration.js";
 
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
@@ -56,5 +56,27 @@ describe("a run's duration", () => {
     });
     expect(runDurationText(run({ stale: true, lastHeardAt: heard }), now)).toBe("ran ≥ 3h 10m");
     expect(runDurationText(run({ lastHeardAt: heard, endedAt: ago(0), ended: "stale" }), now)).toBe("took ≥ 3h 10m");
+  });
+});
+
+describe("a visit's line", () => {
+  const now = new Date("2026-11-06T12:00:00.000Z");
+  const visit = (fields: Partial<Visit>): Visit => ({
+    id: 1,
+    agent: "design-judge",
+    author: "controller",
+    startedAt: "2026-11-06T11:20:00.000Z",
+    endedAt: null,
+    stale: false,
+    ...fields,
+  });
+
+  it("counts an open visit up to now, and an ended one up to its end", () => {
+    expect(visitText(visit({}), now)).toBe("visiting for 40m");
+    expect(visitText(visit({ endedAt: "2026-11-06T11:32:00.000Z" }), now)).toBe("stayed 12m");
+  });
+
+  it("gives no length for a visit that nobody ended", () => {
+    expect(visitText(visit({ startedAt: "2026-11-06T09:00:00.000Z", stale: true }), now)).toBe("left without a word");
   });
 });

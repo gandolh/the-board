@@ -1,6 +1,6 @@
-import type { Lane } from "@brief-board/shared";
+import type { Lane, VisitsResponse } from "@brief-board/shared";
 import { LOUNGE_PLACES } from "./art/places";
-import { lastOf, NO_RUNS, PLACES_TO_WORK, roomsOf, type RoomRun } from "./rooms";
+import { labelText, lastOf, lastVisit, NO_RUNS, NO_VISITS, PLACES_TO_WORK, roomsOf, type RoomRun } from "./rooms";
 
 /** Who has a desk in the lounge, by the agent's own name. */
 export type AgentName = keyof typeof LOUNGE_PLACES.desks;
@@ -16,6 +16,13 @@ export function characterOf(author: string): Character {
   return BUILDER.test(author) ? "brief-builder" : "helper";
 }
 
+/** A visit names the agent's own type, so it needs no guess. */
+export function visitorOf(type: string): Character {
+  return AGENTS.find((agent) => agent === type) ?? "helper";
+}
+
+const whoIs = ({ visit, author }: RoomRun) => (visit ? visitorOf(author) : characterOf(author));
+
 export type Place =
   | { at: "desk"; agent: AgentName }
   /** One of the four places around a project's object. */
@@ -26,7 +33,7 @@ export type Place =
 export interface Figure {
   id: string;
   character: Character;
-  /** The run's author as stored, or the agent's own name at its desk. */
+  /** The run's author as stored, the type of the agent that visits, or the agent's own name at its desk. */
   name: string;
   place: Place;
   asleep: boolean;
@@ -34,11 +41,11 @@ export interface Figure {
 
 export interface Agent {
   name: AgentName;
-  /** The projects where it has an open run. */
+  /** The projects where it has an open run or visit. */
   out: string[];
-  /** The run of it that ended last. */
+  /** The run or the visit of it that ended last. */
   last?: RoomRun;
-  /** No run on the board is ever this agent's, so nobody can say what it did. */
+  /** It signs no runs, and no visit of it was ever reported: nobody can say what it did. */
   silent?: true;
   text: string;
 }
@@ -49,23 +56,33 @@ const SIGNS_RUNS: readonly Character[] = ["brief-builder", "controller"];
 const listed = (names: readonly string[]) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
 
+/** What an agent has open, such as "An open run" or "2 visits". */
+function openOf(runs: readonly RoomRun[]): string {
+  const visits = runs.filter((run) => run.visit).length;
+  const count = (n: number, one: string, many: string) => (n === 0 ? [] : [n === 1 ? one : `${n} ${many}`]);
+  const parts = [...count(runs.length - visits, "an open run", "open runs"), ...count(visits, "a visit", "visits")];
+  const words = parts.join(" and ");
+  return `${words.charAt(0).toUpperCase()}${words.slice(1)}${runs.length > 1 ? "," : ""}`;
+}
+
 /** The 14 agents, and what the board knows about each. */
-export function agentsOf(lanes: readonly Lane[], now: Date): Agent[] {
-  const open = roomsOf(lanes, now).flatMap(({ project, runs }) =>
-    runs.filter((run) => run.open).map((run) => ({ project, character: characterOf(run.author) })),
+export function agentsOf(lanes: readonly Lane[], now: Date, visits: VisitsResponse = NO_VISITS): Agent[] {
+  const open = roomsOf(lanes, now, visits).flatMap(({ project, runs }) =>
+    runs.filter((run) => run.open).map((run) => ({ project, run })),
   );
   const tickets = lanes.flatMap((lane) => lane.tickets);
   return AGENTS.map((name) => {
-    if (!SIGNS_RUNS.includes(name)) return { name, out: [], text: "Doesn't report yet.", silent: true };
-    const mine = open.filter(({ character }) => character === name);
+    const mine = open.filter(({ run }) => whoIs(run) === name);
     if (mine.length > 0) {
       const out = [...new Set(mine.map(({ project }) => project))];
-      const runs = mine.length === 1 ? "An open run in" : `${mine.length} open runs, in`;
-      return { name, out, text: `${runs} ${listed(out)}.` };
+      return { name, out, text: `${openOf(mine.map(({ run }) => run))} in ${listed(out)}.` };
     }
-    const signed = tickets.filter(({ run }) => run && characterOf(run.author) === name);
-    const [last] = lastOf(signed, now);
-    return last ? { name, out: [], last, text: `Last: ${last.key}, ${last.text}` } : { name, out: [], text: NO_RUNS };
+    const signsRuns = SIGNS_RUNS.includes(name);
+    const signed = tickets.filter(({ run }) => signsRuns && run && characterOf(run.author) === name);
+    const visited = visits.latest.filter(({ visit }) => visit.agent === name).map((entry) => lastVisit(entry, now));
+    const [last] = [...lastOf(signed, now), ...visited].sort((a, b) => b.at - a.at);
+    if (last) return { name, out: [], last, text: labelText(last) };
+    return signsRuns ? { name, out: [], text: NO_RUNS } : { name, out: [], text: "Never reported.", silent: true };
   });
 }
 
@@ -76,19 +93,24 @@ function spotsIn(ids: readonly string[], had: ReadonlyMap<string, number>): numb
   return kept.map((spot) => spot ?? free.shift() ?? 0);
 }
 
-/** Who stands where: a figure for every open run, and one at its desk for every agent without one. */
-export function figuresOf(lanes: readonly Lane[], now: Date, before: readonly Figure[] = []): Figure[] {
+/** Who stands where: a figure for every open run and visit, and one at its desk for every agent without either. */
+export function figuresOf(
+  lanes: readonly Lane[],
+  now: Date,
+  before: readonly Figure[] = [],
+  visits: VisitsResponse = NO_VISITS,
+): Figure[] {
   const had = new Map(before.flatMap(({ id, place }) => (place.at === "work" ? [[id, place.spot] as const] : [])));
-  const atWork = roomsOf(lanes, now).flatMap(({ project, runs }) => {
-    const open = runs.filter((run) => run.open).map((run) => ({ ...run, id: `${run.key} ${run.author}` }));
+  const atWork = roomsOf(lanes, now, visits).flatMap(({ project, runs }) => {
+    const open = runs.filter((run) => run.open);
     const spots = spotsIn(
       open.slice(0, PLACES_TO_WORK).map((run) => run.id),
       had,
     );
-    return open.map(({ id, author, stale }, i): Figure => {
+    return open.map((run, i): Figure => {
       const spot = spots[i];
       const place: Place = spot === undefined ? { at: "door", project } : { at: "work", project, spot };
-      return { id, character: characterOf(author), name: author, place, asleep: stale };
+      return { id: run.id, character: whoIs(run), name: run.author, place, asleep: run.stale };
     });
   });
   const out = new Set(atWork.map((figure) => figure.character));

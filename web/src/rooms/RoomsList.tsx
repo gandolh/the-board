@@ -1,7 +1,7 @@
 import { cn } from "../lib/cn";
 import { BUTTON, COUNT } from "../looks";
 import type { Agent } from "./figures";
-import { NO_RUNS, type Room, type RoomRun } from "./rooms";
+import { aroundKey, NO_RUNS, type Room, type RoomRun } from "./rooms";
 
 const GROUP = "overflow-hidden rounded-band border border-line bg-surface shadow-card";
 const HEADING = "flex items-baseline gap-1 border-b border-line px-4 py-3 text-title font-bold";
@@ -33,7 +33,7 @@ export function RoomsList({
         ) : (
           <ul>
             {working.map(({ project, run }) => (
-              <li key={run.key} className={ROW}>
+              <li key={run.id} className={ROW}>
                 <span className="block text-heading font-bold wrap-anywhere">{project}</span>
                 <RunText run={run} onOpen={onOpen} />
               </li>
@@ -51,7 +51,7 @@ export function RoomsList({
               <div className="min-w-0">
                 <span className="block text-heading font-bold wrap-anywhere">{room.project}</span>
                 {room.runs.map((run) => (
-                  <RunText key={run.key} run={run} onOpen={onOpen} />
+                  <RunText key={run.id} run={run} onOpen={onOpen} />
                 ))}
                 {room.runs.length === 0 && <p className="text-ink-muted">{NO_RUNS}</p>}
               </div>
@@ -90,9 +90,10 @@ function ShowOnMap({ name, onClick }: { name: string; onClick: () => void }) {
 
 /** A run's line with its ticket's key as the button that opens the ticket. */
 function RunText({ run, onOpen }: { run: RoomRun; onOpen: (key: string) => void }) {
+  const [before, after] = aroundKey(run);
   return (
-    <p className={cn("wrap-anywhere", run.stale ? "font-medium text-warn" : "text-ink-muted")}>
-      {!run.open && "Last: "}
+    <p className={cn("wrap-anywhere", run.open && run.stale ? "font-medium text-warn" : "text-ink-muted")}>
+      {before}
       <button
         type="button"
         className="min-h-6 cursor-pointer font-mono text-ink underline underline-offset-[3px] phone:-my-2 phone:py-2"
@@ -101,7 +102,7 @@ function RunText({ run, onOpen }: { run: RoomRun; onOpen: (key: string) => void 
       >
         {run.key}
       </button>
-      {run.open ? " · " : ", "}
+      {after}
       {run.text}
     </p>
   );

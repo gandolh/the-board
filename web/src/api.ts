@@ -5,12 +5,14 @@ import {
   sprintDetailResponseSchema,
   sprintsResponseSchema,
   ticketDetailResponseSchema,
+  visitsResponseSchema,
   type BoardResponse,
   type DoneResponse,
   type NeedsResponse,
   type SprintDetailResponse,
   type SprintsResponse,
   type TicketDetailResponse,
+  type VisitsResponse,
 } from "@brief-board/shared";
 import { API_BASE } from "./base";
 
@@ -39,6 +41,15 @@ async function get<T>(path: string, parse: (value: unknown) => T, signal?: Abort
 
 export function fetchBoard(signal?: AbortSignal): Promise<BoardResponse> {
   return get("/api/board", (v) => boardResponseSchema.parse(v), signal);
+}
+
+/** The board and its visits as one answer, so that whoever moves in either walks at the same time. */
+export async function fetchRooms(signal?: AbortSignal): Promise<BoardResponse & { visits: VisitsResponse }> {
+  const [board, visits] = await Promise.all([
+    fetchBoard(signal),
+    get("/api/visits", (v) => visitsResponseSchema.parse(v), signal),
+  ]);
+  return { ...board, visits };
 }
 
 export function fetchDone(signal?: AbortSignal): Promise<DoneResponse> {

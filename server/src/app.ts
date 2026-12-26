@@ -14,6 +14,7 @@ import { runRoutes } from "./features/runs/index.js";
 import { sprintRoutes } from "./features/sprints/index.js";
 import { syncRoutes } from "./features/sync/index.js";
 import { ticketRoutes } from "./features/tickets/index.js";
+import { visitRoutes } from "./features/visits/index.js";
 import { openAccounts } from "./plugins/auth/accounts.js";
 import { auth, pathOf } from "./plugins/auth/index.js";
 import { errors } from "./plugins/errors.js";
@@ -88,6 +89,7 @@ export async function buildApp(options: AppOptions): Promise<FastifyInstance> {
   await app.register(questionRoutes, context);
   await app.register(sprintRoutes, context);
   await app.register(ticketRoutes, context);
+  await app.register(visitRoutes, context);
   await app.register(syncRoutes, context);
 
   const webDist = options.webDist;

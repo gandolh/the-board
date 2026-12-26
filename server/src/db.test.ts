@@ -4,6 +4,7 @@ import { join } from "node:path";
 import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 import { MIGRATIONS, openDatabase } from "./db.js";
+import { openAccounts, seedUser } from "./plugins/auth/accounts.js";
 
 describe("the migrations", () => {
   it("upgrade a board from before Backlog with every ticket, tag, comment and history row kept, and add runs, holds and questions", () => {
@@ -299,7 +300,7 @@ describe("the tag events migration", () => {
       old.close();
 
       const db = openDatabase(path);
-      expect(db.pragma("user_version", { simple: true })).toBe(8);
+      expect(db.pragma("user_version", { simple: true })).toBe(MIGRATIONS.length);
       expect(db.prepare("SELECT * FROM tickets").all()).toEqual(before);
       expect(db.prepare("SELECT tag FROM ticket_tags").pluck().all()).toEqual(["ui"]);
       expect(db.prepare("SELECT COUNT(*) FROM tag_events").pluck().get()).toBe(0);
@@ -314,5 +315,168 @@ describe("the tag events migration", () => {
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe("the visits migration", () => {
+  const at = "2026-12-24T10:00:00.000Z";
+
+  /** A board as it was before visits, with rows in every table it had, the accounts' too. */
+  async function versionEight(path: string): Promise<void> {
+    const old = new Database(path);
+    for (const migration of MIGRATIONS.slice(0, 8)) old.exec(migration);
+    old.pragma("user_version = 8");
+    const ticket = old.prepare(
+      `INSERT INTO tickets (key, project, number, title, summary, summary_source, brief_path, status, hidden, created_at, updated_at, status_changed_at, blocked_by, sprint)
+       VALUES (?, ?, ?, ?, 'What it does.', ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    );
+    ticket.run(
+      "almanac-01",
+      "almanac",
+      1,
+      "Beds",
+      "agent",
+      "corpus/briefs/done/01-a.md",
+      "done",
+      0,
+      at,
+      at,
+      at,
+      null,
+      1,
+    );
+    ticket.run(
+      "almanac-02",
+      "almanac",
+      2,
+      "Frost",
+      "sync",
+      "corpus/briefs/todo/02-b.md",
+      "in_progress",
+      0,
+      at,
+      at,
+      at,
+      null,
+      2,
+    );
+    ticket.run(
+      "almanac-03",
+      "almanac",
+      3,
+      "Rain",
+      "sync",
+      "corpus/briefs/blocked/03-c.md",
+      "backlog",
+      0,
+      at,
+      at,
+      at,
+      "a date",
+      2,
+    );
+    ticket.run(
+      "almanac:moss",
+      "almanac",
+      null,
+      "Moss",
+      "sync",
+      "corpus/todos/moss.md",
+      "backlog",
+      1,
+      at,
+      at,
+      at,
+      null,
+      2,
+    );
+    old.exec(`
+      INSERT INTO ticket_tags (ticket_key, tag) VALUES ('almanac-01', 'web'), ('almanac-02', 'fix');
+      INSERT INTO tag_events (ticket_key, tag, change, author, at) VALUES ('almanac-02', 'fix', 'added', 'ana', '${at}');
+      INSERT INTO comments (ticket_key, author, body, role, move_from, move_to, created_at)
+        VALUES ('almanac-01', 'ana', 'Shipped.', 'conclusion', 'in_progress', 'done', '${at}'), ('almanac-02', 'bo', 'A note', NULL, NULL, NULL, '${at}');
+      INSERT INTO history (ticket_key, from_status, to_status, author, via, at)
+        VALUES ('almanac-01', 'in_progress', 'done', 'ana', 'move', '${at}'), ('almanac-02', NULL, 'todo', 'sync', 'sync', '${at}');
+      INSERT INTO runs (id, ticket_key, author, message, started_at, last_heard_at, ended_at, ended, ended_status)
+        VALUES (4, 'almanac-01', 'ana', 'First', '${at}', '${at}', '${at}', 'moved', 'done'), (7, 'almanac-02', 'bo', NULL, '${at}', '${at}', NULL, NULL, NULL);
+      INSERT INTO holds (run_id, kind, value, held_at) VALUES (4, 'port', '5173', '${at}'), (7, 'path', '/srv/a', '${at}');
+      INSERT INTO questions (ticket_key, number, text, author, asked_at, answer, answered_by, answered_at)
+        VALUES ('almanac-01', 1, 'Blue?', 'ana', '${at}', 'Yes', 'owner', '${at}'), ('almanac-02', 1, 'Green?', 'bo', '${at}', NULL, NULL, NULL);
+    `);
+    await seedUser(openAccounts(old), { username: "demo", password: "p".repeat(12) });
+    old.close();
+  }
+
+  /** Every table, index and row of a board. */
+  function everything(path: string) {
+    const db = new Database(path);
+    const made = db
+      .prepare("SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name")
+      .all() as { type: string; name: string; sql: string }[];
+    const rows = Object.fromEntries(
+      made
+        .filter(({ type }) => type === "table")
+        .map(({ name }) => [name, db.prepare(`SELECT rowid, * FROM "${name}" ORDER BY rowid`).all()]),
+    );
+    const next = db.prepare("SELECT name, seq FROM sqlite_sequence ORDER BY name").all();
+    const version = db.pragma("user_version", { simple: true });
+    db.close();
+    return { made, rows, next, version };
+  }
+
+  it("adds an empty table and leaves every row, table and index as it was; a second start changes nothing", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "brief-board-db-"));
+    const path = join(dir, "board.db");
+    try {
+      await versionEight(path);
+      const before = everything(path);
+      const filled = [
+        "comments",
+        "history",
+        "holds",
+        "questions",
+        "runs",
+        "sprints",
+        "tag_events",
+        "ticket_tags",
+        "tickets",
+      ];
+      for (const table of filled) expect(before.rows[table]?.length, table).toBeGreaterThan(0);
+      expect(Object.values(before.rows).flat().length).toBeGreaterThan(20);
+
+      const db = openDatabase(path);
+      expect(db.pragma("foreign_keys", { simple: true })).toBe(1);
+      expect(db.pragma("foreign_key_check")).toEqual([]);
+      db.close();
+      const after = everything(path);
+      expect(after.version).toBe(MIGRATIONS.length);
+      expect(after.rows).toMatchObject(before.rows);
+      expect(after.rows.visits).toEqual([]);
+      const had = new Set(before.made.map(({ name }) => name));
+      expect(after.made.filter(({ name }) => had.has(name))).toEqual(before.made);
+      expect(after.next).toEqual(before.next);
+
+      openDatabase(path).close();
+      expect(everything(path)).toEqual(after);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("takes a ticket's visits with the ticket, and no visit without one", () => {
+    const db = openDatabase(":memory:");
+    db.prepare(
+      `INSERT INTO tickets (key, project, number, title, summary, summary_source, brief_path, status, created_at, updated_at, status_changed_at)
+       VALUES ('p-01', 'p', 1, 'T', '', 'sync', 'corpus/briefs/todo/01-x.md', 'todo', ?, ?, ?)`,
+    ).run(at, at, at);
+    const visit = db.prepare(
+      "INSERT INTO visits (ticket_key, agent, author, started_at) VALUES (?, 'judge', 'ana', ?)",
+    );
+    visit.run("p-01", at);
+    visit.run("p-01", at);
+    expect(() => visit.run("p-02", at)).toThrow(/FOREIGN KEY/);
+    db.prepare("DELETE FROM tickets WHERE key = 'p-01'").run();
+    expect(db.prepare("SELECT COUNT(*) FROM visits").pluck().get()).toBe(0);
+    db.close();
   });
 });
