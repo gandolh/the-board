@@ -2,9 +2,11 @@ import { beforeAll, describe, expect, it } from "vitest";
 import dayUrl from "../../assets/rooms/day.png?inline";
 import nightUrl from "../../assets/rooms/night.png?inline";
 import { POSES, STANDS_AT } from "./body";
-import { BUILDER } from "./builder";
-import { allFrames } from "./compose";
+import { CAST } from "./cast";
+import { allFrames, posesOf } from "./compose";
 import { FRAMES, SHEET } from "./frames";
+import { FURNITURE } from "./furniture";
+import { LOUNGE_SHELL } from "./lounge";
 import { PALETTE } from "./palette";
 import { PROPS } from "./props";
 import { SHELL } from "./room";
@@ -31,19 +33,25 @@ async function readPng(url: string): Promise<Picture> {
   const inflated = new Blob([chunks.get("IDAT")!]).stream().pipeThrough(new DecompressionStream("deflate"));
   const pixels = new Uint8Array(await new Response(inflated).arrayBuffer());
   const [colours, alphas] = [chunks.get("PLTE")!, chunks.get("tRNS")!];
+  const height = view.getUint32(20);
+  const filters = Array.from({ length: height }, (_, y) => pixels[y * (width + 1)]);
+  expect(new Set(filters)).toEqual(new Set([0]));
+  const table = Array.from(alphas, (alpha, i) => `#${hex(colours.subarray(i * 3, i * 3 + 3))}${hex([alpha])}`);
   return {
     bytes: file.length,
     width,
-    height: view.getUint32(20),
-    colourAt: (x, y) => {
-      expect(pixels[y * (width + 1)]).toBe(0);
-      const index = pixels[y * (width + 1) + 1 + x]!;
-      return `#${hex(colours.subarray(index * 3, index * 3 + 3))}${hex([alphas[index]!])}`;
-    },
+    height,
+    colourAt: (x, y) => table[pixels[y * (width + 1) + 1 + x]!]!,
   };
 }
 
-const frames = allFrames({ shell: SHELL, props: PROPS, poses: POSES, looks: [BUILDER], standsAt: STANDS_AT });
+const frames = allFrames({
+  shells: [SHELL, LOUNGE_SHELL],
+  props: [...PROPS, ...FURNITURE],
+  poses: POSES,
+  looks: CAST,
+  standsAt: STANDS_AT,
+});
 let sheets: { day: Picture; night: Picture };
 
 beforeAll(async () => {
@@ -74,13 +82,27 @@ describe("the baked sheets (npm run bake:rooms)", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("weigh less than 12 KB together", () => {
-    expect(sheets.day.bytes + sheets.night.bytes).toBeLessThan(12_000);
+  it("weigh less than 30 KB each, since a theme loads one of them", () => {
+    expect(sheets.day.bytes).toBeLessThan(30_000);
+    expect(sheets.night.bytes).toBeLessThan(30_000);
   });
 
-  it("keep a character's frames side by side, so a walk is one strip that slides", () => {
-    const strip = POSES.map(({ name }) => FRAMES[`brief-builder/${name}` as keyof typeof FRAMES]);
-    expect(strip.map(({ x }) => x)).toEqual([0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352]);
-    expect(new Set(strip.map(({ y }) => y)).size).toBe(1);
+  it("give everybody the same 15 frames in one row, in the same places, and work at the end of it", () => {
+    const row = (character: string, poses: readonly string[]) =>
+      poses.map((pose) => {
+        const { x, y } = FRAMES[`${character}/${pose}` as keyof typeof FRAMES];
+        return [x, y - FRAMES[`${character}/stand` as keyof typeof FRAMES].y];
+      });
+    const everybody = "stand toward1 toward2 toward3 toward4 away1 away2 away3 away4 asleep sit mug1 mug2 page1 page2";
+    const places = [0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448].map((x) => [x, 0]);
+    for (const { name } of CAST) expect(row(name, everybody.split(" "))).toEqual(places);
+    const withWork = CAST.filter((look) => posesOf(POSES, look).length > 15).map(({ name }) => name);
+    expect(withWork).toEqual(["brief-builder", "controller", "helper"]);
+    for (const name of withWork) {
+      expect(row(name, ["work1", "work2"])).toEqual([
+        [480, 0],
+        [512, 0],
+      ]);
+    }
   });
 });

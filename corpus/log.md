@@ -898,3 +898,10 @@ who works there or which run ended last, and a list beside the map says the same
 rooms are empty, and nothing links to the page until brief 41. New in `web/`: `react-zoom-pan-pinch` 4.4.0. How the page
 works: [rooms.md](wiki/rooms.md), "The page". It goes live with brief 41's deploy.
 [Brief 40](briefs/done/40-the-rooms-page-a-map-of-every-project.md).
+
+## [2026-12-26] part 1 built | Brief 41: the cast and the lounge are drawn
+
+The 14 agents and the helper are drawn as looks over the builder's body, with frames to sit, drink and read, and the
+lounge has its room, 14 desks, a sofa and a cat. The page doesn't show them yet: who stands where, the walks and the tab
+are part 2, so the brief stays in `todo/`. Nothing to deploy.
+[Brief 41](briefs/todo/41-the-lounge-and-the-first-two-characters.md), "Part 1, built".

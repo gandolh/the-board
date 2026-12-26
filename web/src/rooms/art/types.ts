@@ -28,24 +28,36 @@ export interface Placement {
   at: Point;
 }
 
-type Facing = "toward" | "away" | "down";
+export type Facing = "toward" | "away" | "down";
 
-/** The body shared by every character. Digits are slots that a look fills with its own colours. */
+/** The body shared by every character. Some letters are slots that a look fills with its own colours. */
 export interface Pose {
   name: string;
   grid: Grid;
   facing: Facing;
   head: Point;
-  /** Which drawing of the carried thing goes with this pose, and where. Absent, the hands are empty. */
+  /** The left pixel of the hand that carries the character's thing. Absent, the thing is put away. */
+  carries?: Point;
+  /** Which drawing of the thing at work goes with this pose, and where. */
   hand?: { item: string; at: Point };
-  /** Sits on the floor, so it is shorter than the standing poses. */
+  /** What everybody holds in this pose, such as the mug. */
+  holds?: Placement;
+  /** Sits, so it is shorter than the standing poses. */
   low?: true;
 }
 
+/** One character: its colours, and what is drawn over the shared body. Every `at` of a hat or a skirt is from the head. */
 export interface Look {
   name: string;
   slots: Readonly<Record<string, string>>;
   head: Readonly<Record<Facing, Grid>>;
-  hat: Readonly<Record<Facing, Placement>>;
-  hand: Readonly<Record<string, Grid>>;
+  /** A hat or hair, and what goes round the neck. Without a `down`, the sleeping head wears the one of `toward`. */
+  hat: Readonly<Record<"toward" | "away", Placement> & Partial<Record<"down", Placement>>>;
+  /** Hangs over the legs while the character stands: a robe, an apron. */
+  skirt?: Placement;
+  /** The thing in the hand, from the hand's left pixel. Seen from behind, it is turned round. */
+  carries?: Placement;
+  /** What it does at a project's object, after the poses that everybody has. */
+  work?: readonly Pose[];
+  hand?: Readonly<Record<string, Grid>>;
 }

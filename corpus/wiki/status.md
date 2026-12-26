@@ -163,7 +163,7 @@ and found three faults. [46](../briefs/done/46-a-session-without-a-name-gets-its
 linked CLI. [47](../briefs/done/47-a-move-ends-only-the-run-it-means.md), a move ends only the run it means, and
 [48](../briefs/done/48-a-session-that-lost-its-run-is-told.md), the loser is told, are built, not deployed, and [49](../briefs/done/49-a-board-that-is-down-exits-3.md), exit 3, [50](../briefs/done/50-an-answered-question-leaves-the-queue.md), the queue, and [51](../briefs/done/51-a-hand-back-keeps-its-lines.md), comment lines, are built. The Rooms page ([rooms.md](rooms.md)):
 [39, one finished room](../briefs/done/39-one-finished-room-day-and-night.md), is drawn and approved, and
-[40, the map](../briefs/done/40-the-rooms-page-a-map-of-every-project.md), is built (both 2026-12-26). Nothing links to it. Not built: [41, the lounge and two characters](../briefs/todo/41-the-lounge-and-the-first-two-characters.md), when it goes live;
+[40, the map](../briefs/done/40-the-rooms-page-a-map-of-every-project.md), is built (both 2026-12-26). Nothing links to it. [41, the lounge and two characters](../briefs/todo/41-the-lounge-and-the-first-two-characters.md), has its drawings, not yet its walks and its tab; it goes live with them. Not built:
 [42](../briefs/todo/42-visits-an-agent-on-a-ticket-without-a-run.md), visits; 43, gestures; 44, objects, which needs only 41.
 [55](../briefs/done/55-housekeeping-two-full-wiki-pages-get-room.md), room in two full wiki pages, is built (2026-12-25).
 [52](../briefs/done/52-only-the-boards-own-reply-counts-as-the-board.md), only the board's own reply counts, is built (2026-12-25), live once the CLI is rebuilt.

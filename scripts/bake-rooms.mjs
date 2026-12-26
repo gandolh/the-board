@@ -2,20 +2,29 @@
 // Run it with `npm run bake:rooms` after changing a grid or a colour, and commit what it writes.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { crc32, deflateSync } from "node:zlib";
-import { POSES, STANDS_AT } from "../web/src/rooms/art/body.ts";
-import { BUILDER } from "../web/src/rooms/art/builder.ts";
-import { checkCharacter, checkFrame, checkPalette } from "../web/src/rooms/art/checks.ts";
-import { allFrames, characterFrames } from "../web/src/rooms/art/compose.ts";
-import { PALETTE } from "../web/src/rooms/art/palette.ts";
-import { PROPS } from "../web/src/rooms/art/props.ts";
-import { SHELL } from "../web/src/rooms/art/room.ts";
+import "./art-imports.mjs";
+
+const { POSES, STANDS_AT } = await import("../web/src/rooms/art/body.ts");
+const { CAST: looks } = await import("../web/src/rooms/art/cast/index.ts");
+const { checkCharacter, checkFrame, checkPalette } = await import("../web/src/rooms/art/checks.ts");
+const { allFrames, characterFrames, posesOf } = await import("../web/src/rooms/art/compose.ts");
+const { PALETTE } = await import("../web/src/rooms/art/palette.ts");
+const { PROPS } = await import("../web/src/rooms/art/props.ts");
+const { SHELL } = await import("../web/src/rooms/art/room.ts");
+const { FURNITURE } = await import("../web/src/rooms/art/furniture.ts");
+const { LOUNGE_SHELL } = await import("../web/src/rooms/art/lounge.ts");
 
 const ART = new URL("../web/src/rooms/art/", import.meta.url);
 const SHEETS = new URL("../web/src/assets/rooms/", import.meta.url);
 const GAP = 1;
 
-const looks = [BUILDER];
-const frames = allFrames({ shell: SHELL, props: PROPS, poses: POSES, looks, standsAt: STANDS_AT });
+const frames = allFrames({
+  shells: [SHELL, LOUNGE_SHELL],
+  props: [...PROPS, ...FURNITURE],
+  poses: POSES,
+  looks,
+  standsAt: STANDS_AT,
+});
 
 const problems = [
   ...checkPalette(PALETTE),
@@ -24,7 +33,7 @@ const problems = [
     const figures = characterFrames(POSES, look, STANDS_AT, { empty: true });
     return checkCharacter(
       look.name,
-      figures.map(({ grid }, i) => ({ ...POSES[i], grid })),
+      posesOf(POSES, look).map((pose, i) => ({ ...pose, grid: figures[i].grid })),
       PALETTE,
     );
   }),

@@ -109,3 +109,45 @@ All settled. None of them is open.
 - Settled 2026-12-22 (owner): characters walk and have small activities; an agent in two projects is drawn in both; at
   least one of each agent is always drawn; the first live version is the whole map with the builder and the main session
   moving. The looks, the speeds and the place of the links are the controller's calls.
+
+## Part 1, built (2026-12-26)
+
+Steps 1 and 2, the drawings, are built in the commit whose subject ends in "(brief 41, part 1)". The page doesn't show them
+yet. Steps 3 to 7 are part 2. How the art is made is in [rooms.md](../../wiki/rooms.md), "The art". What part 2 needs:
+
+- **Frames** in `FRAMES`: `<agent>/<pose>`, with the agent's own name as the first half, and `helper` for any other name.
+  Everybody has `stand`, `toward1` to `toward4`, `away1` to `away4`, `asleep`, `sit`, `mug1`, `mug2`, `page1` and `page2`,
+  side by side in that order. `brief-builder`, `controller` and `helper` have `work1` and `work2` after them: the hammer up
+  and down, the baton up and down, and the helper with a hand on its chin, then bent closer.
+- **Gestures at the desk:** `mug1` lifts the mug and `mug2` drinks; `page1` reads the paper and `page2` turns its page.
+  `sit` is the rest between them.
+- **Layers:** body, skirt, head, hat, then the thing in the hand. They are baked into one picture per frame, so the page
+  puts one sprite on a figure.
+- **The lounge** in `FRAMES`: `lounge/shell`, `lounge/desk`, `lounge/stool`, `lounge/sofa`, `lounge/cat`, with the shared
+  `prop/shelf`, `prop/rug`, `prop/plant` and `prop/lamp`.
+- **Places:** `LOUNGE_PLACES` in `web/src/rooms/art/places.ts`, in tiles from the lounge's back corner. `door` is where every
+  room has its door, so `DOORSTEP` holds for the lounge too. `desks[agent]` has `seat`, `desk` and `turned`. The `PLACES` of a
+  room moved into the same file, because it holds no grids.
+- **The feet:** `seat` is the middle of its tile and the anchor of every frame, 16,29. A figure that walks to `seat` and
+  changes from `stand` to `sit` stays on its point. The stool goes on the same point, under the figure.
+- **`turned`** turns figure, stool and desk round as one, with `scaleX(-1)` about their anchors, as `RoomPicture.tsx` does.
+- **The order of drawing** is by column plus row, and at one point the stool before the figure and the sofa before the cat.
+- **The way in:** `test("lets a figure walk ...")` in `places.test.ts` lists what takes a tile. A seat is taken for everybody
+  but its owner. Row 0 to 2 between the door and the rug is open floor.
+
+| Agent | Seat (column, row) | Looks to |
+|---|---|---|
+| `brief-builder` | 3, 3 | lower right |
+| `controller` | 6, 4 | lower left |
+| `brief-auditor` | 3, 7 | lower right |
+| `owner-steps` | 3, 5 | lower right |
+| `screen-capturer` | 11, 1 | lower left |
+| `design-director` | 8, 4 | lower left |
+| `design-sketcher` | 10, 4 | lower left |
+| `design-judge` | 8, 6 | lower left |
+| `design-critic` | 10, 6 | lower left |
+| `comment-sicko` | 6, 6 | lower left |
+| `impeccable-asset-producer` | 0, 1 | lower right |
+| `impeccable-documenter` | 0, 3 | lower right |
+| `impeccable-finish-reviewer` | 0, 5 | lower right |
+| `impeccable-manual-edit-applier` | 0, 7 | lower right |

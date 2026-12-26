@@ -1,5 +1,5 @@
 import { FRAMES } from "./art/frames";
-import { PLACES } from "./art/room";
+import { PLACES } from "./art/places";
 import type { Point } from "./art/types";
 
 export type FrameName = keyof typeof FRAMES;
