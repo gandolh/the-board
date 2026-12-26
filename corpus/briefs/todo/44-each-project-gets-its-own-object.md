@@ -88,3 +88,21 @@ All settled. None of them is open.
 
 - Settled 2026-12-22 (owner): each project room gets an object of its own, added over time. The 28 objects are the
   controller's picks; the owner may swap any.
+
+## Part 1, built 2026-12-26
+
+Batches 1 and 2 are drawn, baked and in the table: 14 of the 28. Every other project shows the crate. Step 2, the look
+beside the cabinet, is done, and step 3's "How to add an object" is in [rooms-art.md](../../wiki/rooms-art.md).
+
+- **Where things live.** `web/src/rooms/art/objects.ts` is the table from project to object, `web/src/rooms/art/objects/` holds one file each, the
+  cabinet too. The bake names the pictures `object/<project>` and `busy/<project>`, the second look of a moving part.
+- **The places stayed.** An object may be 2x2 tiles, but the two figures behind it leave about 36 pixels between them. All 14
+  fit there, so nobody's place moved, and the cabinet's and the crate's rooms are as they were. `objects.test.ts` checks
+  each object in the table against every figure at every place.
+- **What moves:** the prism's colours, the old computer's screen, the terminal, the gramophone's record, the rack's
+  lights, the press, the orange tree's leaves, the gate's torches and the calendar's page. `Busy` in `Figures.tsx` plays it.
+- **Weight.** The page's chunk is 30.5 KB gzipped and each sheet 30.6 KB. The sheets' limit in `sheets.test.ts` went from
+  30 to 45 KB, which with the chunk stays under the 80 KB of the Acceptance.
+- **Left for part 2:** batches 3 and 4, a new `docs/images/rooms.webp`, the summary of `rooms.md` that says the objects
+  are not built, `status.md`, and the closeout. When lantern's object gets a part that moves, the test "Pause motion stops
+  everything" in `walks.spec.ts` counts one animation more after "Resume motion".

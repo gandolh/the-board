@@ -82,9 +82,10 @@ describe("the baked sheets (npm run bake:rooms)", () => {
     expect(wrong).toEqual([]);
   });
 
-  it("weigh less than 30 KB each, since a theme loads one of them", () => {
-    expect(sheets.day.bytes).toBeLessThan(30_000);
-    expect(sheets.night.bytes).toBeLessThan(30_000);
+  // A theme loads one of them beside the page's own 30 KB, and the two together stay under 80.
+  it("weigh less than 45 KB each", () => {
+    expect(sheets.day.bytes).toBeLessThan(45_000);
+    expect(sheets.night.bytes).toBeLessThan(45_000);
   });
 
   it("give everybody the same 15 frames in one row, in the same places, and work at the end of it", () => {

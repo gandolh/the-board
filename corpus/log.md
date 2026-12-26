@@ -922,3 +922,12 @@ hour without a `leave` makes it stale. The database gets a table `visits` (migra
 `brief-board all`. Names over the figures no longer cover each other. How visits work: [server.md](wiki/server.md) and
 [rooms.md](wiki/rooms.md). The art's section of `rooms.md` is a page now, [rooms-art.md](wiki/rooms-art.md).
 [Brief 42](briefs/done/42-visits-an-agent-on-a-ticket-without-a-run.md).
+
+## [2026-12-26] part 1 built | Brief 44: fourteen projects get an object of their own
+
+Batches 1 and 2 are drawn: from prism-rust's glass prism to almanac's calendar on its easel, 14 objects stand where the
+crate stood. One table, `OBJECTS`, says whose room shows which. Nine of them have a part that moves while somebody awake
+works there, and it lies still under reduced motion and while motion is paused. No place around the object moved: every
+object is drawn to fit between the two figures who work behind it, and a test holds that. How to add one:
+[rooms-art.md](wiki/rooms-art.md). Batches 3 and 4 are part 2, so the brief stays in `todo/`. A web-only deploy shows them.
+[Brief 44](briefs/todo/44-each-project-gets-its-own-object.md), "Part 1, built".

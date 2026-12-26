@@ -15,8 +15,16 @@ describe("what stands in a room", () => {
     "atrium",
     "vps-deploy",
     "my-personal-skills",
+    "newspapper",
+    "orangery",
+    "satchel",
+    "presentation-sites",
+    "shelfmark",
+    "gatehouse",
+    "almanac",
   ];
-  const objectIn = (project: string) => frames(project).filter((frame) => !/shelf|rug|plant|lamp/.test(frame));
+  const objectIn = (project: string) =>
+    frames(project).filter((frame) => !/^prop\/(shelf|rug|plant|lamp)$/.test(frame));
 
   it.each(DRAWN)("gives %s an object of its own", (project) => {
     expect(objectIn(project)).toEqual([`object/${project}`]);

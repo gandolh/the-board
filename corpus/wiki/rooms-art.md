@@ -45,8 +45,8 @@ sheets with the grids pixel by pixel, so it fails when somebody changes a grid a
 - **What the bake refuses**: more than 32 colours, a strong red, amber or green outside a lamp, a window or a screen, an
   unknown colour, a pixel that stands alone and isn't marked, and a character's frame on another floor row or of
   another height. A step may be one pixel lower, and a pose marked `low` sits.
-- **Weight.** Each sheet is 24.8 KB, 8.2 KB for the two together before the cast. A theme loads one, so with the page's
-  own chunk (29.0 KB gzipped) 54 KB travel. A test stops at 30 KB a sheet.
+- **Weight.** Each sheet is 30.6 KB with 14 projects' objects, 24.8 KB before them. A theme loads one, so with the page's
+  own chunk (30.5 KB gzipped) 61 KB travel; the page may load 80. An object is about 0.4 KB. A test stops at 45 KB a sheet.
 - **On the page** an art pixel is a whole number of device pixels, and things stand on whole art pixels. The sample,
   [design/rooms/](../../design/rooms/README.md), shows how to do both, the walk and the hammering.
 
