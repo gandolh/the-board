@@ -221,6 +221,44 @@ test("under reduced motion nothing is animated, a change is placed, and the page
   await expect(page.getByRole("button", { name: /motion/ })).toHaveCount(0);
 });
 
+/** Who works in a room, with the picture of the sheet that it shows. */
+const shownAtWork = (page: Page) =>
+  figures(page, "work").evaluateAll(
+    (all, frames) =>
+      all
+        .map((el) => {
+          const strip = el.querySelector("[style*='background-position']");
+          if (!strip) return "nobody";
+          const { transform, backgroundPositionY } = getComputedStyle(strip);
+          const [x, y] = [-new DOMMatrix(transform).e, -parseFloat(backgroundPositionY)];
+          return frames.find(([, frame]) => frame.x === x && frame.y === y)?.[0] ?? `nothing at ${x},${y}`;
+        })
+        .sort(),
+    Object.entries(FRAMES),
+  );
+const GESTURES = ["brief-auditor", "design-critic", "design-director", "design-judge", "design-sketcher"];
+
+for (const still of ["under reduced motion", "while motion is paused"]) {
+  test(`${still} everybody at an object holds the first picture of its gesture`, async ({ page }) => {
+    const visits = GESTURES.map((agent, i) => visitTo(`${PROJECTS[i % 3]}-1`, agent, i + 1, 20 - i));
+    const here = async () => {
+      await page.route("**/brief-board-api/api/visits", (route) =>
+        route.fulfill({ json: { open: visits, latest: visits } }),
+      );
+    };
+    if (still === "under reduced motion") await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page, {}, here);
+    if (still === "while motion is paused") {
+      const moving = () =>
+        figures(page, "work").evaluateAll((all) => all.map((el) => el.getAnimations({ subtree: true }).length));
+      expect(await moving()).toEqual(GESTURES.map(() => 1));
+      await page.getByRole("button", { name: "Pause motion" }).click();
+    }
+    expect(await running(page)).toBe(0);
+    expect(await shownAtWork(page)).toEqual(GESTURES.map((agent) => `${agent}/work1`));
+  });
+}
+
 test("only transform and opacity are animated", async ({ page }) => {
   const board = await open(page, { "almanac-1": "builder-a" });
   await board.say({ "wicket-1": "controller" });

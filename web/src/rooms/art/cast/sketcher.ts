@@ -1,5 +1,7 @@
+import { stack } from "../compose";
 import { headOf } from "../heads";
 import type { Look } from "../types";
+import { HOLDS, HOLDS_AND_REACHES, PENCIL_AT_WORK } from "../working";
 
 const HAT_TOWARD = `
 ..........K.
@@ -50,6 +52,39 @@ KKKKKKKKKKK.
   .trim()
   .split("\n");
 
+const PAD = `
+.KtKtKtKtKtKK
+KCCCCCCCCCCCK
+KCCrrCCCCCCCK
+KCrrrrCCCCCCK
+KCrrrrCCCCCCK
+KCCrrCCCCCCCK
+KllClCCCCCCCK
+KClllCCCCCCCK
+99CCCCCCCCCCK
+99CCCCCCCCCCK
+KKKKKKKKKKKKK
+`
+  .trim()
+  .split("\n");
+
+const PENCIL_UP = `
+.K..
+KnK.
+KHK.
+KHK.
+KHK.
+KHK.
+KHK.
+999K
+9999
+K99K
+KRK.
+.K..
+`
+  .trim()
+  .split("\n");
+
 /** A bun with a pencil through it and a sketch pad. */
 export const SKETCHER: Look = {
   name: "design-sketcher",
@@ -60,4 +95,28 @@ export const SKETCHER: Look = {
     away: { grid: HAT_AWAY, at: [0, -4] },
   },
   carries: { grid: THING, at: [-10, -5] },
+  // Draws with the head down, then looks up and measures the object with the pencil.
+  work: [
+    { name: "work1", grid: HOLDS, facing: "toward", head: [9, 5], hand: { item: "low", at: [6, 15] } },
+    { name: "work2", grid: HOLDS, facing: "toward", head: [9, 5], hand: { item: "high", at: [6, 15] } },
+    {
+      name: "work3",
+      grid: HOLDS_AND_REACHES,
+      facing: "toward",
+      head: [9, 4],
+      hand: { item: "pad", at: [3, 15] },
+      holds: { grid: PENCIL_UP, at: [26, 8] },
+    },
+  ],
+  hand: {
+    pad: PAD,
+    low: stack(17, 11, [
+      { grid: PAD, at: [0, 0] },
+      { grid: PENCIL_AT_WORK, at: [7, 1] },
+    ]),
+    high: stack(17, 11, [
+      { grid: PAD, at: [0, 0] },
+      { grid: PENCIL_AT_WORK, at: [5, -1] },
+    ]),
+  },
 };

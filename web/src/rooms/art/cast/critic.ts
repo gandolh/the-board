@@ -1,4 +1,5 @@
 import { headOf } from "../heads";
+import { BENDS_CLOSER } from "../looking";
 import type { Look } from "../types";
 
 const HAT_TOWARD = `
@@ -68,6 +69,43 @@ KTPPPQQTK...
   .trim()
   .split("\n");
 
+/** The far forearm comes with it. */
+const GLASS = `
+.....KKKKK..
+....KTTTTTK.
+...KTPPPPPTK
+...KTPPPCCTK
+...KTPPPPCTK
+...KTQPPPPTK
+...KTQQPPPTK
+....KTTTTTK.
+...KmmKKKK..
+44KmmK......
+4999K.......
+5999K.......
+KKK.........
+`
+  .trim()
+  .split("\n");
+
+const EYE_IN_GLASS = `
+.....KKKKK..
+....KTTTTTK.
+...KTaaaaaTK
+...KTaCCCaTK
+...KTCCKKCTK
+...KTCCKKCTK
+...KTaCCCaTK
+....KTTTTTK.
+...KmmKKKK..
+44KmmK......
+4999K.......
+5999K.......
+KKK.........
+`
+  .trim()
+  .split("\n");
+
 /** Round glasses under a bald head and a magnifying glass. */
 export const CRITIC: Look = {
   name: "design-critic",
@@ -79,4 +117,10 @@ export const CRITIC: Look = {
     down: { grid: HAT_ASLEEP, at: [0, 0] },
   },
   carries: { grid: THING, at: [-9, -9] },
+  // Bent to the object, with the glass before an eye and then nearer to it.
+  work: [
+    { name: "work1", grid: BENDS_CLOSER, facing: "toward", head: [11, 5], hand: { item: "eye", at: [16, 6] } },
+    { name: "work2", grid: BENDS_CLOSER, facing: "toward", head: [11, 5], hand: { item: "glass", at: [20, 7] } },
+  ],
+  hand: { eye: EYE_IN_GLASS, glass: GLASS },
 };

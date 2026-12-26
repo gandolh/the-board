@@ -12,6 +12,7 @@ export type Pose =
   | "page2"
   | "work1"
   | "work2"
+  | "work3"
   | `${"toward" | "away"}${1 | 2 | 3 | 4}`;
 
 /** Poses held one after the other, in a loop, each with its time in ms. One pose alone doesn't move. */
@@ -49,6 +50,10 @@ export const SEATED: Cycle = [
   ["page1", 2600],
 ];
 
+/**
+ * What each of them does at a project's object. The first picture is the one that stays when nothing moves. A gesture
+ * moves for less than two seconds and rests before it begins again.
+ */
 const WORK: Partial<Record<Character, Cycle>> = {
   "brief-builder": [
     ["work1", 380],
@@ -64,6 +69,35 @@ const WORK: Partial<Record<Character, Cycle>> = {
     ["work2", 420],
     ["work1", 420],
     ["stand", 900],
+  ],
+  "design-director": [
+    ["work1", 1000],
+    ["stand", 1200],
+    ["work2", 450],
+  ],
+  "design-sketcher": [
+    ["work1", 280],
+    ["work2", 260],
+    ["work1", 280],
+    ["stand", 1000],
+    ["work3", 800],
+  ],
+  "design-judge": [
+    ["work1", 1100],
+    ["stand", 1100],
+    ["work2", 700],
+  ],
+  "design-critic": [
+    ["work1", 900],
+    ["work2", 800],
+    ["stand", 1000],
+  ],
+  "brief-auditor": [
+    ["work1", 300],
+    ["work2", 240],
+    ["work1", 300],
+    ["stand", 1000],
+    ["work3", 520],
   ],
   helper: [
     ["work1", 2200],

@@ -5,7 +5,7 @@ export const PLACES = {
   shelf: [1.75, 0],
   rug: [1.5, 2.3],
   crate: [3.5, 0.62],
-  plant: [0.55, 3.7],
+  plant: [0.5, 3.75],
   lamp: [0.75, 5],
   /** The middle of the project's object. */
   object: [2.5, 2.2],

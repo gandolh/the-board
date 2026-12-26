@@ -52,13 +52,23 @@ describe("the pictures of a pose", () => {
     expect(missing).toEqual([]);
   });
 
-  it("only who has a gesture works with it, and the others stand", () => {
-    expect(["brief-builder", "controller", "helper"].map((name) => workOf(name as "helper")[0]?.[0])).toEqual([
-      "work1",
-      "work1",
-      "work1",
-    ]);
-    expect(workOf("design-critic")).toEqual([["stand", 1]]);
+  it("a gesture begins with its first picture, moves for less than two seconds and then rests", () => {
+    const gestures = AGENTS.filter(
+      (name) => !["brief-builder", "controller"].includes(name) && workOf(name).length > 1,
+    );
+    expect(gestures).toEqual(["brief-auditor", "design-director", "design-sketcher", "design-judge", "design-critic"]);
+    for (const name of gestures) {
+      const cycle = workOf(name);
+      expect(cycle[0]?.[0], name).toBe("work1");
+      const rests = cycle.filter(([pose]) => pose === "stand").map(([, ms]) => ms);
+      const moving = cycle.filter(([pose]) => pose !== "stand").map(([, ms]) => ms);
+      expect(rests, name).toHaveLength(1);
+      expect(rests[0], name).toBeGreaterThanOrEqual(800);
+      expect(
+        moving.reduce((sum, ms) => sum + ms, 0),
+        name,
+      ).toBeLessThan(2000);
+    }
   });
 
   it("moves the row by whole frames: the second step toward the viewer is the third picture", () => {

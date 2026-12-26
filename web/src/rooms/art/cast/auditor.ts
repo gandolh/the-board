@@ -1,5 +1,7 @@
+import { stack } from "../compose";
 import { headOf } from "../heads";
 import type { Look } from "../types";
+import { HOLDS, PENCIL_AT_WORK, STEPS_ASIDE } from "../working";
 
 const HAT_TOWARD = `
 ....KKKKK........
@@ -52,6 +54,23 @@ KKKKKKKKKK
   .trim()
   .split("\n");
 
+const CLIPBOARD = `
+...KKKK...
+KKKKTtKKKK
+KnnKttKnnK
+KnCCCCCCnK
+KnCtttCCnK
+KnCCCCCCnK
+KnCttttCnK
+99CCCCCCnK
+99CtttCCnK
+KnCCCCCCnK
+KnnnnnnnnK
+KKKKKKKKKK
+`
+  .trim()
+  .split("\n");
+
 /** A green-grey visor and a clipboard. */
 export const AUDITOR: Look = {
   name: "brief-auditor",
@@ -62,4 +81,20 @@ export const AUDITOR: Look = {
     away: { grid: HAT_AWAY, at: [0, -2] },
   },
   carries: { grid: THING, at: [-8, -6] },
+  // Goes down the clipboard, line by line, after a step to the side.
+  work: [
+    { name: "work1", grid: HOLDS, facing: "toward", head: [9, 5], hand: { item: "above", at: [7, 14] } },
+    { name: "work2", grid: HOLDS, facing: "toward", head: [9, 5], hand: { item: "below", at: [7, 14] } },
+    { name: "work3", grid: STEPS_ASIDE, facing: "toward", head: [7, 5], carries: [8, 20] },
+  ],
+  hand: {
+    above: stack(17, 12, [
+      { grid: CLIPBOARD, at: [0, 0] },
+      { grid: PENCIL_AT_WORK, at: [7, -1] },
+    ]),
+    below: stack(17, 12, [
+      { grid: CLIPBOARD, at: [0, 0] },
+      { grid: PENCIL_AT_WORK, at: [6, 3] },
+    ]),
+  },
 };

@@ -3,7 +3,7 @@ import { thingsIn } from "../furnish";
 import { pixelOf } from "../layout";
 import { POSES, STANDS_AT } from "./body";
 import { CAST } from "./cast";
-import { characterFrames } from "./compose";
+import { characterFrames, posesOf } from "./compose";
 import { OBJECTS } from "./objects";
 import { PALETTE } from "./palette";
 import { PLACES, WORK_PLACES } from "./places";
@@ -15,6 +15,7 @@ interface Pixel {
   y: number;
   /** How far it is from the picture's anchor, up to the middle of the pixel. */
   aside: number;
+  column: number;
   row: number;
 }
 
@@ -25,17 +26,21 @@ function pixelsOf({ grid, anchor: [ax, ay] }: Pick<Frame, "grid" | "anchor">, at
     [...line].flatMap((key, column) => {
       if (key === "." || PALETTE[key]!.day.length > "#rrggbb".length) return [];
       const x = turned ? ax - 1 - column : column - ax;
-      return [{ x: left + x, y: top + row - ay, aside: Math.abs(x + 0.5), row }];
+      return [{ x: left + x, y: top + row - ay, aside: Math.abs(x + 0.5), column, row }];
     }),
   );
 }
 
 const SHOES = 27;
+const SHOULDERS = 14;
 /** Half the width of a body. What reaches further is a hand or a tool. */
 const BODY = 8;
-const figures = CAST.flatMap((look) => characterFrames(POSES, look, STANDS_AT)).filter(({ name }) =>
-  /\/(stand|work\d)$/.test(name),
-);
+const HEAD = 13;
+/** Everybody at rest and at every moment of its gesture. */
+const figures = CAST.flatMap((look) => {
+  const poses = posesOf(POSES, look);
+  return characterFrames(POSES, look, STANDS_AT).map((frame, i) => ({ ...frame, headFrom: poses[i]!.head[0] }));
+}).filter(({ name }) => /\/(stand|work\d)$/.test(name));
 const depthOf = ([column, row]: Point) => column + row;
 const objects = Object.entries(OBJECTS).map(([project, object]) => ({ project, ...object }));
 
@@ -50,21 +55,26 @@ describe("a project's object", () => {
     expect(outside).toEqual([]);
   });
 
-  it.each(objects)("of $project hides nobody who works behind it, but for a hand or a tool", ({ grid, anchor }) => {
-    const cover = new Set(pixelsOf({ grid, anchor }, PLACES.object).map(({ x, y }) => `${x},${y}`));
-    const behind = WORK_PLACES.filter(({ at }) => depthOf(at) < depthOf(PLACES.object));
-    expect(behind).toHaveLength(2);
-    const hidden = behind.flatMap(({ at, turned }) =>
-      figures.flatMap((figure) => {
-        const reach = figure.name.endsWith("/stand") ? Infinity : BODY;
-        const lost = pixelsOf(figure, at, turned).filter(
-          ({ x, y, row, aside }) => row < SHOES && aside < reach && cover.has(`${x},${y}`),
-        );
-        return lost.length > 0 ? [`${figure.name} at ${at.join()}: ${lost.length} pixels`] : [];
-      }),
-    );
-    expect(hidden).toEqual([]);
-  });
+  it.each(objects)(
+    "of $project hides no head or body that works behind it, only a hand or a tool",
+    ({ grid, anchor }) => {
+      const cover = new Set(pixelsOf({ grid, anchor }, PLACES.object).map(({ x, y }) => `${x},${y}`));
+      const behind = WORK_PLACES.filter(({ at }) => depthOf(at) < depthOf(PLACES.object));
+      expect(behind).toHaveLength(2);
+      const hidden = behind.flatMap(({ at, turned }) =>
+        figures.flatMap((figure) => {
+          const rests = figure.name.endsWith("/stand");
+          const inHead = (column: number) => column >= figure.headFrom && column < figure.headFrom + HEAD;
+          const lost = pixelsOf(figure, at, turned).filter(
+            ({ x, y, row, column, aside }) =>
+              row < SHOES && (rests || aside < BODY || (row < SHOULDERS && inHead(column))) && cover.has(`${x},${y}`),
+          );
+          return lost.length > 0 ? [`${figure.name} at ${at.join()}: ${lost.length} pixels`] : [];
+        }),
+      );
+      expect(hidden).toEqual([]);
+    },
+  );
 
   it.each(objects)("of $project has nobody's feet on it who works in front of it", ({ grid, anchor }) => {
     const object = pixelsOf({ grid, anchor }, PLACES.object);
@@ -99,6 +109,19 @@ describe("a project's object", () => {
       expect(touching).toEqual([]);
     },
   );
+
+  it("has no plant in front of anybody who works there, wherever a room puts one", () => {
+    const covered = [...plants.values()].flatMap((plant) => {
+      const leaves = new Set(pixelsOf(picture("prop/plant"), plant).map(({ x, y }) => `${x},${y}`));
+      return WORK_PLACES.filter(({ at }) => depthOf(at) < depthOf(plant)).flatMap(({ at, turned }) =>
+        figures.flatMap((figure) => {
+          const lost = pixelsOf(figure, at, turned).filter(({ x, y }) => leaves.has(`${x},${y}`));
+          return lost.length > 0 ? [`${figure.name} at ${at.join()}: ${lost.length} pixels by ${plant.join()}`] : [];
+        }),
+      );
+    });
+    expect(covered).toEqual([]);
+  });
 
   it.each(objects.filter(({ busy }) => busy))("of $project moves inside its own outline", ({ grid, busy }) => {
     const [left, top] = busy!.at;

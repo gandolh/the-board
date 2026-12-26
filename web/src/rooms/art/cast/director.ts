@@ -1,5 +1,6 @@
 import { headOf } from "../heads";
 import type { Look } from "../types";
+import { HOLDS, HOLDS_AND_REACHES } from "../working";
 
 const HAT_TOWARD = `
 ........KKK......
@@ -73,6 +74,49 @@ KCCCCTTK..
   .trim()
   .split("\n");
 
+const PLAN_HALF_OPEN = `
+.KKK...KKK.
+KCCTKKKCCTK
+KCCTiiiCCTK
+KCCTiCCCCTK
+KCCTiCCCCTK
+99CTiCCCC99
+99CTiiiCC99
+KCCTiCiCCTK
+KCCTiCiCCTK
+KCCTiiiCCTK
+KCCTKKKCCTK
+.KKK...KKK.
+`
+  .trim()
+  .split("\n");
+
+const PLAN_OPEN = `
+.KKK.........KKK.
+KCCTKKKKKKKKKCCTK
+KCCTiiiiiiiiiCCTK
+KCCTiCCCCCiiiCCTK
+KCCTiCCCCCiiiCCTK
+KCCTiCCCCCCCiCC99
+KCCTiiiiCCCCiCC99
+KCCTiCCiCCCCiCCTK
+KCCTiCCiiiiiiCCTK
+KCCTiiiiiiiiiCCTK
+KCCTKKKKKKKKKCCTK
+.KKK.........KKK.
+`
+  .trim()
+  .split("\n");
+
+const FINGER = `
+.KKK
+9999
+99KK
+KK..
+`
+  .trim()
+  .split("\n");
+
 /** A beret, a scarf and a rolled plan. */
 export const DIRECTOR: Look = {
   name: "design-director",
@@ -83,4 +127,17 @@ export const DIRECTOR: Look = {
     away: { grid: HAT_AWAY, at: [-2, -4] },
   },
   carries: { grid: THING, at: [-8, -12] },
+  // Points at the object with the plan open, after it was unrolled.
+  work: [
+    {
+      name: "work1",
+      grid: HOLDS_AND_REACHES,
+      facing: "toward",
+      head: [9, 4],
+      hand: { item: "open", at: [1, 15] },
+      holds: { grid: FINGER, at: [27, 15] },
+    },
+    { name: "work2", grid: HOLDS, facing: "toward", head: [9, 5], hand: { item: "halfOpen", at: [8, 15] } },
+  ],
+  hand: { open: PLAN_OPEN, halfOpen: PLAN_HALF_OPEN },
 };
