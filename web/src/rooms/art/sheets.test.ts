@@ -97,25 +97,11 @@ describe("the baked sheets (npm run bake:rooms)", () => {
     const everybody = "stand toward1 toward2 toward3 toward4 away1 away2 away3 away4 asleep sit mug1 mug2 page1 page2";
     const places = [0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448].map((x) => [x, 0]);
     for (const { name } of CAST) expect(row(name, everybody.split(" "))).toEqual(places);
-    const withWork = CAST.filter((look) => posesOf(POSES, look).length > 15).map(({ name }) => name);
-    expect(withWork).toEqual([
-      "brief-builder",
-      "controller",
-      "brief-auditor",
-      "owner-steps",
-      "screen-capturer",
-      "design-director",
-      "design-sketcher",
-      "design-judge",
-      "design-critic",
-      "comment-sicko",
-      "helper",
-    ]);
-    for (const look of CAST.filter(({ name }) => withWork.includes(name))) {
+    for (const look of CAST) {
       const work = posesOf(POSES, look)
         .slice(15)
         .map(({ name }) => name);
-      expect(work).toEqual(["work1", "work2", "work3"].slice(0, work.length));
+      expect(work).toEqual(["work1", "work2", "work3"].slice(0, Math.max(2, work.length)));
       expect(row(look.name, work)).toEqual([480, 512, 544].slice(0, work.length).map((x) => [x, 0]));
     }
   });

@@ -1,5 +1,7 @@
+import { stack } from "../compose";
 import { headOf } from "../heads";
 import type { Look } from "../types";
+import { REACHES, RUBS } from "../working";
 
 const HAT_TOWARD = `
 ....KKKKKKK..
@@ -30,22 +32,42 @@ const HAT_AWAY = `
   .trim()
   .split("\n");
 
-const THING = `
-...KK.KKK.....
-.KKrrKrrrKK...
-KrrCrrrCrrrK..
-.KrrrrCrrrrK..
-KrrCrrrrrCrrK.
-KrrrrCrrrrrK..
-.KRrrrrrCrrrK.
-KRrrCrrrrrRK..
-.KKRRrrrRRKK..
-...KKKRRKnK...
-......KKKnnK..
-.........KCCK.
-.........KCCCK
-.........KCCCK
-..........KKK.
+const DUSTER = `
+.KK.KK.KK.KK
+KrrKrrKrrKrK
+KrrCrrCrrCrK
+.KrCrrCrrCrK
+.KrrCrCrCrK.
+.KRrCrCrCrK.
+..KrrCCCrK..
+..KRrrCrRK..
+...KRrrRK...
+...KRRRK....
+...KnKK.....
+..KnnK......
+99nK........
+999.........
+KKK.........
+`
+  .trim()
+  .split("\n");
+
+const DUST = `
+TT....C
+....T.C
+.C..T..
+.CC....
+`
+  .trim()
+  .split("\n");
+
+/** On the object, with a finger out. */
+const GLOVE = `
+.KKKK.
+KCCCCK
+CCCCCK
+CCCTK.
+KKKK..
 `
   .trim()
   .split("\n");
@@ -59,5 +81,26 @@ export const REVIEWER: Look = {
     toward: { grid: HAT_TOWARD, at: [0, -1] },
     away: { grid: HAT_AWAY, at: [0, -1] },
   },
-  carries: { grid: THING, at: [-11, -12] },
+  carries: { grid: DUSTER.map((row) => [...row].reverse().join("")), at: [-9, -12] },
+  // Dusts, after a glove has gone along the object.
+  work: [
+    { name: "work1", grid: RUBS, facing: "toward", head: [9, 4], hand: { item: "duster", at: [20, 2] } },
+    { name: "work2", grid: RUBS, facing: "toward", head: [9, 4], hand: { item: "dusting", at: [20, 4] } },
+    {
+      name: "work3",
+      grid: REACHES,
+      facing: "toward",
+      head: [9, 5],
+      carries: [10, 20],
+      hand: { item: "glove", at: [26, 14] },
+    },
+  ],
+  hand: {
+    duster: DUSTER,
+    dusting: stack(12, 17, [
+      { grid: DUSTER, at: [0, 0] },
+      { grid: DUST, at: [5, 12] },
+    ]),
+    glove: GLOVE,
+  },
 };

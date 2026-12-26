@@ -1,5 +1,6 @@
 import { headOf } from "../heads";
 import type { Look } from "../types";
+import { RUBS } from "../working";
 
 const HAT_TOWARD = `
 ....KKKKKKKK....
@@ -60,6 +61,34 @@ const SKIRT = `
   .trim()
   .split("\n");
 
+const BRUSH_UP = `
+......KKK.
+.....KRRRK
+....KRrRRK
+....KRRRRK
+...KTTRKK.
+..KnnTK...
+.KnnKK....
+999K......
+9999......
+.KKK......
+`
+  .trim()
+  .split("\n");
+
+const BRUSH_DOWN = `
+9KK........
+99nKKK.....
+999nnnKKKK.
+.KKnnTTRRRK
+...KKTRRrRK
+.....KRRRRK
+......KRRK.
+.......KK..
+`
+  .trim()
+  .split("\n");
+
 /** Round curls, a paint apron and a palette. */
 export const PRODUCER: Look = {
   name: "impeccable-asset-producer",
@@ -71,4 +100,24 @@ export const PRODUCER: Look = {
   },
   skirt: { grid: SKIRT, at: [2, 17] },
   carries: { grid: THING, at: [-10, -5] },
+  // Paints up and down, with the palette in the other hand.
+  work: [
+    {
+      name: "work1",
+      grid: RUBS,
+      facing: "toward",
+      head: [9, 4],
+      carries: [10, 20],
+      hand: { item: "up", at: [20, 7] },
+    },
+    {
+      name: "work2",
+      grid: RUBS,
+      facing: "toward",
+      head: [9, 4],
+      carries: [10, 20],
+      hand: { item: "down", at: [21, 13] },
+    },
+  ],
+  hand: { up: BRUSH_UP, down: BRUSH_DOWN },
 };

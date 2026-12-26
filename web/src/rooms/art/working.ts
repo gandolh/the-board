@@ -65,6 +65,8 @@ function bodyWith(...arms: readonly Placement[]): Grid {
 export const HOLDS = bodyWith(NEAR_HOLDS, FAR_HOLDS);
 /** The near hand before the chest and the far arm out. */
 export const HOLDS_AND_REACHES = bodyWith(NEAR_HOLDS, FAR_REACHES);
+/** The far arm out to the object, a little below the shoulder. */
+export const REACHES = bodyWith(NEAR_HANGS, FAR_REACHES);
 /** The far elbow bent, for what is pressed against the object. */
 export const RUBS = bodyWith(NEAR_HANGS, FAR_BENT);
 /** Both hands before the face. */

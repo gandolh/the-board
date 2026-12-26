@@ -1,5 +1,7 @@
+import { stack } from "../compose";
 import { headOf } from "../heads";
 import type { Look } from "../types";
+import { HOLDS, PENCIL_AT_WORK } from "../working";
 
 const HAT_TOWARD = `
 ....KKKKKKK....
@@ -56,6 +58,29 @@ KKCCCCCCCCTK
   .trim()
   .split("\n");
 
+const OPEN_BOOK = `
+.KKKKKKK.KKKKKK.
+KRCCCCCCKCCCCCRK
+KRCttttCKCttttRK
+KRCCCCCCKCCCCCRK
+KRCtttCCKCCCCCRK
+KRCCCCCCKCCCCCRK
+99CttttCKCCCCCRK
+99CCCCCCKCCCCCRK
+KRRRRRRRKRRRRRRK
+.KKKKKKKKKKKKKK.
+`
+  .trim()
+  .split("\n");
+
+const NEW_LINES = `
+ttt.
+....
+tttt
+`
+  .trim()
+  .split("\n");
+
 /** A straw bob, a cardigan and a thick book. */
 export const DOCUMENTER: Look = {
   name: "impeccable-documenter",
@@ -66,4 +91,20 @@ export const DOCUMENTER: Look = {
     away: { grid: HAT_AWAY, at: [-1, -2] },
   },
   carries: { grid: THING, at: [-10, -7] },
+  // Writes one line under the other in the open book.
+  work: [
+    { name: "work1", grid: HOLDS, facing: "toward", head: [9, 4], hand: { item: "begun", at: [2, 15] } },
+    { name: "work2", grid: HOLDS, facing: "toward", head: [9, 5], hand: { item: "further", at: [2, 15] } },
+  ],
+  hand: {
+    begun: stack(21, 12, [
+      { grid: OPEN_BOOK, at: [0, 0] },
+      { grid: PENCIL_AT_WORK, at: [11, -2] },
+    ]),
+    further: stack(21, 12, [
+      { grid: OPEN_BOOK, at: [0, 0] },
+      { grid: NEW_LINES, at: [10, 4] },
+      { grid: PENCIL_AT_WORK, at: [11, 1] },
+    ]),
+  },
 };

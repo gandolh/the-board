@@ -45,7 +45,7 @@ export interface Pose {
   carries?: Point;
   /** Which drawing of the thing at work goes with this pose, and where. */
   hand?: { item: string; at: Point };
-  /** What everybody holds in this pose, such as the mug. */
+  /** Drawn last: what everybody holds in this pose, such as the mug, or what comes with it, such as a flash. */
   holds?: Placement;
   /** Sits, so it is shorter than the standing poses. */
   low?: true;

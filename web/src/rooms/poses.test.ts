@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { POSES, STANDS_AT } from "./art/body";
 import { CAPTURER } from "./art/cast/capturer";
-import { characterFrames } from "./art/compose";
+import { characterFrames, posesOf } from "./art/compose";
 import { FRAMES } from "./art/frames";
 import { PALETTE } from "./art/palette";
 import { AGENTS } from "./figures";
+import { CAST } from "./art/cast";
 import { ASLEEP, rowOf, SEATED, shiftOf, stepsOf, stepsOn, workOf } from "./poses";
 import type { Act } from "./ways";
 
@@ -64,20 +65,19 @@ describe("the pictures of a pose", () => {
     expect(missing).toEqual([]);
   });
 
+  it("everybody in the cast has a gesture, and each picture of it is played", () => {
+    expect(CAST.map(({ name }) => name)).toEqual(expect.arrayContaining(AGENTS));
+    for (const look of CAST) {
+      const drawn = posesOf([], look).map(({ name }) => name);
+      const played = workOf(look.name as "helper").map(([pose]) => pose);
+      expect(drawn, look.name).toContain("work1");
+      expect(new Set(played), look.name).toEqual(new Set([...drawn, "stand"]));
+    }
+  });
+
   it("a gesture begins with its first picture, moves for less than two seconds and then rests", () => {
-    const gestures = AGENTS.filter(
-      (name) => !["brief-builder", "controller"].includes(name) && workOf(name).length > 1,
-    );
-    expect(gestures).toEqual([
-      "brief-auditor",
-      "owner-steps",
-      "screen-capturer",
-      "design-director",
-      "design-sketcher",
-      "design-judge",
-      "design-critic",
-      "comment-sicko",
-    ]);
+    const gestures = AGENTS.filter((name) => name !== "controller");
+    expect(gestures).toHaveLength(13);
     for (const name of gestures) {
       const cycle = workOf(name);
       expect(cycle[0]?.[0], name).toBe("work1");

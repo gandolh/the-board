@@ -1,5 +1,7 @@
+import { stack } from "../compose";
 import { headOf } from "../heads";
 import type { Look } from "../types";
+import { REACHES } from "../working";
 
 const HAT_TOWARD = `
 .............
@@ -53,6 +55,27 @@ KkkkkKK...
   .trim()
   .split("\n");
 
+const PEN = `
+.KKKK..
+KjkkkK.
+KjkkkK.
+KjkkkK.
+KHHHhK.
+KjkkkK.
+KjkkkK.
+99kkkK.
+999kkK.
+99kkkK.
+.KTTTK.
+.KTKTK.
+.KTKTK.
+..KTK..
+..KTK..
+...K...
+`
+  .trim()
+  .split("\n");
+
 /** A parted head of hair, a moustache, sleeve garters and a fountain pen. */
 export const APPLIER: Look = {
   name: "impeccable-manual-edit-applier",
@@ -63,4 +86,16 @@ export const APPLIER: Look = {
     away: { grid: HAT_AWAY, at: [0, -2] },
   },
   carries: { grid: THING, at: [-7, -11] },
+  // Takes aim with the pen, then makes one small mark.
+  work: [
+    { name: "work1", grid: REACHES, facing: "toward", head: [9, 4], hand: { item: "pen", at: [24, 5] } },
+    { name: "work2", grid: REACHES, facing: "toward", head: [9, 5], hand: { item: "mark", at: [24, 8] } },
+  ],
+  hand: {
+    pen: PEN,
+    mark: stack(8, 18, [
+      { grid: PEN, at: [0, 0] },
+      { grid: ["jjjj", ".jj."], at: [1, 16] },
+    ]),
+  },
 };

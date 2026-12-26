@@ -35,7 +35,6 @@ const AWAY: Cycle = [
   ["away4", STEP_MS],
 ];
 
-const STAND: Cycle = [["stand", 1]];
 export const ASLEEP: Cycle = [["asleep", 1]];
 
 /** Now and then a drink, now and then a page. */
@@ -51,10 +50,10 @@ export const SEATED: Cycle = [
 ];
 
 /**
- * What each of them does at a project's object. The first picture is the one that stays when nothing moves. A gesture
- * moves for less than two seconds and rests before it begins again.
+ * What each of them does at a project's object. The first picture is the one that stays when nothing moves. An agent's
+ * gesture moves for less than two seconds (the controller's a little more) and rests before it begins again.
  */
-const WORK: Partial<Record<Character, Cycle>> = {
+const WORK: Record<Character, Cycle> = {
   "brief-builder": [
     ["work1", 380],
     ["work2", 180],
@@ -120,6 +119,31 @@ const WORK: Partial<Record<Character, Cycle>> = {
     ["work2", 190],
     ["stand", 1100],
   ],
+  "impeccable-asset-producer": [
+    ["work1", 340],
+    ["work2", 340],
+    ["work1", 340],
+    ["work2", 340],
+    ["stand", 1000],
+  ],
+  "impeccable-documenter": [
+    ["work1", 850],
+    ["work2", 850],
+    ["stand", 1000],
+  ],
+  "impeccable-finish-reviewer": [
+    ["work1", 220],
+    ["work2", 220],
+    ["work1", 220],
+    ["work2", 220],
+    ["stand", 1000],
+    ["work3", 850],
+  ],
+  "impeccable-manual-edit-applier": [
+    ["work1", 1000],
+    ["work2", 500],
+    ["stand", 1100],
+  ],
   helper: [
     ["work1", 2200],
     ["work2", 1700],
@@ -128,7 +152,7 @@ const WORK: Partial<Record<Character, Cycle>> = {
   ],
 };
 
-export const workOf = (character: Character): Cycle => WORK[character] ?? STAND;
+export const workOf = (character: Character): Cycle => WORK[character];
 
 /** How a figure steps on a leg: down the screen toward the viewer, up it away. To the left it is turned round. */
 export function stepsOn({ from, to }: Pick<Leg, "from" | "to">): { cycle: Cycle; turned: boolean } {

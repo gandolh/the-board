@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { FRAMES } from "../src/rooms/art/frames";
+import { LOUNGE_PLACES } from "../src/rooms/art/places";
 import { BASE, runsBoard, stubBoard, visitTo } from "./fixtures";
 
 /** Who has an open run on which ticket. */
@@ -236,35 +237,27 @@ const shownAtWork = (page: Page) =>
         .sort(),
     Object.entries(FRAMES),
   );
-const GESTURES = [
-  "brief-auditor",
-  "comment-sicko",
-  "design-critic",
-  "design-director",
-  "design-judge",
-  "design-sketcher",
-  "owner-steps",
-  "screen-capturer",
-];
+const AGENTS = Object.keys(LOUNGE_PLACES.desks).sort();
+const FOUR_ROOMS = [...PROJECTS, "gazette"];
 
 for (const still of ["under reduced motion", "while motion is paused"]) {
   test(`${still} everybody at an object holds the first picture of its gesture`, async ({ page }) => {
-    const visits = GESTURES.map((agent, i) => visitTo(`${PROJECTS[i % 3]}-1`, agent, i + 1, 20 - i));
+    const visits = AGENTS.map((agent, i) => visitTo(`${FOUR_ROOMS[i % 4]}-1`, agent, i + 1, 20 - i));
     const here = async () => {
       await page.route("**/brief-board-api/api/visits", (route) =>
         route.fulfill({ json: { open: visits, latest: visits } }),
       );
     };
     if (still === "under reduced motion") await page.emulateMedia({ reducedMotion: "reduce" });
-    await open(page, {}, here);
+    await open(page, {}, here, FOUR_ROOMS);
     if (still === "while motion is paused") {
       const moving = () =>
         figures(page, "work").evaluateAll((all) => all.map((el) => el.getAnimations({ subtree: true }).length));
-      expect(await moving()).toEqual(GESTURES.map(() => 1));
+      expect(await moving()).toEqual(AGENTS.map(() => 1));
       await page.getByRole("button", { name: "Pause motion" }).click();
     }
     expect(await running(page)).toBe(0);
-    expect(await shownAtWork(page)).toEqual(GESTURES.map((agent) => `${agent}/work1`));
+    expect(await shownAtWork(page)).toEqual(AGENTS.map((agent) => `${agent}/work1`));
   });
 }
 
