@@ -904,4 +904,12 @@ works: [rooms.md](wiki/rooms.md), "The page". It goes live with brief 41's deplo
 The 14 agents and the helper are drawn as looks over the builder's body, with frames to sit, drink and read, and the
 lounge has its room, 14 desks, a sofa and a cat. The page doesn't show them yet: who stands where, the walks and the tab
 are part 2, so the brief stays in `todo/`. Nothing to deploy.
-[Brief 41](briefs/todo/41-the-lounge-and-the-first-two-characters.md), "Part 1, built".
+[Brief 41](briefs/done/41-the-lounge-and-the-first-two-characters.md), "Part 1, built".
+
+## [2026-12-26] built, ready for the web-only deploy | Brief 41: the lounge and the first two characters
+
+The Rooms page is alive: whoever starts a run gets up in the lounge, walks to the project's room and works there, and goes
+home when the run ends. The lounge has the 14 agents at their desks, the list says what each one's label says, and "Pause
+motion" stops it all. The way in is a "Rooms" tab, and on a phone a door icon in the header. Below 1400 px the header's
+tabs stand closer together to make room. How the walks work: [rooms.md](wiki/rooms.md), "Who is on it, and how they walk".
+[Brief 41](briefs/done/41-the-lounge-and-the-first-two-characters.md).

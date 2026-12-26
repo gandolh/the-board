@@ -1,19 +1,18 @@
 ---
-summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); the page with its map and its list is built (brief 40, 2026-12-26), empty of characters and linked from nowhere until brief 41 is done, whose drawings (the 14 agents, the helper, the lounge) are there since 2026-12-26 - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, how the art is made (the sizes, the palette, the grids, the looks, the lounge's places and the bake), and how the page is built (where the rooms and the streets are, the zoom's steps, the labels, what the library does). Read before changing anything about the page. The research behind it is research-agent-rooms.md.
+summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); the page is built with its map, its list, the lounge, the walks and the way in (briefs 39 to 41, 2026-12-26), and waits for its deploy; visits, the other gestures and the objects are not built - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, how the art is made (the sizes, the palette, the grids, the looks, the lounge's places and the bake), how the page is built (where the rooms and the streets are, the zoom's steps, the labels, what the library does), and who stands where, how a walk finds its way, its layers and what it costs. Read before changing anything about the page. The research behind it is research-agent-rooms.md.
 updated: 2026-12-26
 ---
 
 # The Rooms page
 
 Agreed with the owner on 2026-12-22. The owner approved the sample room
-([39](../briefs/done/39-one-finished-room-day-and-night.md)) on 2026-12-26, and the page with its map and its list is
-built ([40](../briefs/done/40-the-rooms-page-a-map-of-every-project.md)). Nobody is drawn on it and nothing links to it
-yet. The other briefs are
-[41](../briefs/todo/41-the-lounge-and-the-first-two-characters.md), whose drawings are made and whose walks are not,
+([39](../briefs/done/39-one-finished-room-day-and-night.md)) on 2026-12-26. The same day the page with its map and its
+list was built ([40](../briefs/done/40-the-rooms-page-a-map-of-every-project.md)), then the lounge, the walks and the way in
+([41](../briefs/done/41-the-lounge-and-the-first-two-characters.md)). The other briefs are
 [42](../briefs/todo/42-visits-an-agent-on-a-ticket-without-a-run.md),
 [43](../briefs/todo/43-the-other-agents-get-their-gestures.md) and
 [44](../briefs/todo/44-each-project-gets-its-own-object.md), plus brief 81 in my-personal-skills, which makes the
-skills report visits. The page goes live with brief 41. The measurements are in
+skills report visits. The page goes live with the next web-only deploy. The measurements are in
 [research-agent-rooms.md](research-agent-rooms.md).
 
 ## What it is
@@ -34,7 +33,8 @@ has any other name is drawn as a plain helper.
   open runs is drawn three times, in the rooms of those projects.
 - **Walking follows a change the page saw.** On the first load, after the tab was hidden, under reduced motion and
   while motion is paused, figures are placed where they belong without a walk.
-- **An agent that never reported is never called idle.** Its label says "Never reported".
+- **An agent that never reported is never called idle.** It says "Doesn't report yet", and from
+  brief 42 on "Never reported".
 - **An empty room shows its last run**: the ticket, how it ended and how long ago.
 - **The page reads, and that is all.** A click opens the detail panel the board already has.
 - **The map is never the only way.** A plain list of agents and projects sits beside it and says the same things.
@@ -114,7 +114,7 @@ sheets with the grids pixel by pixel, so it fails when somebody changes a grid a
   unknown colour, a pixel that stands alone and isn't marked, and a character's frame on another floor row or of
   another height. A step may be one pixel lower, and a pose marked `low` sits.
 - **Weight.** Each sheet is 24.8 KB, 8.2 KB for the two together before the cast. A theme loads one, so with the page's
-  own chunk (22.1 KB gzipped) 47 KB travel. A test stops at 30 KB a sheet.
+  own chunk (29.0 KB gzipped) 54 KB travel. A test stops at 30 KB a sheet.
 - **On the page** an art pixel is a whole number of device pixels, and things stand on whole art pixels. The sample,
   [design/rooms/](../../design/rooms/README.md), shows how to do both, the walk and the hammering.
 
@@ -142,6 +142,36 @@ out the zoom.
   `RoomsMap.tsx` puts it back in a layout effect.
 - **Pointer and keyboard.** A room's box overlaps its neighbours' empty corners, so only the drawn part and the label
   take the pointer. The map is hidden from the keyboard and from screen readers, and the list holds all of it.
+
+## Who is on it, and how they walk
+
+`figures.ts` and `ways.ts` are functions without a screen, `stage.ts` keeps who is on the map from one answer to the next,
+and `Figures.tsx`, `Walker.tsx` and `Body.tsx` draw them.
+
+- **The name decides the character** (`characterOf`): `builder`, `builder-*`, `build-*` and `redesign-*` are brief-builder,
+  `controller` is the main session, anybody else is the helper. So a run signed with another agent's name, `design-critic`
+  too, is a helper until brief 42.
+- **Places.** `WORK_PLACES` in `places.ts` are the four around a room's object. A figure keeps its place while its run is
+  open. The fifth run's figure walks to the door and is not drawn there; the room's label counts it, "+1".
+- **What the lounge says.** On the map one sign: the builder's and the main session's last run, then "12 agents don't report
+  yet." The list has a line for each of the 14. The last run is the newest that the board's answer holds, and the answer
+  holds one run for each ticket: a run that somebody else took over later is not in it.
+- **A name tag** hangs over each figure with a run, above all walls, so somebody behind a wall can be followed. Those at a
+  desk have theirs only from 4.5 CSS pixels to an art pixel, where two neighbours' names fit. The furthest zoom has none.
+- **A walk** is a breadth-first search over tiles, from door to door and never over a desk, the object or another's place.
+  Three tiles a second, eight seconds at most.
+- **Layers.** Each room has 100 layers of its own (`LAYERS`), and a figure takes the highest one that is right where it
+  walks. A walk is cut into **acts**, one for each layer, and an act is one animation that the browser plays without the
+  page. One animation for each straight piece made ten walkers cost a new layout of the page 57 times a second, and
+  acts make it 12.
+- **An empty box can't be animated for free.** Chromium runs an animation on an element that draws nothing on the page's own
+  thread, every frame. So the box of a name tag is there only while the name is.
+- **The walk's own animation is its only clock.** A figure whose run ends on the way turns round where it is seen.
+- **Placed, not walked:** the first answer, whatever changed while the tab was hidden, under reduced motion and while
+  paused. Paused, a zoom doesn't glide either. The pause is kept under `brief-board.rooms-motion`.
+- **What it costs**, with 29 rooms and ten figures walking at once, in headless Chromium at 390x844 with the CPU slowed four
+  times: 60 frames a second, 53 while the map is dragged too. The slowest frame, 179 ms, is the one in
+  which all ten get up. Not measured on a phone.
 
 ## What it changes elsewhere
 

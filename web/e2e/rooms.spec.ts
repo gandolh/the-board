@@ -78,7 +78,7 @@ test("the list alone, by keyboard, reaches every project and opens every ticket 
     await page.keyboard.press("Escape");
     await expect(panel).toHaveCount(0);
   }
-  expect(projects).toEqual(["almanac", "lantern", "shelfmark", "wicket"]);
+  expect(projects).toEqual(["almanac", "lantern", "shelfmark", "wicket", "the lounge"]);
   expect([...opened].sort()).toEqual(onMap);
 });
 
@@ -130,9 +130,8 @@ test("the map opens on the room at work, and on the lounge when nobody works", a
     await route.fulfill({ json: { sprint: { number: 3, startedOn: "2026-11-02" }, lanes } });
   });
   await page.reload();
-  const lounge = mapOf(page).getByText("Lounge");
-  await lounge.waitFor();
-  expect(await inMiddle(lounge)).toBeLessThanOrEqual(1);
+  await expect(mapOf(page).getByText("Lounge")).toBeInViewport({ ratio: 1 });
+  expect(await inMiddle(mapOf(page).getByTestId("lounge"))).toBeLessThanOrEqual(1);
 });
 
 test.describe("on a screen with 2.625 device pixels to a CSS pixel", () => {
@@ -194,9 +193,10 @@ test("a zoom that a click stops halfway still ends on a whole step", async ({ pa
   await stubBoard(page);
   await page.clock.install({ time: new Date("2026-11-11T10:30:06.000Z") });
   await page.goto(`${BASE}rooms`);
-  await page.clock.runFor(1000);
   const room = roomOf(page, "shelfmark");
   await room.waitFor();
+  // An installed clock still runs with the real one, so on a slow machine the zoom could end before the click.
+  await page.clock.pauseAt(new Date("2026-11-11T10:31:00.000Z"));
   await button(page, "+").click();
   await page.clock.runFor(60);
   const halfway = await stepOf(room);
@@ -303,11 +303,35 @@ test("an empty board says so", async ({ page }) => {
   await expect(mapOf(page)).toHaveCount(0);
 });
 
-test("no page links to the rooms yet", async ({ page }) => {
+test("the lounge's label gives the last run of the two who sign theirs, and the list says the same", async ({
+  page,
+}) => {
+  await open(page);
+  const lounge = mapOf(page).getByTestId("lounge");
+  await expect(lounge).toHaveText("Loungecontroller · No recent runs.12 agents don't report yet.");
+  const list = page.getByRole("region", { name: "Lounge" }).getByRole("listitem");
+  await expect(list).toHaveCount(14);
+  await expect(list.nth(0)).toHaveText("brief-builder2 open runs, in shelfmark and wicket.");
+  await expect(list.nth(2)).toHaveText("brief-auditorDoesn't report yet.");
+});
+
+test("the tab after Blocked by opens the page, and on a phone the icon in the header does", async ({ page }) => {
   await stubBoard(page);
-  for (const path of ["", "done", "sprints", "blocked", "account", "rooms"]) {
-    await page.goto(BASE + path);
-    await page.locator("a[href]").first().waitFor();
-    expect(await page.locator('a[href*="rooms"]').count(), path || "board").toBe(0);
-  }
+  await page.goto(BASE);
+  const tabs = page.getByRole("banner").getByRole("navigation", { name: "Pages" }).getByRole("link");
+  await expect(tabs).toHaveText(["Board", "Older Done", "Sprints", "Blocked by", "Rooms"]);
+  await tabs.last().click();
+  await expect(page.getByRole("heading", { name: "Rooms", exact: true })).toBeVisible();
+  expect(new URL(page.url()).pathname).toBe(`${BASE}rooms`);
+  await expect(tabs.last()).toHaveAttribute("aria-current", "page");
+
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(BASE);
+  await expect(tabs.first()).toBeHidden();
+  const icon = page.getByRole("banner").getByRole("link", { name: "Rooms" });
+  const box = await icon.boundingBox();
+  expect([box?.width, box?.height]).toEqual([44, 44]);
+  await icon.click();
+  await expect(page.getByRole("heading", { name: "Rooms", exact: true })).toBeVisible();
+  await expect(icon).toHaveAttribute("aria-current", "page");
 });

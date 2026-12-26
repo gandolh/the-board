@@ -6,6 +6,7 @@ How each image was made, so the next refresh is a re-run. Re-take an image when 
 |---|---|---|---|---|---|
 | board.webp | The board: the header, the Needs you queue, the column counts and the three lanes | see "Demo data" below, then sign in | 1360×850 @2x | made-up projects | 2026-12-25 |
 | ticket-detail.webp | Detail panel of a blocked ticket beside the board | same, then click the card `recipe-box-03: Offline mode` and scroll the page back to the top | 1360×850 @2x | made-up projects | 2026-12-25 |
+| rooms.webp | The Rooms page: the lounge, five projects and three agents on their way | see "Rooms" below | 1360×850 @2x | made-up projects | 2026-12-26 |
 | board-phone.webp | The board on a phone: the Needs you queue and the bottom bar | same, on a phone | iPhone 14 (390×664 @3x) | made-up projects | 2026-12-25 |
 
 ## Demo data
@@ -32,6 +33,13 @@ sends no token and gets a 401, so the board is filled through the CLI:
    - `photo-archive-01`: through to `done`.
    - `garden-planner-02`: `start --question "Which region's frost dates: one fixed place, or asked on first use?"`.
    - `photo-archive-02`: `start`, then `tag import`.
+
+### Rooms
+
+The same board with two more made-up projects, `trail-notes` and `choir-book`, and one run by `helga`. Open Rooms, click
+"Show on map: the lounge", then start three tickets with the CLI: `builder-a` in `recipe-box`, `controller` in
+`garden-planner`, `builder-b` in `trail-notes`. Within ten seconds they get up. Zoom out twice and take the page three
+seconds after the first step.
 
 ## Capture method
 

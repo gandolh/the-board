@@ -151,3 +151,36 @@ yet. Steps 3 to 7 are part 2. How the art is made is in [rooms.md](../../wiki/ro
 | `impeccable-documenter` | 0, 3 | lower right |
 | `impeccable-finish-reviewer` | 0, 5 | lower right |
 | `impeccable-manual-edit-applier` | 0, 7 | lower right |
+
+## Outcome (2026-12-26)
+
+Part 2 is built in the commit whose subject ends in "(brief 41)", without "part 1". Start a run with the CLI and within one
+poll its author gets up, walks to the project's room and works there; end it and the figure goes home. How it is built:
+[rooms.md](../../wiki/rooms.md), "Who is on it, and how they walk".
+
+- **Watched for real** on a scratch board with made-up projects, the page open: walks began 0.1 to 9.2 s after the CLI's
+  call. One run, three in three projects, their ends, and a run passed from `builder-a` to `helga` went as the brief says,
+  and the labels matched `brief-board show`.
+- **Smoothness**, 29 rooms and ten figures walking at once, 390x844, CPU slowed four times, headless Chromium: 60 frames a
+  second, 95% within 22 ms, the slowest 179 ms, when all ten get up. Dragged at the same time: 53, 37 ms and 159 ms. The
+  first build had 41 to 45 at the furthest zoom: each straight piece of a walk was an animation of its own, and the empty
+  boxes of the hidden names were animated on the page's own thread. Not measured on a phone.
+- **Size:** the page's chunk is 29.0 KB gzipped, 6.5 more than before, and one sheet of 24.8 KB comes with it, the one of
+  the theme.
+- **The header:** the fifth tab did not fit its row. At 1280 px two tabs had broken into two lines before, and the new one
+  pushed the board's name into two as well. So below 1400 px the tabs stand 16 px apart instead of 32. At 1280 px each is on
+  one line again, and everything but the tabs is where it was. At 1240 px the name and two tabs still break, as before. At
+  360 and 390 px nothing moved, and the icon is new.
+- **The lounge has one sign**, not fourteen: the last runs of the builder and the main session, then "12 agents don't report
+  yet." The list has every agent.
+- **Names** hang over the figures, above the walls, so somebody who walks behind a wall can be followed. The brief didn't ask
+  for them; without them two builders in one room looked the same.
+- **The fifth figure** walks to the room's door and is not drawn there. The label counts it.
+- **Paused**, a zoom doesn't glide either, and somebody on the way is put where they were going. Under reduced motion a
+  sentence stands in the button's place, because there is nothing to pause.
+- **The last run** in the lounge comes from the board's own answer, which holds one run for each ticket. A run that somebody
+  else took over later is not in it.
+- **Tests:** 75 new unit cases and 18 browser cases, 13 of them in the new `web/e2e/walks.spec.ts`. Each rule was broken once and a
+  test failed; three tests had to be made stricter for that. The old case "a zoom that a click stops halfway" failed now and
+  then because an installed clock still runs with the real one. It stands still now, and holds with a forced delay of 400 ms.
+- **To go live:** the web-only deploy under Owner steps, then open Rooms on the phone.

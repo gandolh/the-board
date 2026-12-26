@@ -147,6 +147,34 @@ function manyLanes(count: number) {
   });
 }
 
+/** A board of these projects where only these runs are open: a ticket's key and who signed its run. */
+export function runsBoard(projects: readonly string[], runs: Readonly<Record<string, string>>) {
+  return {
+    sprint: { number: 3, startedOn: "2026-11-02" },
+    lanes: projects.map((project) => ({
+      project,
+      tickets: Object.entries(runs)
+        .filter(([key]) => key.startsWith(`${project}-`))
+        .map(([key, author], i) =>
+          ticket(
+            project,
+            spec(key, "Search results page", "in_progress", ["web"], H, {
+              run: { author, started: 90 - i, heard: 4 },
+            }),
+          ),
+        ),
+    })),
+  };
+}
+
+/** A board of one project with these tickets: a key and a status each. */
+export function statusBoard(project: string, tickets: readonly (readonly [key: string, status: string])[]) {
+  return {
+    sprint: { number: 3, startedOn: "2026-11-02" },
+    lanes: [{ project, tickets: tickets.map(([key, status]) => ticket(project, spec(key, "A brief", status, [], H))) }],
+  };
+}
+
 const NEEDS = [
   [
     "question",

@@ -65,6 +65,7 @@ describe("what a room says", () => {
       {
         key: "p-1",
         title: "The brief p-1",
+        author: "builder-a",
         open: true,
         stale: true,
         text: "builder-a · stale run, heard 1h ago · ran ≥ 20m",

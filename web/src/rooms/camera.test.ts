@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lookAt, nearestStep, openingStep, stepRange, zoomTo } from "./camera";
+import { LOUNGE_SIGHT, lookAt, nearestStep, openingStep, stepRange, zoomTo } from "./camera";
 
 const PHONE = 2.625;
 const MAP = { w: 1600, h: 1200 };
@@ -23,6 +23,11 @@ describe("the steps of the zoom", () => {
     expect(openingStep({ w: 358, h: 590 }, PHONE)).toBe(4);
     expect(openingStep({ w: 888, h: 560 }, 1)).toBe(3);
     expect(openingStep({ w: 100, h: 60 }, 1)).toBe(1);
+  });
+
+  it("open on the lounge where its height fits: smaller in a wide box, as a room on a phone", () => {
+    expect(openingStep({ w: 888, h: 560 }, 1, LOUNGE_SIGHT)).toBe(2);
+    expect(openingStep({ w: 358, h: 590 }, PHONE, LOUNGE_SIGHT)).toBe(4);
   });
 });
 

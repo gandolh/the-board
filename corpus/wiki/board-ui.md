@@ -77,10 +77,11 @@ wrappers take their utility classes as props from the caller.
 
 ## The Rooms page (2026-12-26)
 
-`web/src/rooms/`, at `<base>rooms`: a room per lane of `GET /api/board` on a map, and a list that says the same. Nothing
-links to it before brief 41, so `route.ts` keeps `rooms` out of `Page`, the type that the header and the bottom bar have
-an icon for. `App.tsx` loads it with `lazy`, as a chunk of its own. It polls as the board does and keeps its last picture
-behind the banner. How the map, its places and its zoom work: [rooms.md](rooms.md), "The page".
+`web/src/rooms/`, at `<base>rooms`: a room per lane of `GET /api/board` on a map, and a list that says the same. The way
+in is a tab after "Blocked by". The bottom bar has no room for a sixth item, so a phone gets a door icon in the header's
+first row. All five tabs, the sprint, the clock and the account fit one row at their full width only from 1400 px; below
+that the tabs stand closer together. `App.tsx` loads it with `lazy`, as a chunk of its own. It polls as the board does and keeps its last picture
+behind the banner. How the map, its places, its zoom and the walks work: [rooms.md](rooms.md).
 
 ## Styling and themes
 

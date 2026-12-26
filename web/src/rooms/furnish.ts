@@ -1,5 +1,5 @@
 import { FRAMES } from "./art/frames";
-import { PLACES } from "./art/places";
+import { LOUNGE_PLACES, PLACES, type Desk } from "./art/places";
 import type { Point } from "./art/types";
 
 export type FrameName = keyof typeof FRAMES;
@@ -9,18 +9,24 @@ export interface Thing {
   at: Point;
   /** Drawn the other way round. */
   turned?: boolean;
+  /** On the floor or on a wall: figures walk over it or by it, and are drawn before it. */
+  flat?: true;
 }
 
 type Choices<T> = readonly [T, ...T[]];
 
-const SHELVES: Choices<Omit<Thing, "frame">> = [
+const SHELVES: Choices<Pick<Thing, "at" | "turned">> = [
   { at: PLACES.shelf },
   { at: [0.5, 0] },
   { at: [2.25, 0] },
   { at: [0, 0.1], turned: true },
 ];
 const PLANTS: Choices<Point> = [PLACES.plant, [3.4, 0.62], [5.4, 4.6], [0.6, 0.6]];
-const RUGS: Choices<Omit<Thing, "frame">> = [{ at: PLACES.rug }, { at: [2.1, 2.2], turned: true }, { at: [1.1, 3.1] }];
+const RUGS: Choices<Pick<Thing, "at" | "turned">> = [
+  { at: PLACES.rug },
+  { at: [2.1, 2.2], turned: true },
+  { at: [1.1, 3.1] },
+];
 
 /** A number that only the project's name decides. */
 function numberOf(project: string): number {
@@ -45,8 +51,22 @@ export function thingsIn(project: string): Thing[] {
     { frame: "prop/lamp", at: PLACES.lamp },
   ];
   return [
-    { frame: "prop/shelf", ...pick(SHELVES, Math.floor(n / 4)) },
-    { frame: "prop/rug", ...pick(RUGS, Math.floor(n / 16)) },
+    { frame: "prop/shelf", ...pick(SHELVES, Math.floor(n / 4)), flat: true },
+    { frame: "prop/rug", ...pick(RUGS, Math.floor(n / 16)), flat: true },
     ...standing.sort((a, b) => a.at[0] + a.at[1] - b.at[0] - b.at[1]),
   ];
 }
+
+/** What stands in the lounge. The sofa comes before the cat that sleeps on it. */
+export const LOUNGE_THINGS: readonly Thing[] = [
+  ...LOUNGE_PLACES.shelves.map((at) => ({ frame: "prop/shelf" as const, at, flat: true as const })),
+  { frame: "prop/rug", at: LOUNGE_PLACES.rug, flat: true },
+  { frame: "prop/plant", at: LOUNGE_PLACES.plant },
+  ...LOUNGE_PLACES.lamps.map((at) => ({ frame: "prop/lamp" as const, at })),
+  { frame: "lounge/sofa", at: LOUNGE_PLACES.sofa },
+  { frame: "lounge/cat", at: LOUNGE_PLACES.cat },
+  ...Object.values(LOUNGE_PLACES.desks).flatMap(({ seat, desk, turned }: Desk) => [
+    { frame: "lounge/stool" as const, at: seat, turned: turned === true },
+    { frame: "lounge/desk" as const, at: desk, turned: turned === true },
+  ]),
+];

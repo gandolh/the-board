@@ -17,6 +17,20 @@ export function useStill(): boolean {
   );
 }
 
+function onVisibility(listener: () => void): () => void {
+  document.addEventListener("visibilitychange", listener);
+  return () => document.removeEventListener("visibilitychange", listener);
+}
+
+/** Nobody sees the page: its tab is in the background, or the phone is locked. */
+export function useHidden(): boolean {
+  return useSyncExternalStore(
+    onVisibility,
+    () => document.hidden,
+    () => true,
+  );
+}
+
 function onRatio(listener: () => void): () => void {
   let query: MediaQueryList | undefined;
   const watch = () => {

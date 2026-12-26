@@ -32,9 +32,9 @@ columns are one status row that is the column header for every lane.
 - **Widths.** Content is 1440 px at most, 24 px at the sides (16 on a phone). `mid:` is under 1240 px, `narrow:` under
   1100 px, `phone:` under 720 px.
 - **Header.** One 56 px row from 1240 px: name, sprint ("Sprint 3 · since 2026-11-02"), blocked pill, the tabs, the clock,
-  the tag select, the account. From 720 px the tabs take a second 48 px row with the tag select. The current tab has a 3 px
+  the tag select, the account. The tabs' labels are 32 px apart from 1400 px and 16 px below it. From 720 px the tabs take a second 48 px row with the tag select. The current tab has a 3 px
   ink bar on the header's edge. Under 720 px a bottom bar replaces the tabs and the account link; the current item has an
-  ink bar at the top.
+  ink bar at the top, and Rooms, which has no place in the bar, is a door icon (44 px) in the header's first row.
 - **Needs you.** A raised 12 px band. The head line is a chevron button (a 36 px target; down when open, turned right when folded, 150 ms, none under reduced motion; folding hides the rows and the phone's `Show all N`, and the head line stays), the name, and one total per kind in the
   kind's colour (the radios). A row is 36 px: a kind pill (104 px), the key (mono), the title (700), the reason; long
   reasons wrap. The chosen kind's rows take a 4 px ink left edge on `surface-sunk`. On a phone a row is two lines and a
@@ -61,10 +61,12 @@ columns are one status row that is the column header for every lane.
   conditions.") over raised groups, one per condition (the condition as an `h3` with its count); a row is the key, the
   title and the project at the right. The tab follows Sprints; its bottom bar icon is a slashed circle.
 - **Rooms.** The map in a 12 px band with a line edge on the page colour, 70% of the screen's height and 640 px at most.
-  Beside it, from 1100 px, a column of 360 px with two raised groups, "Working now" and "Projects"; the map stays in view
+  Beside it, from 1100 px, a column of 360 px with three raised groups, "Working now", "Projects" and "Lounge"; the map stays in view
   while the list scrolls. Below 1100 px the list is under the map. The streets and the lounge's plot are `well-edge`. A
-  label is a raised card over its room: the name in `small`, a line in `meta` for each run, `warn` for a stale one. The
-  map's controls are one raised group in its lower right corner, 44 px high. The art and its colours are in
+  label is a raised card over its room: the name in `small`, a line in `meta` for each run, `warn` for a stale one. A
+  figure's name is a small raised tag in `meta` over its head. The map's controls are one raised group in its lower right
+  corner, 44 px high. Beside the page's title is a button, "Pause motion" or "Resume motion"; a device that asks for less
+  motion has a sentence there instead. The art and its colours are in
   [corpus/wiki/rooms.md](../corpus/wiki/rooms.md).
 - **Sprints.** Older Done's patterns: a lane-style band per sprint (a `Collapsible` heading) over its raised groups.
 - **Sign-in, account and the gate.** A raised card on the page, fields 36 px high (44 on a phone) with an `outline` edge, ink
@@ -77,7 +79,8 @@ columns are one status row that is the column header for every lane.
   and zoomed inside its own box. The page around it doesn't scroll sideways, and the list says all that the map says.
 - Status colour is for a status, never decoration. Ink is the primary.
 - Motion is the lane chevron's turn, and nothing else. One exception: inside the Rooms page's map a zoom glides to its
-  step, a drag runs on, and the characters will walk.
+  step, a drag runs on, and the characters walk, work, drink and turn a page. Only `transform` and `opacity` move, and
+  "Pause motion" stops all of it.
 - Under reduced motion nothing runs, in the map either: a zoom is there at once and a drag stops where it is let go.
 
 ## What was not drawn

@@ -2,20 +2,30 @@ import { useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, type C
 import { TransformComponent, TransformWrapper, type ReactZoomPanPinchRef } from "react-zoom-pan-pinch";
 import day from "../assets/rooms/day.png";
 import night from "../assets/rooms/night.png";
+import { FRAMES } from "./art/frames";
 import type { Point } from "./art/types";
-import { lookAt, nearestStep, openingStep, stepRange, zoomTo, type View } from "./camera";
+import { LOUNGE_SIGHT, lookAt, nearestStep, openingStep, ROOM_SIGHT, stepRange, zoomTo, type View } from "./camera";
+import type { Agent } from "./figures";
+import { Figures } from "./Figures";
 import { layOut, onMap, outline, PICTURE, type Block, type Village } from "./layout";
 import { LoungeLabel, RoomLabel } from "./RoomLabel";
 import { RoomPicture } from "./RoomPicture";
 import type { Room } from "./rooms";
-import { usePixelRatio, useStill } from "./useScreen";
+import type { Answer } from "./stage";
+import { usePixelRatio } from "./useScreen";
+import { groundOf } from "./ways";
 
 export interface MapHandle {
-  show: (project: string) => void;
+  /** Null is the lounge. */
+  show: (project: string | null) => void;
 }
 
 interface MapProps {
   rooms: readonly Room[];
+  agents: readonly Agent[];
+  answer: Answer;
+  /** Nothing moves by itself, and nothing glides. */
+  still: boolean;
   onOpen: (key: string) => void;
   ref?: Ref<MapHandle>;
 }
@@ -33,6 +43,8 @@ const WHEEL_STEP = 1 / 90;
 /** The part of a room's picture that isn't empty, for the pointer. */
 const HIT_AREA = "polygon(50% 0, 100% 33%, 100% 63%, 50% 100%, 0 63%, 0 33%)";
 
+const { w: LOUNGE_W, h: LOUNGE_H, ax: LOUNGE_X, ay: LOUNGE_Y } = FRAMES["lounge/shell"];
+
 function middleOf(village: Village, { c, r, w, h }: Block): Point {
   return onMap(village, [c + w / 2, r + h / 2]);
 }
@@ -49,11 +61,11 @@ function anchorOf(camera: ReactZoomPanPinchRef, points: readonly { clientX: numb
   return [mean(points.map((p) => p.clientX)) - (box?.left ?? 0), mean(points.map((p) => p.clientY)) - (box?.top ?? 0)];
 }
 
-export function RoomsMap({ rooms, onOpen, ref }: MapProps) {
+export function RoomsMap({ rooms, agents, answer, still, onOpen, ref }: MapProps) {
   const names = rooms.map((room) => room.project).join("\n");
   const village = useMemo(() => layOut(names.split("\n")), [names]);
+  const ground = useMemo(() => groundOf(village), [village]);
   const ratio = usePixelRatio();
-  const still = useStill();
   const camera = useRef<ReactZoomPanPinchRef>(null);
   const [step, setStep] = useState(() => stepRange(ratio).min);
   const { min, max } = stepRange(ratio);
@@ -64,9 +76,12 @@ export function RoomsMap({ rooms, onOpen, ref }: MapProps) {
   }
   function lookAtBlock(to: ReactZoomPanPinchRef, block: Block, ms?: number) {
     const box = boxOf(to);
-    go(to, lookAt(middleOf(village, block), openingStep(box, ratio), box, village.size, ratio), ms);
+    const sight = block === village.lounge ? LOUNGE_SIGHT : ROOM_SIGHT;
+    const step = openingStep(box, ratio, sight);
+    go(to, lookAt(middleOf(village, block), step, box, village.size, ratio, sight), ms);
   }
-  const blockOf = (project: string | undefined) => village.rooms.find((room) => room.project === project)?.block;
+  const blockOf = (project: string | null | undefined) =>
+    project === null ? village.lounge : village.rooms.find((room) => room.project === project)?.block;
   function home(to: ReactZoomPanPinchRef, ms?: number) {
     const working = rooms.find((room) => room.runs.some((run) => run.open));
     lookAtBlock(to, blockOf(working?.project) ?? village.lounge, ms);
@@ -96,6 +111,13 @@ export function RoomsMap({ rooms, onOpen, ref }: MapProps) {
 
   // React writes the map's place without the rounding below, so it is put back before the browser paints.
   useLayoutEffect(() => camera.current?.instance.applyTransformation());
+
+  const layerOf = (project: string | null) => ground.stands.get(project)?.z ?? 0;
+  /** Where a room's picture goes on the map, from the place of its back corner in it. */
+  const plotAt = ({ c, r }: Block, ax: number, ay: number, width: number, height: number) => {
+    const [x, y] = onMap(village, [c, r]);
+    return { left: x - ax, top: y - ay, width, height };
+  };
 
   const whole = (n: number) => Math.round(n * ratio) / ratio;
   const far = step === min;
@@ -133,17 +155,31 @@ export function RoomsMap({ rooms, onOpen, ref }: MapProps) {
           contentStyle={{ width: village.size.w, height: village.size.h, position: "relative" }}
         >
           <Ground village={village} />
-          <LoungeLabel {...labelAt(village, village.lounge, 24)} width={width} />
+          <div
+            className={PLOT}
+            style={plotAt(village.lounge, LOUNGE_X, LOUNGE_Y, LOUNGE_W, LOUNGE_H)}
+            data-testid="lounge"
+          >
+            <RoomPicture project={null} z={layerOf(null)} />
+            <LoungeLabel agents={agents} far={far} x={LOUNGE_X} y={2} width={width} />
+          </div>
           {rooms.map((room) => {
             const block = blockOf(room.project);
             return (
               block && (
-                <MapRoom key={room.project} room={room} at={onMap(village, [block.c, block.r])} onOpen={onOpen}>
+                <MapRoom
+                  key={room.project}
+                  room={room}
+                  z={layerOf(room.project)}
+                  place={plotAt(block, PICTURE.ax, PICTURE.ay, PICTURE.w, PICTURE.h)}
+                  onOpen={onOpen}
+                >
                   <RoomLabel room={room} far={far} x={PICTURE.ax} y={2} width={width} />
                 </MapRoom>
               )
             );
           })}
+          <Figures {...{ village, ground, answer, still, far }} scale={step / ratio} />
         </TransformComponent>
       </TransformWrapper>
       <div
@@ -177,11 +213,6 @@ export function RoomsMap({ rooms, onOpen, ref }: MapProps) {
   );
 }
 
-function labelAt(village: Village, block: Block, below: number) {
-  const [x, y] = middleOf(village, block);
-  return { x, y: y + below };
-}
-
 function Ground({ village }: { village: Village }) {
   const path = useMemo(() => outline(village, [...village.streets, village.lounge]), [village]);
   return (
@@ -196,31 +227,33 @@ function Ground({ village }: { village: Village }) {
   );
 }
 
+// The picture's empty corners lie over the neighbours, so only the room itself and its label take the pointer.
+const PLOT = "pointer-events-none absolute block";
+
 function MapRoom({
   room,
-  at: [x, y],
+  z,
+  place,
   onOpen,
   children,
 }: {
   room: Room;
-  at: Point;
+  z: number;
+  place: CSSProperties;
   onOpen: (key: string) => void;
   children: React.ReactNode;
 }) {
-  const place = { left: x - PICTURE.ax, top: y - PICTURE.ay, width: PICTURE.w, height: PICTURE.h };
   const [run] = room.runs;
   const inside = (
     <>
-      <RoomPicture project={room.project} />
+      <RoomPicture project={room.project} z={z} />
       {run && <span className="pointer-events-auto absolute inset-0" style={{ clipPath: HIT_AREA }} />}
       {children}
     </>
   );
-  // The picture's empty corners lie over the neighbours, so only the room itself and its label take the pointer.
-  const look = "pointer-events-none absolute block";
   if (!run)
     return (
-      <div className={look} style={place} data-room={room.project}>
+      <div className={PLOT} style={place} data-room={room.project}>
         {inside}
       </div>
     );
@@ -228,7 +261,7 @@ function MapRoom({
     <button
       type="button"
       tabIndex={-1}
-      className={`group ${look} [&_span]:cursor-pointer`}
+      className={`group ${PLOT} [&_span]:cursor-pointer`}
       style={place}
       data-room={room.project}
       onClick={() => onOpen(run.key)}

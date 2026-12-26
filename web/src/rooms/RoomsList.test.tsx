@@ -1,21 +1,23 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import type { Agent } from "./figures";
 import type { Room, RoomRun } from "./rooms";
 import { RoomsList } from "./RoomsList";
 
 const run = (fields: Partial<RoomRun>): RoomRun => ({
   key: "p-1",
   title: "A brief",
+  author: "builder-a",
   open: true,
   stale: false,
   text: "builder-a · running 2h · heard 3m ago",
   ...fields,
 });
 
-const render = (rooms: Room[]) =>
-  renderToStaticMarkup(<RoomsList rooms={rooms} onOpen={() => undefined} onShow={() => undefined} />);
+const render = (rooms: Room[], agents: Agent[] = []) =>
+  renderToStaticMarkup(<RoomsList rooms={rooms} agents={agents} onOpen={() => undefined} onShow={() => undefined} />);
 const words = (html: string) => html.replace(/<\/(li|h3|p|span)>/g, "\n").replace(/<[^>]+>/g, "");
-const [WORKING, PROJECTS] = [0, 1];
+const [WORKING, PROJECTS, LOUNGE] = [0, 1, 2];
 const section = (html: string, which: number) => words([...html.matchAll(/<section.*?<\/section>/g)][which]![0]);
 const names = (html: string) => [...html.matchAll(/<button[^>]*aria-label="([^"]+)"/g)].map((match) => match[1]);
 
@@ -38,12 +40,12 @@ describe("the list beside the map", () => {
     expect(section(render([{ project: "p", runs: [run({ open: false })] }]), WORKING)).toContain("No run is open.");
   });
 
-  it("gives every project a way to the map, and every ticket a button with its title", () => {
+  it("gives every project and the lounge a way to the map, and every ticket a button with its title", () => {
     const html = render([
       { project: "almanac", runs: [] },
       { project: "p", runs: [run({ open: false })] },
     ]);
-    expect(names(html)).toEqual(["Show on map: almanac", "p-1: A brief", "Show on map: p"]);
+    expect(names(html)).toEqual(["Show on map: almanac", "p-1: A brief", "Show on map: p", "Show on map: the lounge"]);
   });
 
   it("writes a project's name and a ticket's title as text, never as markup", () => {
@@ -53,5 +55,27 @@ describe("the list beside the map", () => {
     expect(html).not.toMatch(/<(b|i|img)\b/);
     expect(html).toContain("&lt;b&gt;p&lt;/b&gt;");
     expect(html).toContain("&lt;i&gt;a&lt;/i&gt;");
+  });
+
+  it("says under Lounge what each agent's label says, with the last run's ticket as a button", () => {
+    const last = run({ key: "quiet-9", open: false, text: "moved to Done, 21h ago" });
+    const html = render(
+      [],
+      [
+        { name: "brief-builder", out: ["p"], text: "An open run in p." },
+        { name: "controller", out: [], last, text: "Last: quiet-9, moved to Done, 21h ago" },
+        { name: "design-critic", out: [], text: "Doesn't report yet.", silent: true },
+      ],
+    );
+    expect(section(html, LOUNGE).replaceAll("&#x27;", "'").split("\n").filter(Boolean)).toEqual([
+      "Lounge",
+      "Show on mapbrief-builder",
+      "An open run in p.",
+      "controller",
+      "Last: quiet-9, moved to Done, 21h ago",
+      "design-critic",
+      "Doesn't report yet.",
+    ]);
+    expect(names(html)).toEqual(["Show on map: the lounge", "quiet-9: A brief"]);
   });
 });

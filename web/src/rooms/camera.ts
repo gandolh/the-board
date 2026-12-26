@@ -1,5 +1,6 @@
-import { PICTURE } from "./layout";
+import { FRAMES } from "./art/frames";
 import type { Point } from "./art/types";
+import { PICTURE } from "./layout";
 
 export interface Size {
   w: number;
@@ -13,8 +14,15 @@ export interface View {
   scale: number;
 }
 
-/** What a label may take above its room, in CSS pixels. */
-const LABEL = 80;
+/** What has to be seen of a room when the map goes to it. */
+interface Sight {
+  /** The height of its picture, in art pixels. */
+  h: number;
+  /** What its label may take above it, in CSS pixels. */
+  label: number;
+}
+export const ROOM_SIGHT: Sight = { h: PICTURE.h, label: 80 };
+export const LOUNGE_SIGHT: Sight = { h: FRAMES["lounge/shell"].h, label: 120 };
 
 /** A step is the number of device pixels an art pixel takes: from half a CSS pixel to six. */
 export function stepRange(ratio: number): { min: number; max: number } {
@@ -27,10 +35,10 @@ export function nearestStep(scale: number, ratio: number): number {
   return Math.min(max, Math.max(min, Math.round(scale * ratio)));
 }
 
-/** The largest step at which one room and its label fit the box. */
-export function openingStep(box: Size, ratio: number): number {
+/** The largest step at which one room and its label fit the box. The lounge fits by its height alone. */
+export function openingStep(box: Size, ratio: number, { h, label }: Sight = ROOM_SIGHT): number {
   const { min, max } = stepRange(ratio);
-  const fits = Math.min(box.w / PICTURE.w, (box.h - LABEL) / PICTURE.h) * ratio;
+  const fits = Math.min(box.w / PICTURE.w, (box.h - label) / h) * ratio;
   return Math.min(max, Math.max(min, Math.floor(fits)));
 }
 
@@ -51,9 +59,16 @@ function placed(x: number, y: number, step: number, box: Size, map: Size, ratio:
 }
 
 /** Puts a point of the map in the middle of the box, a little lower to leave room for the label above it. */
-export function lookAt([x, y]: Point, step: number, box: Size, map: Size, ratio: number): View {
+export function lookAt(
+  [x, y]: Point,
+  step: number,
+  box: Size,
+  map: Size,
+  ratio: number,
+  { label }: Sight = ROOM_SIGHT,
+): View {
   const scale = step / ratio;
-  return placed(box.w / 2 - x * scale, box.h / 2 + LABEL / 2 - y * scale, step, box, map, ratio);
+  return placed(box.w / 2 - x * scale, box.h / 2 + label / 2 - y * scale, step, box, map, ratio);
 }
 
 /** Changes the step and holds the point of the map under `anchor`, a place in the box. */

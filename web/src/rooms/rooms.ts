@@ -4,6 +4,8 @@ import { ago, runEnding, runLine } from "../runs";
 export interface RoomRun {
   key: string;
   title: string;
+  /** Who signed it, as stored. */
+  author: string;
   open: boolean;
   stale: boolean;
   /** What the board knows of the run, without the ticket's key. */
@@ -18,6 +20,9 @@ export interface Room {
 
 export const NO_RUNS = "No recent runs.";
 
+/** How many figures a room has a place for. */
+export const PLACES_TO_WORK = 4;
+
 const time = (iso: string | null) => (iso === null ? 0 : Date.parse(iso));
 
 export function byName(a: string, b: string): number {
@@ -26,16 +31,17 @@ export function byName(a: string, b: string): number {
 
 function working(ticket: Ticket, run: Run, now: Date): RoomRun {
   const { text, stale } = runLine(run, now);
-  return { key: ticket.key, title: ticket.title, open: true, stale, text };
+  return { key: ticket.key, title: ticket.title, author: run.author, open: true, stale, text };
 }
 
-function lastOf(tickets: readonly Ticket[], now: Date): RoomRun[] {
+/** The run that ended last on these tickets, if one did. */
+export function lastOf(tickets: readonly Ticket[], now: Date): RoomRun[] {
   const [last] = tickets
     .filter((ticket) => ticket.run?.endedAt)
     .sort((a, b) => time(b.run?.endedAt ?? null) - time(a.run?.endedAt ?? null));
   if (!last?.run?.endedAt) return [];
   const text = `${runEnding(last.run)}, ${ago(last.run.endedAt, now)}`;
-  return [{ key: last.key, title: last.title, open: false, stale: false, text }];
+  return [{ key: last.key, title: last.title, author: last.run.author, open: false, stale: false, text }];
 }
 
 export function roomsOf(lanes: readonly Lane[], now: Date): Room[] {

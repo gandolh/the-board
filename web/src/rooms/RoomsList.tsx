@@ -1,5 +1,6 @@
 import { cn } from "../lib/cn";
 import { BUTTON, COUNT } from "../looks";
+import type { Agent } from "./figures";
 import { NO_RUNS, type Room, type RoomRun } from "./rooms";
 
 const GROUP = "overflow-hidden rounded-band border border-line bg-surface shadow-card";
@@ -8,12 +9,15 @@ const ROW = "px-4 py-3 not-first:border-t not-first:border-line";
 
 export function RoomsList({
   rooms,
+  agents,
   onOpen,
   onShow,
 }: {
   rooms: readonly Room[];
+  agents: readonly Agent[];
   onOpen: (key: string) => void;
-  onShow: (project: string) => void;
+  /** Null is the lounge. */
+  onShow: (project: string | null) => void;
 }) {
   const working = rooms.flatMap((room) =>
     room.runs.filter((run) => run.open).map((run) => ({ project: room.project, run })),
@@ -51,19 +55,36 @@ export function RoomsList({
                 ))}
                 {room.runs.length === 0 && <p className="text-ink-muted">{NO_RUNS}</p>}
               </div>
-              <button
-                type="button"
-                className={cn(BUTTON, "flex-none")}
-                aria-label={`Show on map: ${room.project}`}
-                onClick={() => onShow(room.project)}
-              >
-                Show on map
-              </button>
+              <ShowOnMap name={room.project} onClick={() => onShow(room.project)} />
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className={GROUP} aria-labelledby="rooms-lounge">
+        <div className={cn(HEADING, "items-center justify-between")}>
+          <h3 id="rooms-lounge" className="text-title font-bold">
+            Lounge
+          </h3>
+          <ShowOnMap name="the lounge" onClick={() => onShow(null)} />
+        </div>
+        <ul>
+          {agents.map(({ name, last, text }) => (
+            <li key={name} className={ROW}>
+              <span className="block font-medium wrap-anywhere">{name}</span>
+              {last ? <RunText run={last} onOpen={onOpen} /> : <p className="wrap-anywhere text-ink-muted">{text}</p>}
             </li>
           ))}
         </ul>
       </section>
     </div>
+  );
+}
+
+function ShowOnMap({ name, onClick }: { name: string; onClick: () => void }) {
+  return (
+    <button type="button" className={cn(BUTTON, "flex-none")} aria-label={`Show on map: ${name}`} onClick={onClick}>
+      Show on map
+    </button>
   );
 }
 

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BASE, stubBoard, type StubOptions } from "./fixtures";
+import { BASE, statusBoard, stubBoard, type StubOptions } from "./fixtures";
 
 interface Screen {
   name: string;
@@ -149,6 +149,66 @@ test("the five-item bottom bar fits at 360 px: no label clipped or wrapped, ever
     }),
   );
   for (const item of fit) expect(item, item.text ?? "").toMatchObject({ clipped: false, lines: 1, inside: true });
+});
+
+test("the header's five tabs keep to one line at 1400, 1280 and 720 px", async ({ page }) => {
+  await stubBoard(page);
+  for (const width of [1400, 1280, 720]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(BASE);
+    await page.getByRole("banner").getByText("Updated").waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const tabs = page.getByRole("navigation", { name: "Pages" }).first().getByRole("link");
+    await expect(tabs).toHaveText(["Board", "Older Done", "Sprints", "Blocked by", "Rooms"]);
+    const lines = await tabs.evaluateAll((links) =>
+      links.map((link) => {
+        const range = document.createRange();
+        range.selectNodeContents(link);
+        return new Set([...range.getClientRects()].map((line) => line.top)).size;
+      }),
+    );
+    expect(lines, `${width} px: lines of each tab`).toEqual([1, 1, 1, 1, 1]);
+  }
+});
+
+test("the header's one row keeps inside its padding at 1240 px, with 88 blocked tickets and before its fonts are there", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1240, height: 800 });
+  await stubBoard(page);
+  await page.route("**/*.woff2", (route) => route.abort());
+  const blocked = Array.from({ length: 88 }, (_, n) => [`almanac-${n + 1}`, "blocked"] as const);
+  await page.route("**/api/board", (route) => route.fulfill({ json: statusBoard("almanac", blocked) }));
+  await page.goto(BASE);
+  await page.getByText("88 blocked").waitFor();
+  const account = await page.getByRole("banner").getByRole("link", { name: "demo" }).boundingBox();
+  expect((account?.x ?? 0) + (account?.width ?? 0)).toBeLessThanOrEqual(1240 - 24);
+});
+
+test("nothing in the phone's header is clipped or covered at 360 px, with 88 blocked tickets", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await stubBoard(page);
+  const blocked = Array.from({ length: 88 }, (_, n) => [`almanac-${n + 1}`, "blocked"] as const);
+  await page.route("**/api/board", (route) => route.fulfill({ json: statusBoard("almanac", blocked) }));
+  for (const path of ["", "done", "sprints", "blocked", "rooms"]) {
+    await page.goto(BASE + path);
+    await page.getByRole("banner").getByText("Updated").waitFor();
+    if (path === "") await page.getByText("88 blocked").waitFor();
+    const boxes = await page.getByRole("banner").evaluate((header) => {
+      const text = (el: Element | null) => {
+        const range = document.createRange();
+        if (el) range.selectNodeContents(el);
+        return range.getBoundingClientRect();
+      };
+      const icon = header.querySelector("a[aria-label=Rooms]")?.getBoundingClientRect();
+      const chip = [...header.querySelectorAll("span")].find((el) => / blocked$/.test(el.textContent));
+      const name = text(header.querySelector("h1"));
+      return { name: name.right, icon: [icon?.left ?? 0, icon?.right ?? 0], chip: chip?.getBoundingClientRect().left };
+    });
+    const [left = 0, right = 0] = boxes.icon;
+    expect(left, `${path}: the icon is right of the name`).toBeGreaterThanOrEqual(boxes.name);
+    expect(right, `${path}: and on the screen, left of the chip`).toBeLessThanOrEqual(boxes.chip ?? 360);
+  }
 });
 
 test("the chevron folds the Needs you rows, keeps the totals, and a reload keeps the choice", async ({ page }) => {

@@ -14,6 +14,9 @@ const TABS: { page: Page; label: string }[] = [
   { page: "blocked", label: "Blocked by" },
 ];
 
+/** The phone's bottom bar has no room for a sixth item, so there Rooms is an icon in the header. */
+const HEADER_TABS: typeof TABS = [...TABS, { page: "rooms", label: "Rooms" }];
+
 export interface TagChoice {
   tags: readonly string[];
   value: string;
@@ -49,19 +52,28 @@ export function TopBar({
           <div className="whitespace-nowrap text-ink-muted tabular-nums [grid-area:sprint]">
             {sprint && <SprintName sprint={sprint} />}
           </div>
+          <PageLink
+            page="rooms"
+            current={page === "rooms"}
+            label="Rooms"
+            className="hidden size-11 items-center justify-center justify-self-end rounded-card text-ink-muted aria-[current=page]:bg-surface-sunk aria-[current=page]:text-ink phone:col-[1/3] phone:row-1 phone:-my-2 phone:inline-flex"
+          >
+            {BAR_ICONS.rooms}
+          </PageLink>
           <div className="[grid-area:chip]">{blocked !== undefined && <BlockedChip count={blocked} />}</div>
           <nav aria-label="Pages" className="[grid-area:tabs] mid:h-12 mid:content-center phone:hidden">
             <ul className="flex gap-1">
-              {TABS.map((tab) => (
+              {HEADER_TABS.map((tab) => (
                 <li key={tab.page}>
+                  {/* All five and the rest of the header fit one row at their full width only from 1400 px. */}
                   <PageLink
                     page={tab.page}
                     current={tab.page === page}
                     className={cn(
-                      "relative inline-flex h-9 items-center rounded-card px-4 font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink",
+                      "relative inline-flex h-9 items-center rounded-card px-1.5 font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink min-[1400px]:px-4",
                       "min-[1240px]:h-14 min-[1240px]:rounded-none",
                       "aria-[current=page]:font-bold aria-[current=page]:text-ink",
-                      "aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-4 aria-[current=page]:after:-bottom-1.5 aria-[current=page]:after:h-[3px] aria-[current=page]:after:rounded-[2px] aria-[current=page]:after:bg-ink aria-[current=page]:after:content-[''] min-[1240px]:aria-[current=page]:after:bottom-0",
+                      "aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-1.5 aria-[current=page]:after:-bottom-1.5 aria-[current=page]:after:h-[3px] aria-[current=page]:after:rounded-[2px] aria-[current=page]:after:bg-ink aria-[current=page]:after:content-[''] min-[1240px]:aria-[current=page]:after:bottom-0 min-[1400px]:aria-[current=page]:after:inset-x-4",
                     )}
                   >
                     {tab.label}
@@ -147,11 +159,14 @@ function TagFilter({ tags, value, onChange }: TagChoice) {
 function PageLink({
   page,
   current,
+  label,
   className,
   children,
 }: {
   page: Page;
   current?: boolean;
+  /** For a link that is an icon alone. */
+  label?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -160,6 +175,7 @@ function PageLink({
       className={className}
       href={pathOf(page)}
       aria-current={current ? "page" : undefined}
+      aria-label={label}
       onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
         event.preventDefault();
@@ -226,6 +242,11 @@ const BAR_ICONS: Record<Page, ReactNode> = {
     <svg {...ICON}>
       <circle cx="12" cy="12" r="9" />
       <path d="m5.6 5.6 12.8 12.8" />
+    </svg>
+  ),
+  rooms: (
+    <svg {...ICON}>
+      <path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14 12v1" />
     </svg>
   ),
   account: <PersonIcon />,

@@ -16,7 +16,15 @@ export const PLACES = {
   turn: [4.87, 2.5],
 } satisfies Record<string, Point>;
 
-interface Desk {
+/** Where up to four figures work around the object. They look at it, the `turned` ones to the lower left. */
+export const WORK_PLACES: readonly { at: Point; turned?: true }[] = [
+  { at: PLACES.work, turned: true },
+  { at: [2.8, 3.7] },
+  { at: [1, 2.5] },
+  { at: [2.9, 0.95], turned: true },
+];
+
+export interface Desk {
   /** The point under the figure's feet, and where its stool goes. */
   seat: Point;
   desk: Point;

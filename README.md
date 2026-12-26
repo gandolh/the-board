@@ -20,6 +20,8 @@ A brief is a numbered file in a repo's `corpus/briefs/` folder that describes on
   can't be blocked or handed to you without a reason.
 - "Needs you" gathers what waits on you from all projects: open questions, blocked tickets, things to test, things to
   deploy, and agents nobody has heard from in four hours.
+- The Rooms page draws it as a village: a room per project, and a character that walks to the project where an agent has
+  just started. A list beside it says the same in words.
 - Each ticket keeps its comments and moves, so the next session sees what the last one did.
 - `brief-board sync` reads the briefs again from every repo. The files stay the truth, and a lost board can be rebuilt.
 
@@ -31,7 +33,9 @@ You don't move anything in the browser. You tell an agent, and it moves the tick
 |---|---|
 | ![The ticket Offline mode open beside the board: blocked, tagged offline, with the path to its brief, the reason Needs a decision: cache images too, or text only?, and its history](docs/images/ticket-detail.webp) | <img src="docs/images/board-phone.webp" width="260" alt="The board on a phone: the Needs you list, the first four column counts, and a bar with Board, Older Done, Sprints and Blocked by"> |
 
-The three projects are made up. [docs/images/shots.md](docs/images/shots.md) has the recipe.
+![The Rooms page: the lounge with twelve agents at their desks, five project rooms around it, and three agents walking from the lounge to the projects they started in](docs/images/rooms.webp)
+
+The projects are made up. [docs/images/shots.md](docs/images/shots.md) has the recipe.
 
 ## How it works
 

@@ -1,12 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { appBase } from "./base";
 
-export type Page = "board" | "done" | "sprints" | "blocked" | "login" | "account";
+export type Page = "board" | "done" | "sprints" | "blocked" | "rooms" | "login" | "account";
 
-/** Rooms has an address and no link: the header and the bottom bar don't know it yet. */
-export type Address = Page | "rooms";
-
-const NAMED: readonly Address[] = ["done", "sprints", "blocked", "login", "account", "rooms"];
+const NAMED: readonly Page[] = ["done", "sprints", "blocked", "rooms", "login", "account"];
 
 const listeners = new Set<() => void>();
 
@@ -19,7 +16,7 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-export function pageOf(pathname: string, base: string = appBase()): Address {
+export function pageOf(pathname: string, base: string = appBase()): Page {
   const rest = pathname.startsWith(base) ? pathname.slice(base.length) : "";
   const name = rest.replace(/\/+$/, "");
   return NAMED.find((page) => page === name) ?? "board";
@@ -37,6 +34,6 @@ export function navigate(page: Page, { replace = false }: { replace?: boolean } 
   for (const listener of listeners) listener();
 }
 
-export function usePage(): Address {
+export function usePage(): Page {
   return useSyncExternalStore(subscribe, () => pageOf(window.location.pathname));
 }
