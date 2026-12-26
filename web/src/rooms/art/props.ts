@@ -1,3 +1,4 @@
+import { OBJECTS } from "./objects";
 import type { Frame } from "./types";
 
 /** Stands from its back corner. */
@@ -170,7 +171,7 @@ KYYYYYYYYYYYYYYYYhhK
   .trim()
   .split("\n");
 
-/** Stands in for a project's object until that one is drawn. */
+/** Stands in for a project's object until that one is drawn (`objects.ts`). */
 const CRATE = `
 ............KKKK............
 ..........KKffffKK..........
@@ -204,58 +205,13 @@ KKffffnnnnnnffnnmmmmmmnnnnKK
   .trim()
   .split("\n");
 
-/** game-engine's object: an arcade cabinet, one tile wide, with its screen to the lower left. */
-const CABINET = `
-................KK..............
-..............KKiiKK............
-............KKijjjjiKK..........
-..........KKijjjjjjjjiKK........
-........KKijjjjjjjjjjjjiKK......
-......KKijjjjjjjjjjjjjjjjiKK....
-....KKijjjjjjjjjjjjjjjjjjjjiKK..
-..KKijjjjjjjjjjjjjjjjjjjjjjjjiKK
-..KkkjjjjjjjjjjjjjjjjjjjjjjjjjkK
-..KYYkkjjjjjjjjjjjjjjjjjjjjjkkkK
-..KYYYYkkjjjjjjjjjjjjjjjjjkkkkkK
-..KYYYYYYkkjjjjjjjjjjjjjkkkkkkkK
-..KYYRYYYYYkkjjjjjjjjjkkkkkkkkkK
-..KYYYYYRRRYYkkjjjjjkkkkkkkkkkkK
-...KkYYYYRRYYYYkkjkkkkkkkkkkkkkK
-....KksYYRRRYYYYYkkkkkkkkkkkkkkK
-....KksSsYYYYYRYYYkkkkkkkkkkkkkK
-....KkssSssYYYYYYYkkkkkkkkkkkkkK
-....KksSssSSsYYYYYkkkkkkkkkkkkkK
-....KkssSssssSsYYskkkkkkkkkkkkkK
-....KkssssssssSsssskkkkkkkkkkkkK
-....KksssssssSssSSskkkkkkkkkkkkK
-....KTkksssSssSsssskkkkkkkkkkkRK
-..KKTTrrkkSSssssssskkkkkkkkkkkRK
-KKTTTTrrTTkkSsssssskkkkkkkkkkRrK
-KiTTTTKTTTTTkkssssskkkkkkkkkRRrK
-KjiiTTKTTTTTTTkkssskkkkkkkkRRrrK
-KjjjiiTTTTTTTTTTkkskkkkkkkRRrrkK
-KKjjjjiiTTRRTTTTTTkkkkkkkkRrrrkK
-..KkjjjjiiTTTTTTTTTTkkkkRRrrrkkK
-..KjkkjjjjiiTjjTTTkkkkkkRRrrkkkK
-..KjjjkkjjjjiiTTkkkkkkRRrrrkkkkK
-..KjjjjjkkjjjjiikkkkkkRRrrkkkkkK
-..KjjjjjtjkkjjjjkkkkRRrrrrkkkkkK
-..KjjjjjtttjkkjjkkkkRRrrkkkkkkkK
-..KjjjjjtKKttjkkjkRRrrrrkkkkkkkK
-..KjjjjjtKKKtjjjjjRRrrkkkkkkkkkK
-..KjjjjjtKKKtjjjjjrrrrkkkkkkkkkK
-...KjjjjtKKKtjjjjjrrkkkkkkkkkkkK
-...KKjjjjttKtjjjjjrrkkkkkkkkkkKK
-.....KKjjjjttjjjjjkkkkkkkkkkKKKK
-.......KKjjjjjjjjjkkkkkkkkKKKK..
-.........KKjjjjjjjkkkkkkKKKK....
-...........KKjjjjjkkkkKKKK......
-.............KKjjjkkKKKK........
-...............KKjKKKK..........
-.................KKK............
-`
-  .trim()
-  .split("\n");
+/** A project's object, and the second look of its moving part. */
+const objects = Object.entries(OBJECTS).flatMap(([project, { grid, anchor, busy }]): Frame[] => {
+  const own = { name: `object/${project}`, grid, anchor };
+  if (!busy) return [own];
+  const [x, y] = busy.at;
+  return [own, { name: `busy/${project}`, grid: busy.grid, anchor: [anchor[0] - x, anchor[1] - y] }];
+});
 
 /** Everything that stands in a room. An anchor is the point on the floor in the middle of the thing. */
 export const PROPS: readonly Frame[] = [
@@ -264,5 +220,5 @@ export const PROPS: readonly Frame[] = [
   { name: "prop/plant", grid: PLANT, anchor: [10, 29] },
   { name: "prop/lamp", grid: LAMP, anchor: [10, 39] },
   { name: "prop/crate", grid: CRATE, anchor: [14, 20] },
-  { name: "object/game-engine", grid: CABINET, anchor: [17, 40] },
+  ...objects,
 ];

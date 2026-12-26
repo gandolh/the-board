@@ -1,5 +1,5 @@
 // Written by scripts/bake-rooms.mjs. Change a grid and run `npm run bake:rooms`.
-export const SHEET = { w: 544, h: 719 } as const;
+export const SHEET = { w: 544, h: 752 } as const;
 
 export const FRAMES = {
   "brief-builder/stand": { x: 0, y: 0, w: 32, h: 32, ax: 16, ay: 29 },
@@ -236,13 +236,25 @@ export const FRAMES = {
   "lounge/shell": { x: 0, y: 495, w: 328, h: 209, ax: 132, ay: 43 },
   "room/shell": { x: 329, y: 495, w: 200, h: 145, ax: 100, ay: 43 },
   "lounge/sofa": { x: 329, y: 641, w: 64, h: 50, ax: 33, ay: 33 },
-  "prop/rug": { x: 394, y: 641, w: 95, h: 48, ax: 41, ay: 0 },
-  "object/game-engine": { x: 490, y: 641, w: 32, h: 47, ax: 17, ay: 40 },
-  "prop/lamp": { x: 523, y: 641, w: 20, h: 42, ax: 10, ay: 39 },
-  "prop/plant": { x: 490, y: 689, w: 22, h: 30, ax: 10, ay: 29 },
-  "prop/crate": { x: 513, y: 689, w: 28, h: 28, ax: 14, ay: 20 },
-  "prop/shelf": { x: 394, y: 690, w: 30, h: 28, ax: 0, ay: 34 },
-  "lounge/desk": { x: 425, y: 690, w: 32, h: 27, ax: 16, ay: 20 },
-  "lounge/cat": { x: 458, y: 690, w: 20, h: 10, ax: 12, ay: 15 },
-  "lounge/stool": { x: 530, y: 495, w: 13, h: 9, ax: 9, ay: 6 },
+  "object/Readarr": { x: 394, y: 641, w: 34, h: 48, ax: 19, ay: 38 },
+  "object/atrium": { x: 429, y: 641, w: 38, h: 48, ax: 22, ay: 38 },
+  "object/vps-deploy": { x: 468, y: 641, w: 30, h: 48, ax: 16, ay: 40 },
+  "prop/rug": { x: 394, y: 690, w: 95, h: 48, ax: 41, ay: 0 },
+  "object/game-engine": { x: 499, y: 641, w: 32, h: 47, ax: 17, ay: 40 },
+  "object/imbatranimOS": { x: 499, y: 689, w: 34, h: 47, ax: 19, ay: 37 },
+  "object/my-personal-skills": { x: 329, y: 692, w: 38, h: 47, ax: 21, ay: 36 },
+  "object/oriel": { x: 0, y: 705, w: 36, h: 47, ax: 20, ay: 43 },
+  "object/prism-rust": { x: 37, y: 705, w: 35, h: 45, ax: 19, ay: 36 },
+  "prop/lamp": { x: 368, y: 692, w: 20, h: 42, ax: 10, ay: 39 },
+  "prop/plant": { x: 73, y: 705, w: 22, h: 30, ax: 10, ay: 29 },
+  "busy/vps-deploy": { x: 530, y: 495, w: 5, h: 28, ax: 12, ay: 27 },
+  "prop/crate": { x: 96, y: 705, w: 28, h: 28, ax: 14, ay: 20 },
+  "prop/shelf": { x: 125, y: 705, w: 30, h: 28, ax: 0, ay: 34 },
+  "lounge/desk": { x: 156, y: 705, w: 32, h: 27, ax: 16, ay: 20 },
+  "busy/prism-rust": { x: 530, y: 524, w: 12, h: 10, ax: -4, ay: 26 },
+  "lounge/cat": { x: 189, y: 705, w: 20, h: 10, ax: 12, ay: 15 },
+  "lounge/stool": { x: 530, y: 535, w: 13, h: 9, ax: 9, ay: 6 },
+  "busy/imbatranimOS": { x: 530, y: 545, w: 9, h: 6, ax: 8, ay: 24 },
+  "busy/atrium": { x: 536, y: 495, w: 8, h: 4, ax: 0, ay: 23 },
+  "busy/oriel": { x: 536, y: 500, w: 3, h: 1, ax: 3, ay: 14 },
 } as const;

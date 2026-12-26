@@ -57,6 +57,12 @@ export function thingsIn(project: string): Thing[] {
   ];
 }
 
+/** The picture that comes and goes on a project's object while somebody works on it. Most objects have none. */
+export function busyIn(project: string): Thing | null {
+  const frame = `busy/${project}`;
+  return isFrame(frame) ? { frame, at: PLACES.object } : null;
+}
+
 /** What stands in the lounge. The sofa comes before the cat that sleeps on it. */
 export const LOUNGE_THINGS: readonly Thing[] = [
   ...LOUNGE_PLACES.shelves.map((at) => ({ frame: "prop/shelf" as const, at, flat: true as const })),

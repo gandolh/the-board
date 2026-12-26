@@ -1,5 +1,5 @@
 ---
-summary: How the art of the Rooms page is made, as drawn on 2026-12-26 (briefs 39 and 41). The text grids and `npm run bake:rooms`, the sizes of a tile, a room, a figure and an object, which things are baked together, the lounge's seats and desks, the two sheets, the full palette of 32 colours, a look over a body, the 15 frames everybody has and the two more for work, what tells two characters apart, what the bake refuses, and the weight. Read before drawing a gesture, an object or a character. What the page is and how it moves is rooms.md.
+summary: How the art of the Rooms page is made, as drawn on 2026-12-26 (briefs 39, 41 and the first half of 44). The text grids and `npm run bake:rooms`, the sizes of a tile, a room, a figure and an object, which things are baked together, the lounge's seats and desks, the two sheets, the full palette of 32 colours, a look over a body, the 15 frames everybody has and the two more for work, what tells two characters apart, what the bake refuses, the weight, and how to add a project's object (where its width comes from, the second look that moves). Read before drawing a gesture, an object or a character. What the page is and how it moves is rooms.md.
 updated: 2026-12-26
 ---
 
@@ -16,7 +16,7 @@ sheets with the grids pixel by pixel, so it fails when somebody changes a grid a
   object is at most 48 high; the cabinet is 32x47 on one tile. A head may reach four pixels above the shared one: that is
   the top of the frame.
 - **One picture for the shell.** Floor, walls, window, doorway and the two patches of light are baked together. Rug,
-  shelf, plant, lamp, crate and object are pictures of their own. `PLACES` in `places.ts` says where they stand, in
+  shelf, plant, lamp, crate and each project's object are pictures of their own. `PLACES` in `places.ts` says where they stand, in
   tiles. That file holds no grid, so the page can read it without carrying the art's text. `shellOf` in `shell.ts` lays
   floor and walls for any number of tiles; `room.ts` and `lounge.ts` add the windows, the doorway and the light.
 - **The lounge** is one shell of 12x8 tiles, with a desk, a stool, a sofa and a cat of its own. Their frames begin with
@@ -49,3 +49,29 @@ sheets with the grids pixel by pixel, so it fails when somebody changes a grid a
   own chunk (29.0 KB gzipped) 54 KB travel. A test stops at 30 KB a sheet.
 - **On the page** an art pixel is a whole number of device pixels, and things stand on whole art pixels. The sample,
   [design/rooms/](../../design/rooms/README.md), shows how to do both, the walk and the hammering.
+
+## How to add an object
+
+A project whose name isn't in the table shows the crate, and nothing fails. To give it an object:
+
+1. **Draw it** as one file in [art/objects/](../../web/src/rooms/art/objects/): a grid and its `anchor`, the pixel on the
+   floor in the middle of the object. The arcade cabinet (`cabinet.ts`) is the model. An outline of ink (`K`) goes round
+   the whole and where a nearer part ends over a further one. The light comes from the upper left: tops are the lightest,
+   what looks to the lower left is lighter than what looks to the lower right, and an edge may catch a line of light.
+2. **Take the colours that are there.** The palette is full. What should glow at night takes a lit colour (`Y`, `P`, `Q`,
+   `S`, `s`); a big dark thing needs one, or the night swallows it. No brand, logo, letter or digit: lines and blots.
+3. **Add one line** to `OBJECTS` in [objects.ts](../../web/src/rooms/art/objects.ts), with the project's name as the board
+   spells it, capitals too, and the name to `DRAWN` in `furnish.test.ts`.
+4. **Bake** (`npm run bake:rooms`) and commit the grid, `frames.ts` and both sheets. The page needs no other change.
+5. **Look at it** in its room, by day and by night, at the opening zoom. What can't be named without the label is drawn
+   again.
+
+- **How wide.** Two figures work behind the object and two in front, and the places are the same for every object. So what
+  is higher than the shoes of the two behind fits between them: about 36 pixels, from 20 left of the anchor to 15 right of
+  it, which is why most anchors are a little right of the middle. Below that it may take its whole 2x2 tiles. No object
+  needed other places so far. `objects.test.ts` holds it for every figure at every place: a body behind the object is seen
+  whole, only a hand or a tool may go behind it, and nobody in front stands on it.
+- **What moves.** An object may have a `busy` picture: a part of it as it looks at the other moment, laid over the object
+  for one half of 0.9 s, over and over, while somebody awake works there. It only changes pixels inside the object's
+  outline, because a picture on top can't take the outline away. It isn't there at all under reduced motion, while motion
+  is paused and while the tab is hidden, so the grid alone has to look finished.

@@ -1,0 +1,90 @@
+import type { Drawing } from "../types";
+
+const GRID = `
+............KK................
+..........KKTTKK..............
+........KKTTTTTTKK............
+......KKTTTTTTTTTTKK..........
+....KKTTTTTTTTTTTTTTKK........
+..KKTTTTTTTTTTTTTTTTTTKK......
+.KTTTTTTTTTTTTTTTTTTTTTTKK....
+KTCCTTTTTTTTTTTTTTTTTTTTTTKK..
+KTTTCCTTTTTTTTTTTTTTTTTTTTTTK.
+KTTTTTCCTTTTTTTTTTTTTTTTTTCCtK
+KTKtTTTTCCTTTTTTTTTTTTTTCCtttK
+KTKkttTTTTCCTTTTTTTTTTCCtttttK
+KTKkkkttTTTTCCTTTTTTCCtttttttK
+KTKkSkkkttTTTTCCTTCCtttttttttK
+KTKKkkKkkkttTTTTCCtttttttttttK
+KTKtKKkkYkksttTTTttttttttttttK
+KTKkttKKkkkksstKTttttttttttttK
+KTKkkkttKKkkkkkKTtttttttKKtttK
+KTKkKkkkttKKkkkKTtttttKKtttttK
+KTKKkkSkkkttKKkKTtttKKtttttttK
+KTKtKKkkSkksttKKTttttttttttttK
+KTKkttKKkkkksstKTtttttttKKtttK
+KTKkkkttKKkkkkkKTtttttKKtttttK
+KTKkYkkkttKKkkkKTtttKKtttttttK
+KTKKkkSkkkttKKkKTttttttttttttK
+KTKtKKkkKkksttKKTtttttttKKtttK
+KTKtttKKkkkksstKTtttttKKtttttK
+KTKtTtttKKkkkkkKTtttKKtttttttK
+KTKKTtTtttKKkkkKTttttttttttttK
+KTKKKKTtTtttKKkKTtttttttKKtttK
+KTKtKKKKTtTtttKKTtttttKKtttttK
+KTKkttKKKKTtTttKTtttKKtttttttK
+KTKkkkttKKKKTtTKTttttttttttttK
+KTKkKkkkttKKKKTKTtttttttKKtttK
+KTKKkkYkkkttKKKKTtttttKKtttttK
+KTKtKKkkSkksttKKTtttKKtttttttK
+KTKkttKKkkkksstKTttttttttttttK
+KTKkkkttKKkkkkkKTtttttttKKtttK
+KTTTSkkkttKKkkkKTtttttKKtttttK
+.KTTTTKkkkttKKkKTtttKKtttttttK
+..KKTTTTSkksttKKTttttttttttttK
+....KKTTTTkksstKTtttttttttttK.
+......KKTTTTkkkKTtttttttttKK..
+........KKTTTTkKTtttttttKK....
+..........KKTTTTTtttttKK......
+............KKTTTtttKK........
+..............KKTtKK..........
+................KK............
+`
+  .trim()
+  .split("\n");
+
+const BUSY = `
+Kkkkt
+kkSkk
+KKkkS
+ttKKk
+kkttK
+Skkkt
+kkSkk
+KKkkK
+ttKKk
+kkttK
+Skkkt
+kkKkk
+KKkkS
+ttKKk
+TtttK
+TtTtt
+KKTtT
+KKKKT
+ttKKK
+kkttK
+Skkkt
+kkSkk
+KKkkK
+ttKKk
+kkttK
+Kkkkt
+TTSkk
+TTTTY
+`
+  .trim()
+  .split("\n");
+
+/** vps-deploy's object: a server rack with its lights on. */
+export const SERVER_RACK: Drawing = { grid: GRID, anchor: [16, 40], busy: { grid: BUSY, at: [4, 13] } };

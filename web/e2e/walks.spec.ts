@@ -17,7 +17,7 @@ const running = (page: Page) => page.evaluate(() => document.getAnimations().len
  * The page with these runs. A walk stands still until `walkOn` moves it: its animation is its only clock, so each one
  * is stopped as it begins.
  */
-async function open(page: Page, runs: Runs, before?: () => Promise<void>) {
+async function open(page: Page, runs: Runs, before?: () => Promise<void>, projects = PROJECTS) {
   await page.addInitScript(() => {
     const animate = Element.prototype.animate;
     Element.prototype.animate = function (this: Element, frames, options) {
@@ -31,7 +31,7 @@ async function open(page: Page, runs: Runs, before?: () => Promise<void>) {
   });
   await stubBoard(page);
   let now = runs;
-  await page.route("**/brief-board-api/api/board", (route) => route.fulfill({ json: runsBoard(PROJECTS, now) }));
+  await page.route("**/brief-board-api/api/board", (route) => route.fulfill({ json: runsBoard(projects, now) }));
   await before?.();
   await page.goto(`${BASE}rooms`);
   await figures(page).first().waitFor({ state: "attached" });
@@ -362,6 +362,60 @@ test("a stale run's figure sleeps", async ({ page }) => {
     }));
   expect(await shown("builder-b")).toEqual({ x: -FRAMES["brief-builder/asleep"].x, moves: 0 });
   expect((await shown("builder-a")).moves).toBe(1);
+});
+
+/** The objects that move, by the picture that comes and goes on them. */
+const moving = (page: Page) =>
+  page.evaluate(() =>
+    document
+      .getAnimations()
+      .filter(({ id }) => id === "busy")
+      .map(({ effect }) => {
+        const el = effect instanceof KeyframeEffect ? effect.target : null;
+        return el && el instanceof HTMLElement ? el.style.backgroundPosition : null;
+      }),
+  );
+const { x: BUSY_X, y: BUSY_Y } = FRAMES["busy/oriel"];
+const ORIEL = `${-BUSY_X}px ${-BUSY_Y}px`;
+
+test("an object moves while somebody works on it, not before they are there and not after", async ({ page }) => {
+  const projects = ["game-engine", "oriel", "project-1"];
+  const board = await open(page, {}, undefined, projects);
+  expect(await moving(page)).toEqual([]);
+  // The other two have nothing that moves: the cabinet and the crate.
+  const all = { "oriel-1": "builder-a", "oriel-2": "controller", "game-engine-1": "builder-b", "project-1-1": "judge" };
+  await board.say(all);
+  expect(await moving(page)).toEqual([]);
+  await walkOn(page, WHOLE_WALK);
+  expect(await abroad(page)).toEqual(["builder-a work", "builder-b work", "controller work", "judge work"]);
+  expect(await moving(page)).toEqual([ORIEL]);
+  await board.say({});
+  expect(await moving(page)).toEqual([]);
+});
+
+test("an object lies still while motion is paused, while the tab is hidden and when who works on it sleeps", async ({
+  page,
+}) => {
+  const asleep = runsBoard(["oriel"], { "oriel-1": "builder-a" });
+  for (const { run } of asleep.lanes.flatMap((lane) => lane.tickets)) if (run) run.stale = true;
+  const board = await open(page, { "oriel-1": "builder-a" }, undefined, ["oriel"]);
+  expect(await moving(page)).toEqual([ORIEL]);
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  expect([await moving(page), await running(page)]).toEqual([[], 0]);
+  await page.getByRole("button", { name: "Resume motion" }).click();
+  expect(await moving(page)).toEqual([ORIEL]);
+  await setHidden(page, true);
+  await expect.poll(() => running(page)).toBe(0);
+  await setHidden(page, false);
+  await expect.poll(() => moving(page)).toEqual([ORIEL]);
+  await page.route("**/brief-board-api/api/board", (route) => route.fulfill({ json: asleep }));
+  await board.say({});
+  expect([await moving(page), await abroad(page)]).toEqual([[], ["builder-a asleep"]]);
+});
+
+test("under reduced motion an object lies still", async ({ page }) => {
+  await open(page, { "oriel-1": "builder-a" }, () => page.emulateMedia({ reducedMotion: "reduce" }), ["oriel"]);
+  expect([await moving(page), await running(page), await abroad(page)]).toEqual([[], 0, ["builder-a work"]]);
 });
 
 test("other projects make another map, and everybody is placed on it", async ({ page }) => {

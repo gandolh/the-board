@@ -1,19 +1,21 @@
-import { memo } from "react";
+import { memo, type Ref } from "react";
 import { FRAMES, SHEET } from "./art/frames";
 import type { Point } from "./art/types";
 import { LOUNGE_THINGS, thingsIn, type FrameName, type Thing } from "./furnish";
 import { pixelOf } from "./layout";
 import { layerIn } from "./ways";
 
-function Sprite({
+export function Sprite({
+  ref,
   frame,
   corner,
   at,
   z,
   turned = false,
 }: {
+  ref?: Ref<HTMLDivElement>;
   frame: FrameName;
-  /** Where the room's back corner is in its picture. */
+  /** Where the room's back corner is in what the sprite is placed on: the room's picture, or the map. */
   corner: Point;
   at: Point;
   z: number;
@@ -23,6 +25,7 @@ function Sprite({
   const [left, top] = pixelOf(at);
   return (
     <div
+      ref={ref}
       className="absolute bg-(image:--sheet) [image-rendering:pixelated]"
       style={{
         left: corner[0] + left - (turned ? w - ax : ax),

@@ -1,15 +1,18 @@
 import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Body, nameAbove, shiftTo, Strip } from "./Body";
 import { FRAMES } from "./art/frames";
+import type { Point } from "./art/types";
 import type { Figure, Place } from "./figures";
+import { busyIn, type Thing } from "./furnish";
 import { onMap, PICTURE, type Village } from "./layout";
 import { liftsOf, widthOf } from "./names";
 import { ASLEEP, SEATED, workOf, type Cycle } from "./poses";
 import { LABEL_END } from "./RoomLabel";
+import { Sprite } from "./RoomPicture";
 import { createStage, type Actor, type Answer } from "./stage";
 import { useHidden } from "./useScreen";
 import { Walker } from "./Walker";
-import { isTurned, standing, type Ground } from "./ways";
+import { isTurned, layerIn, standing, type Ground } from "./ways";
 
 /** From which zoom on, in CSS pixels to an art pixel, the names of two who sit side by side fit next to each other. */
 const NAMES_FIT = 4.5;
@@ -47,20 +50,50 @@ export function Figures({
       }),
   );
 
-  return shown.map((actor) => {
-    const { key, figure, trip, walk } = actor;
-    return walk ? (
-      // A new walk starts with its own first leg.
-      <Walker key={`${key} ${trip}`} actor={key} {...{ stage, village, figure, walk }} isNamed={hasName(actor)} />
-    ) : (
-      <Resting
-        key={key}
-        {...{ village, ground, figure, isMoving }}
-        isNamed={lifts.has(key)}
-        lift={lifts.get(key) ?? 0}
-      />
+  const worked = shown.flatMap(({ figure: { asleep, place }, walk }) =>
+    !walk && !asleep && place.at === "work" ? [place.project] : [],
+  );
+
+  return (
+    <>
+      {isMoving &&
+        [...new Set(worked)].map((project) => {
+          const [thing, stand] = [busyIn(project), ground.stands.get(project)];
+          if (!thing || !stand) return null;
+          const { block, z } = stand;
+          return <Busy key={project} {...thing} corner={onMap(village, [block.c, block.r])} z={layerIn(z, thing.at)} />;
+        })}
+      {shown.map((actor) => {
+        const { key, figure, trip, walk } = actor;
+        return walk ? (
+          // A new walk starts with its own first leg.
+          <Walker key={`${key} ${trip}`} actor={key} {...{ stage, village, figure, walk }} isNamed={hasName(actor)} />
+        ) : (
+          <Resting
+            key={key}
+            {...{ village, ground, figure, isMoving }}
+            isNamed={lifts.has(key)}
+            lift={lifts.get(key) ?? 0}
+          />
+        );
+      })}
+    </>
+  );
+}
+
+const BUSY_MS = 900;
+
+/** The second look of an object's moving part, over the first. It is there for one half of the time. */
+function Busy({ frame, at, corner, z }: Thing & { corner: Point; z: number }) {
+  const picture = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const loop = picture.current?.animate(
+      { opacity: [1, 0] },
+      { id: "busy", duration: BUSY_MS, iterations: Infinity, easing: "steps(2, jump-none)" },
     );
-  });
+    return () => loop?.cancel();
+  }, []);
+  return <Sprite ref={picture} {...{ frame, at, corner, z }} />;
 }
 
 /** Where the label of a figure's room ends, in art pixels on the map. */

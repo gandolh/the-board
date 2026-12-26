@@ -1,15 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { thingsIn } from "./furnish";
+import { busyIn, thingsIn } from "./furnish";
 
 const frames = (project: string) => thingsIn(project).map((thing) => thing.frame);
 const names = Array.from({ length: 200 }, (_, i) => `project-${i}`);
 
 describe("what stands in a room", () => {
-  it("gives game-engine its cabinet, and every other project the crate", () => {
-    expect(frames("game-engine")).toContain("object/game-engine");
-    expect(frames("game-engine")).not.toContain("prop/crate");
-    for (const project of ["almanac", "engine", "constructor", "__proto__"])
-      expect(frames(project).filter((frame) => !/shelf|rug|plant|lamp/.test(frame))).toEqual(["prop/crate"]);
+  /** As the board spells them. */
+  const DRAWN = [
+    "game-engine",
+    "prism-rust",
+    "imbatranimOS",
+    "oriel",
+    "Readarr",
+    "atrium",
+    "vps-deploy",
+    "my-personal-skills",
+  ];
+  const objectIn = (project: string) => frames(project).filter((frame) => !/shelf|rug|plant|lamp/.test(frame));
+
+  it.each(DRAWN)("gives %s an object of its own", (project) => {
+    expect(objectIn(project)).toEqual([`object/${project}`]);
+  });
+
+  it("gives every other project the crate, and one that is spelled otherwise too", () => {
+    for (const project of ["project-1", "engine", "readarr", "Oriel", "constructor", "__proto__"])
+      expect(objectIn(project), project).toEqual(["prop/crate"]);
+  });
+
+  it("has a second look for the moving part of an object, on the object itself, and none for the crate", () => {
+    const [object] = thingsIn("oriel").filter(({ frame }) => frame === "object/oriel");
+    expect(busyIn("oriel")).toEqual({ frame: "busy/oriel", at: object!.at });
+    expect([busyIn("game-engine"), busyIn("project-1"), busyIn("__proto__")]).toEqual([null, null, null]);
   });
 
   it("puts the shelf, the plant and the rug in places of their own from one project to the next", () => {

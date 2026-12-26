@@ -28,6 +28,11 @@ export interface Placement {
   at: Point;
 }
 
+/** A project's object. `busy` is a second look of a part of it, which comes and goes while somebody works on it. */
+export interface Drawing extends Pick<Frame, "grid" | "anchor"> {
+  busy?: Placement;
+}
+
 export type Facing = "toward" | "away" | "down";
 
 /** The body shared by every character. Some letters are slots that a look fills with its own colours. */
