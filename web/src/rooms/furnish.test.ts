@@ -29,6 +29,13 @@ describe("what stands in a room", () => {
     "3D-sandbox",
     "scoala-ramna-theme",
     "master-thesis-research",
+    "lantern",
+    "imbatranim-apps",
+    "gazette",
+    "educational-platform",
+    "brief-board",
+    "trips",
+    "churchix",
   ];
   const objectIn = (project: string) =>
     frames(project).filter((frame) => !/^prop\/(shelf|rug|plant|lamp)$/.test(frame));

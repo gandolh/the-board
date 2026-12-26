@@ -1,12 +1,18 @@
 import { BAY_WINDOW } from "./objects/bay-window";
+import { BELL } from "./objects/bell";
 import { BLACKBOARD } from "./objects/blackboard";
 import { BOOK_TROLLEY } from "./objects/book-trolley";
 import { CABINET } from "./objects/cabinet";
 import { CALENDAR } from "./objects/calendar";
 import { CARD_INDEX } from "./objects/card-index";
 import { COMPUTER } from "./objects/computer";
+import { CORK_BOARD } from "./objects/cork-board";
+import { FILM_PROJECTOR } from "./objects/film-projector";
+import { FLIP_CHART } from "./objects/flip-chart";
 import { GATE } from "./objects/gate";
+import { GLOBE } from "./objects/globe";
 import { JUKEBOX } from "./objects/jukebox";
+import { LECTERN } from "./objects/lectern";
 import { LUNAR_ROVER } from "./objects/lunar-rover";
 import { MARKET_STALL } from "./objects/market-stall";
 import { MODEL_HOUSE } from "./objects/model-house";
@@ -19,6 +25,7 @@ import { SERVER_RACK } from "./objects/server-rack";
 import { SHOP_WINDOW } from "./objects/shop-window";
 import { TICKET_COUNTER } from "./objects/ticket-counter";
 import { VAULT_DOOR } from "./objects/vault-door";
+import { VENDING_MACHINE } from "./objects/vending-machine";
 import { WRITING_DESK } from "./objects/writing-desk";
 import type { Drawing } from "./types";
 
@@ -46,4 +53,11 @@ export const OBJECTS: Readonly<Record<string, Drawing>> = {
   "3D-sandbox": MODEL_HOUSE,
   "scoala-ramna-theme": BLACKBOARD,
   "master-thesis-research": LUNAR_ROVER,
+  lantern: FILM_PROJECTOR,
+  "imbatranim-apps": VENDING_MACHINE,
+  gazette: FLIP_CHART,
+  "educational-platform": LECTERN,
+  "brief-board": CORK_BOARD,
+  trips: GLOBE,
+  churchix: BELL,
 };

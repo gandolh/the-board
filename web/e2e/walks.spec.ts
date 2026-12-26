@@ -207,7 +207,8 @@ test("Pause motion stops everything, places what changes, and outlives a reload"
   await figures(page).first().waitFor({ state: "attached" });
   expect(await running(page)).toBe(0);
   await page.getByRole("button", { name: "Resume motion" }).click();
-  expect(await running(page)).toBe(14);
+  // Thirteen in the lounge, the builder at work, and the projector's reels that turn meanwhile.
+  expect(await running(page)).toBe(15);
   await board.say({});
   expect(await abroad(page)).toEqual(["brief-builder walk"]);
 });

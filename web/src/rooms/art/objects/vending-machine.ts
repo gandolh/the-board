@@ -1,0 +1,76 @@
+import type { Drawing } from "../types";
+
+const GRID = `
+...........KKKK.................
+.........KKTTTTKK...............
+.......KKTTTTTTTTKK.............
+.....KKTTTTTTTTTTTTKK...........
+...KKTTTTTTTTTTTTTTTTKK.........
+.KKTTTTTTTTTTTTTTTTTTTTKK.......
+KTTTTTTTTTTTTTTTTTTTTTTTTKK.....
+KrrTTTTTTTTTTTTTTTTTTTTTTTTKK...
+KrYrrTTTTTTTTTTTTTTTTTTTTTTTTKK.
+KrYYYrrTTTTTTTTTTTTTTTTTTTTTTTTK
+KrYYbYYrrTTTTTTTTTTTTTTTTTTTTRRK
+KrrYYbYYYrrTTTTTTTTTTTTTTTTRRRRK
+KrKrrYYYYYYrrTTTTTTTTTTTTRRRRRRK
+KrKKKrrYYYYYYrrTTTTTTTTRRRRRRRRK
+KrKiiKKrrYYYYYYrrTTTTrrRRRRRRRRK
+KrKiiPbKKrrYYrrYYrrRRrrRRRRRRRRK
+KrKTTPbbPKKrrYYYYYrRRrrRRRRRRRRK
+KrKRRTTbPLLKKrrYYYrRRrrRRRRRRRRK
+KrKRRPLTTLLPKrrrrYrRRrrRRRRRRRRK
+KrKTTPLLPTTPKrKrrrrRRrrRRRRRRRRK
+KrKbbTTLPiiTKrKKKrrRRrrRRRRRRRRK
+KrKbbPRTTiiPKrKSKrrRRrrRRRRRRRRK
+KrKTTPRRPTTPKrrKKrrRRrrRRRRRRRRK
+KrKLLTTRPiiTKrCrrrrRRrrRRRRRRRRK
+KrKLLPiTTiiPKrrRCrrRRrrRRRRRRRRK
+KrKTTPiiPTTPKrCrrrrRRrrRRRRRRRRK
+KrrKKTTiPRRTKrrRCrrRRrrRRRRRRRRK
+KrrrrKKTTRRPKrCrrrrRRrrRRRRRRRRK
+KrrrrrrKKTTPKrrRCrrRRrrRRRRRRRRK
+KrrKKrrrrKKTKrKrrrrRRrrRRRRRRRRK
+KrrKkKKrrrrKKrrKrrrRRrrRRRRRRRRK
+KrrKkkkKKrrrrrrrrrrRRrrRRRRRRRRK
+KrrTTkkkkKKrrrrrrrrRRrrRRRRRRRRK
+KrrrrTTkkkkKrrrrrrrRRrrRRRRRRRRK
+KRRrrrrTTkkKrrrrrrrRRrrRRRRRRRRK
+KKKRRrrrrTTKrrrrrrrRRrrRRRRRRRRK
+KKKKKRRrrrrTrrrrrrrRRrrRRRRRRRRK
+.KKKKKKRRrrrrrrrrrrRRrrRRRRRRkkK
+...KKKKKKRRrrrrrrrrRRrrRRRRkkkkK
+.....KKKKKKRRrrrrrrRRrrRRkkkkkkK
+.......KKKKKKRRrrrrRRrrkkkkkkKK.
+.........KKKKKKRRrrRRkkkkkkKK...
+...........KKKKKKRRkkkkkkKK.....
+.............KKKKKKkkkkKK.......
+...............KKKKkkKK.........
+.................KKKK...........
+`
+  .trim()
+  .split("\n");
+
+const BUSY = `
+PTT
+PPP
+TPP
+RTT
+RRP
+TRP
+iTT
+iiP
+TiP
+KTT
+rKK
+rrr
+Krr
+LKK
+LLL
+TLL
+`
+  .trim()
+  .split("\n");
+
+/** imbatranim-apps's object: a vending machine. */
+export const VENDING_MACHINE: Drawing = { grid: GRID, anchor: [18, 37], busy: { grid: BUSY, at: [6, 18] } };
