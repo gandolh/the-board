@@ -2,7 +2,8 @@
 
 **Depends on:** brief 42.
 **Builder:** Opus, one batch per part.
-**Before you start:** run `brief-board guide`, and read [rooms.md](../../wiki/rooms.md).
+**Before you start:** run `brief-board guide`, and read [rooms.md](../../wiki/rooms.md) and
+[rooms-art.md](../../wiki/rooms-art.md).
 
 Filed 2026-12-22. Twelve characters can walk and carry something but do nothing with it yet.
 
@@ -45,7 +46,7 @@ All settled. None of them is open.
 ## Files you OWN
 
 - `web/src/rooms/art/`, `web/src/rooms/` (the table from agent to gesture) and tests, `web/src/assets/rooms/`
-- `corpus/wiki/rooms.md`, `corpus/wiki/status.md`, `corpus/log.md`
+- `corpus/wiki/rooms.md`, `corpus/wiki/rooms-art.md`, `corpus/wiki/status.md`, `corpus/log.md`
 
 ## Files you must NOT touch
 

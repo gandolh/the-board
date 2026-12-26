@@ -67,7 +67,7 @@ columns are one status row that is the column header for every lane.
   figure's name is a small raised tag in `meta` over its head. The map's controls are one raised group in its lower right
   corner, 44 px high. Beside the page's title is a button, "Pause motion" or "Resume motion"; a device that asks for less
   motion has a sentence there instead. The art and its colours are in
-  [corpus/wiki/rooms.md](../corpus/wiki/rooms.md).
+  [corpus/wiki/rooms-art.md](../corpus/wiki/rooms-art.md).
 - **Sprints.** Older Done's patterns: a lane-style band per sprint (a `Collapsible` heading) over its raised groups.
 - **Sign-in, account and the gate.** A raised card on the page, fields 36 px high (44 on a phone) with an `outline` edge, ink
   buttons; the account page's facts sit on a sunk well and the theme is a radio group of three buttons.

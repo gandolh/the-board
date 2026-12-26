@@ -2,7 +2,8 @@
 
 **Depends on:** brief 41. It doesn't need 42 or 43.
 **Builder:** Sonnet, one batch per part.
-**Before you start:** run `brief-board guide`, and read [rooms.md](../../wiki/rooms.md).
+**Before you start:** run `brief-board guide`, and read [rooms.md](../../wiki/rooms.md) and
+[rooms-art.md](../../wiki/rooms-art.md).
 
 Filed 2026-12-22. Until this, every room but game-engine's holds a crate.
 
@@ -58,7 +59,7 @@ All settled. None of them is open.
 ## Files you OWN
 
 - `web/src/rooms/art/`, `web/src/rooms/` (the table from project to object) and tests, `web/src/assets/rooms/`
-- `corpus/wiki/rooms.md` (how to add an object), `corpus/wiki/status.md`, `corpus/log.md`
+- `corpus/wiki/rooms-art.md` (how to add an object), `corpus/wiki/status.md`, `corpus/log.md`
 
 ## Files you must NOT touch
 
@@ -70,7 +71,7 @@ All settled. None of them is open.
    work. Fix what you can't name at the opening zoom.
 2. After batch 1, compare the seven with the arcade cabinet: same outline, same light from the same side, same size of
    detail. Carry any correction into the later batches.
-3. Write "How to add an object" in `rooms.md`: the grid, the palette rule, the bake command and the table line.
+3. Write "How to add an object" in `rooms-art.md`: the grid, the palette rule, the bake command and the table line.
 
 ## Acceptance
 
