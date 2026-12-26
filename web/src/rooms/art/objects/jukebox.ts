@@ -1,0 +1,95 @@
+import type { Drawing } from "../types";
+
+const GRID = `
+...............KKKKKKK............
+.............KKhhhhhhhKK..........
+...........KKhhhhhhhhhnnKK........
+.........KKhhhhhhhhhnnnnnnK.......
+.......KKhhhhhhhhhnnnnnnnnnK......
+.....KKhhhhhhhhhnnnnnnnnnnnnK.....
+....KhhhhhhhhhnnnnnnnnnnnnnnnK....
+..KKnnnnnnhhnnnnnnnnnnnnnnnnnK....
+.KnnnYYbbbnnnnnnnnnnnnnnnnnnnnK...
+.KnYYYYbbbbYnnnnnnnnnnnnnnnnmmmK..
+KnnbYYYYbbbYYnnnnnnnnnnnnnmmmmmK..
+KnbbbYdddddYYYYnnnnnnnnnmmmmmmmmK.
+KnbbbdsssssddYYbnnnnnnmmmmmmmmmmK.
+KnbbbdskkkkksdYbnnnnmmmmmmmmmmmmK.
+KnbbdsskkkkkksdbbnmmmmmmmmmmmmmmmK
+KnbbdsskkkSkkksdbbnmmmmmmmmmmmmmmK
+KnbbdsskkkSSkksdbbnmmmmmmmmmmmmmmK
+KnbbdssskkSSkkksdYYnmmmmmmmmmmmmmK
+KnbbdssskkkSkkksdYYnmmmmmmmmmmmmmK
+KnYYdKssskkkkkksdYYYmmmmmmmmmmmmmK
+KnYYdKCKsskkkkkssdYYnmmmmmmmmmmmmK
+KnYYdKCKCKsssssssdYYnmmmmmmmmmmmmK
+KnYYdhCKCKCKsssssdYYnmmmmmmmmmmmmK
+KnYYdhhHCKCKCKsssdYYnmmmmmmmmmmmmK
+KnbbdhhHhhCKCKCKsdYYnmmmmmmmmmmmmK
+KnbbdmhHhhHhCKCKCdYYnmmmmmmmmmmmmK
+KnbbdhmHhhHhhHCKCdYYnmmmmmmmmmmmmK
+KnbbdhhHmmHhhHhhCdbbnmmmmmmmmmmmmK
+KnbbdhhHhhHmhHhhHdbbnmmmmmmmmmmmmK
+KnYYdmhHhhHhmHhhHdbbnmmmmmmmmmmmmK
+KnYYdhmHhhHhhHmmHdbbnmmmmmmmmmmmmK
+KnYYdhhHmmHhhHhhHdbbnmmmmmmmmmmmmK
+KnYYdhhHhhHmhHhhHdYYnmmmmmmmmmmmmK
+KnYYdmhHhhHhmHhhHdYYnmmmmmmmmmmmmK
+KndddhmHhhHhhHmmHdYYnmmmmmmmmmmmmK
+KnddddhHmmHhhHhhHdYYnmmmmmmmmmmmmK
+.KddddddhhHmhHhhHdYYnmmmmmmmmmmmmK
+..KKddddddHhmHhhHdbbnmmmmmmmmmmmmK
+....KKddddddhHmmHdbbnmmmmmmmmmmmmK
+......KKddddddhhHdbbnmmmmmmmmmmmmK
+........KKddddddHdbbnmmmmmmmmmmmK.
+..........KKddddddbbnmmmmmmmmmKK..
+............KKddddddnmmmmmmmKK....
+..............KKddddnmmmmmKK......
+................KKddnmmmKK........
+..................KKnmKK..........
+....................KK............
+`
+  .trim()
+  .split("\n");
+
+const BUSY = `
+nnnbbYYYnnnnnnnnnn
+nbbbbYYYYbnnnnnnnn
+nYbbbbYYYbbnnnnnnn
+YYYbdddddbbbbnnnnn
+YYYdsssssddbbYnnnn
+YYYdskkkkksdbYnnnn
+YYdsskkkkkksdYYnmm
+YYdsskkkSkkksdYYnm
+YYdsskkkSSkksdYYnm
+YYdssskkSSkkksdbbn
+YYdssskkkSkkksdbbn
+bbdKssskkkkkksdbbb
+bbdKCKsskkkkkssdbb
+bbdKCKCKsssssssdbb
+bbdhCKCKCKsssssdbb
+bbdhhHCKCKCKsssdbb
+YYdhhHhhCKCKCKsdbb
+YYdmhHhhHhCKCKCdbb
+YYdhmHhhHhhHCKCdbb
+YYdhhHmmHhhHhhCdYY
+YYdhhHhhHmhHhhHdYY
+bbdmhHhhHhmHhhHdYY
+bbdhmHhhHhhHmmHdYY
+bbdhhHmmHhhHhhHdYY
+bbdhhHhhHmhHhhHdbb
+bbdmhHhhHhmHhhHdbb
+dddhmHhhHhhHmmHdbb
+ddddhHmmHhhHhhHdbb
+ddddddhhHmhHhhHdbb
+KKddddddHhmHhhHdYY
+..KKddddddhHmmHdYY
+....KKddddddhhHdYY
+......KKddddddHdYY
+........KKddddddYY
+`
+  .trim()
+  .split("\n");
+
+/** just-a-bot's object: a jukebox. */
+export const JUKEBOX: Drawing = { grid: GRID, anchor: [19, 37], busy: { grid: BUSY, at: [2, 8] } };

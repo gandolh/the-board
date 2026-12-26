@@ -10,28 +10,28 @@ const GRID = `
 ....KRRRRRKRRRCnnmmK..........
 ....KKRRRRRRRRRTnmmCKK........
 ....KCKKRRRrRRRKTRCCCCKK......
-....KCVVKKRRrrRRKRRRCCCCKK....
-....KCVVVVKKRRrdRRRRRTCCCCKK..
-....KVVVVVVVKKRRrrRRRKTRCCCCK.
-....KCVVVVVVVVKKRRrrRRKRRRCCVK
-....KCCCVVVVVVCCKKRRrRRRRRRVVK
-....KCCCCVVVVVCCCVKKRRRRRRRVVK
-....KVCCCVCCVVCCCVCCKKRRRRRVVK
-....KCVVCVCCCVVVCVCCCVKKRRRVVK
-....KCCCVVCCCVCCVVCCCVCCKKRVVK
-....KCCCCVVVCVCCCVVVCVCCCVKVVK
-...KKVCCCViiVVCCCVrrVVCCCVCVVK
-.KKffCVVCViiiVVVCVrCrVVVCVCVVK
-KffffffCVViiiVCCVVrrrVCCVVCVVK
-KnnffffffVVViVCCCVVVrVCCCVVVVK
-KnnnnffffffCVVCCCVCCVVCCCVCVVK
-.KKnnnnffffffVVVCVCCCVVVCVCVVK
-...KKnnnnffffffCVVCCCVCCVVCVVK
-...KnKKnnnnffffffVVVCVCCCVVVVK
-...KnnnKKnnnnffffffCVVCCCVCVVK
-...KnnmmKKKnnnnffffffVVVCVCVVK
-...KnnmmK..KKnnnnffffffCVVCVVK
-...KnnmmK....KKnnnnffffffVVVVK
+....KCTTKKRRrrRRKRRRCCCCKK....
+....KCTTTeKKRRrdRRRRRTCCCCKK..
+....KeTTTeTTKKRRrrRRRKTRCCCCK.
+....KCeeTeTTTeKKRRrrRRKRRRCCVK
+....KCCCeeTTTeCCKKRRrRRRRRRVVK
+....KCCCCeeeTeCCCeKKRRRRRRRVVK
+....KeCCCeCCeeCCCeCCKKRRRRRVVK
+....KCeeCeCCCeeeCeCCCeKKRRRVVK
+....KCCCeeCCCeCCeeCCCeCCKKRVVK
+....KCCCCeeeCeCCCeeeCeCCCeKVVK
+...KKeCCCeiieeCCCerreeCCCeCVVK
+.KKffCeeCeiiieeeCerCreeeCeCVVK
+KffffffCeeiiieCCeerrreCCeeCVVK
+KnnffffffeeeieCCCeeereCCCeeVVK
+KnnnnffffffCeeCCCeCCeeCCCeCVVK
+.KKnnnnffffffeeeCeCCCeeeCeCVVK
+...KKnnnnffffffCeeCCCeCCeeCVVK
+...KnKKnnnnffffffeeeCeCCCeeVVK
+...KnnnKKnnnnffffffCeeCCCeCVVK
+...KnnmmKKKnnnnffffffeeeCeCVVK
+...KnnmmK..KKnnnnffffffCeeCVVK
+...KnnmmK....KKnnnnffffffeeVVK
 ..KnnnmmK......KKnnnnffffffVK.
 ..KnnnmmK........KKnnnnffffmK.
 ..KnnnmmK..........KKnnnnmmmK.
@@ -54,8 +54,8 @@ KnnnnffffffCVVCCCVCCVVCCCVCVVK
   .split("\n");
 
 const BUSY = `
-CVVCCCKC
-CCVVKKHH
+CeeCCCKC
+CCeeKKHH
 CCKKHHHH
 KKHHHHHH
 HHHHHHhh
@@ -66,5 +66,5 @@ ffffffhh
   .trim()
   .split("\n");
 
-/** almanac's object: a big calendar on an easel. Its days are blank. */
+/** almanac's object: a big calendar on an easel. Its days are blank. `e` keeps its lines light at night. */
 export const CALENDAR: Drawing = { grid: GRID, anchor: [18, 39], busy: { grid: BUSY, at: [19, 23] } };

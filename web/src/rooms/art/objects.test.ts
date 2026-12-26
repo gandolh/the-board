@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { thingsIn } from "../furnish";
 import { pixelOf } from "../layout";
 import { POSES, STANDS_AT } from "./body";
 import { CAST } from "./cast";
@@ -6,6 +7,7 @@ import { characterFrames } from "./compose";
 import { OBJECTS } from "./objects";
 import { PALETTE } from "./palette";
 import { PLACES, WORK_PLACES } from "./places";
+import { PROPS } from "./props";
 import type { Frame, Point } from "./types";
 
 interface Pixel {
@@ -77,6 +79,26 @@ describe("a project's object", () => {
     );
     expect(floating).toEqual([]);
   });
+
+  // Whose room gets which plant hangs on the name alone, so each object is held against all of them.
+  const plants = new Map(
+    Array.from({ length: 200 }, (_, i) => thingsIn(`project-${i}`).find(({ frame }) => frame === "prop/plant")!.at).map(
+      (at) => [at.join(), at],
+    ),
+  );
+  const picture = (name: string) => PROPS.find((prop) => prop.name === name)!;
+
+  it.each([...objects, { project: "any other project", ...picture("prop/crate") }])(
+    "of $project has no plant growing out of it, wherever a room puts one",
+    ({ grid, anchor }) => {
+      const object = new Set(pixelsOf({ grid, anchor }, PLACES.object).map(({ x, y }) => `${x},${y}`));
+      expect(plants.size).toBe(4);
+      const touching = [...plants.values()].filter((at) =>
+        pixelsOf(picture("prop/plant"), at).some(({ x, y }) => object.has(`${x},${y}`)),
+      );
+      expect(touching).toEqual([]);
+    },
+  );
 
   it.each(objects.filter(({ busy }) => busy))("of $project moves inside its own outline", ({ grid, busy }) => {
     const [left, top] = busy!.at;

@@ -1,10 +1,15 @@
 import { BAY_WINDOW } from "./objects/bay-window";
+import { BLACKBOARD } from "./objects/blackboard";
 import { BOOK_TROLLEY } from "./objects/book-trolley";
 import { CABINET } from "./objects/cabinet";
 import { CALENDAR } from "./objects/calendar";
 import { CARD_INDEX } from "./objects/card-index";
 import { COMPUTER } from "./objects/computer";
 import { GATE } from "./objects/gate";
+import { JUKEBOX } from "./objects/jukebox";
+import { LUNAR_ROVER } from "./objects/lunar-rover";
+import { MARKET_STALL } from "./objects/market-stall";
+import { MODEL_HOUSE } from "./objects/model-house";
 import { ORANGE_TREE } from "./objects/orange-tree";
 import { PEGBOARD } from "./objects/pegboard";
 import { PRINTING_PRESS } from "./objects/printing-press";
@@ -12,6 +17,8 @@ import { PRISM } from "./objects/prism";
 import { READING_CHAIR } from "./objects/reading-chair";
 import { SERVER_RACK } from "./objects/server-rack";
 import { SHOP_WINDOW } from "./objects/shop-window";
+import { TICKET_COUNTER } from "./objects/ticket-counter";
+import { VAULT_DOOR } from "./objects/vault-door";
 import { WRITING_DESK } from "./objects/writing-desk";
 import type { Drawing } from "./types";
 
@@ -32,4 +39,11 @@ export const OBJECTS: Readonly<Record<string, Drawing>> = {
   shelfmark: CARD_INDEX,
   gatehouse: GATE,
   almanac: CALENDAR,
+  wzd_auth: VAULT_DOOR,
+  wicket: TICKET_COUNTER,
+  "just-a-bot": JUKEBOX,
+  "comercial-website": MARKET_STALL,
+  "3D-sandbox": MODEL_HOUSE,
+  "scoala-ramna-theme": BLACKBOARD,
+  "master-thesis-research": LUNAR_ROVER,
 };

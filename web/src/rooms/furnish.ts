@@ -21,7 +21,8 @@ const SHELVES: Choices<Pick<Thing, "at" | "turned">> = [
   { at: [2.25, 0] },
   { at: [0, 0.1], turned: true },
 ];
-const PLANTS: Choices<Point> = [PLACES.plant, [3.4, 0.62], [5.4, 4.6], [0.6, 0.6]];
+/** Beside the object, never behind it: from there a plant seems to grow out of it. */
+const PLANTS: Choices<Point> = [PLACES.plant, [3.4, 0.62], [5.4, 4.6], [5.4, 1.6]];
 const RUGS: Choices<Pick<Thing, "at" | "turned">> = [
   { at: PLACES.rug },
   { at: [2.1, 2.2], turned: true },
