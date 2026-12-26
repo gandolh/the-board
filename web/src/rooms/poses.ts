@@ -99,6 +99,27 @@ const WORK: Partial<Record<Character, Cycle>> = {
     ["stand", 1000],
     ["work3", 520],
   ],
+  "owner-steps": [
+    ["work1", 950],
+    ["work2", 950],
+    ["stand", 900],
+  ],
+  // The flash is the short one: once in four and a half seconds.
+  "screen-capturer": [
+    ["work1", 1000],
+    ["work2", 130],
+    ["work1", 500],
+    ["stand", 2900],
+  ],
+  "comment-sicko": [
+    ["work1", 190],
+    ["work2", 190],
+    ["work1", 190],
+    ["work2", 190],
+    ["work1", 190],
+    ["work2", 190],
+    ["stand", 1100],
+  ],
   helper: [
     ["work1", 2200],
     ["work2", 1700],

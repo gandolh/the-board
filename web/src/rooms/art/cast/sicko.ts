@@ -1,5 +1,7 @@
+import { stack } from "../compose";
 import { headOf } from "../heads";
 import type { Look } from "../types";
+import { RUBS } from "../working";
 
 const HAT_TOWARD = `
 ......K...KK....K...
@@ -58,6 +60,34 @@ KKKKKKKKKK..
   .trim()
   .split("\n");
 
+const ERASER = `
+.KKKKKKK....
+KiiiiCrrKK..
+KiiiiCrrrrK.
+KiiiiCrrrrrK
+99iiiCrrrrrK
+999iiCrrrrrK
+.KKjjCrrrrrK
+...KKKRRRRRK
+.....KKKKKKK
+`
+  .trim()
+  .split("\n");
+
+const CRUMBS = `
+r..rr.
+rr....
+...rr.
+`
+  .trim()
+  .split("\n");
+
+const GRIN = `
+KCCCCCK
+`
+  .trim()
+  .split("\n");
+
 /** Wild hair and a big eraser. */
 export const SICKO: Look = {
   name: "comment-sicko",
@@ -68,4 +98,30 @@ export const SICKO: Look = {
     away: { grid: HAT_AWAY, at: [-4, -4] },
   },
   carries: { grid: THING, at: [-10, -5] },
+  // Rubs to and fro, and enjoys it.
+  work: [
+    {
+      name: "work1",
+      grid: RUBS,
+      facing: "toward",
+      head: [9, 4],
+      hand: { item: "eraser", at: [20, 9] },
+      holds: { grid: GRIN, at: [13, 12] },
+    },
+    {
+      name: "work2",
+      grid: RUBS,
+      facing: "toward",
+      head: [9, 5],
+      hand: { item: "rubbed", at: [19, 11] },
+      holds: { grid: GRIN, at: [13, 13] },
+    },
+  ],
+  hand: {
+    eraser: ERASER,
+    rubbed: stack(12, 13, [
+      { grid: ERASER, at: [0, 0] },
+      { grid: CRUMBS, at: [6, 10] },
+    ]),
+  },
 };

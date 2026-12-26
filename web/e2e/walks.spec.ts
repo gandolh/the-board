@@ -236,7 +236,16 @@ const shownAtWork = (page: Page) =>
         .sort(),
     Object.entries(FRAMES),
   );
-const GESTURES = ["brief-auditor", "design-critic", "design-director", "design-judge", "design-sketcher"];
+const GESTURES = [
+  "brief-auditor",
+  "comment-sicko",
+  "design-critic",
+  "design-director",
+  "design-judge",
+  "design-sketcher",
+  "owner-steps",
+  "screen-capturer",
+];
 
 for (const still of ["under reduced motion", "while motion is paused"]) {
   test(`${still} everybody at an object holds the first picture of its gesture`, async ({ page }) => {

@@ -1,5 +1,6 @@
 import { headOf } from "../heads";
 import type { Look } from "../types";
+import { LOOKS_THROUGH } from "../working";
 
 const HAT_TOWARD = `
 .........KKKKK....
@@ -43,6 +44,37 @@ KKKKKKKKKKK
   .trim()
   .split("\n");
 
+const CAMERA_UP = `
+...KKKK......
+KKKKTTKKKK...
+KTTTTTTTHKKK.
+KtttttttKTPPK
+KttttttKTPCPK
+KttttttKTPQQK
+K99tttttKTQQK
+.99KKK99KKKK.
+...KKK99K....
+`
+  .trim()
+  .split("\n");
+
+/** One soft burst over the camera, in the colour of the lamp and a darker edge. */
+const FLASH = `
+.....h......
+.....Y......
+..h.hYh.h...
+...YYYYY....
+..hYYYYYh...
+hYYYYYYYYYh.
+..hYYYYYh...
+...YYYYY....
+..h.hYh.h...
+.....Y......
+.....h......
+`
+  .trim()
+  .split("\n");
+
 /** A cap worn backwards and a camera. */
 export const CAPTURER: Look = {
   name: "screen-capturer",
@@ -53,4 +85,17 @@ export const CAPTURER: Look = {
     away: { grid: HAT_AWAY, at: [-1, -2] },
   },
   carries: { grid: THING, at: [-9, -5] },
+  // Takes a picture.
+  work: [
+    { name: "work1", grid: LOOKS_THROUGH, facing: "toward", head: [9, 4], hand: { item: "camera", at: [15, 7] } },
+    {
+      name: "work2",
+      grid: LOOKS_THROUGH,
+      facing: "toward",
+      head: [9, 4],
+      hand: { item: "camera", at: [15, 7] },
+      holds: { grid: FLASH, at: [20, 0] },
+    },
+  ],
+  hand: { camera: CAMERA_UP },
 };

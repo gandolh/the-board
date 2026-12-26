@@ -1,5 +1,6 @@
 import { headOf } from "../heads";
 import type { Look } from "../types";
+import { HOLDS } from "../working";
 
 const HAT_TOWARD = `
 ....KKKKKKKK....
@@ -46,6 +47,50 @@ KKKKKKK..
   .trim()
   .split("\n");
 
+/** From the chest to the floor, where the read end curls up. */
+const LIST_HIGH = `
+.....KKKKKKKKKK..
+....KCCCCCCCCCK..
+....KCttttCCCCK..
+....KCCCCCCCCCK..
+....99tttttttC99.
+....99CCCCCCCC99.
+....KCtttCCCCCK..
+....KCCCCCCCCCK..
+....KCttttttCCK..
+....KCCCCCCCCCK..
+....KCttttCCCCK..
+....KCCCCCCCCCK..
+.KKKKCtttttttCK..
+KCCTKCCCCCCCCCK..
+KCKCCCCCCCCCCKK..
+KKKKKKKKKKKKKK...
+`
+  .trim()
+  .split("\n");
+
+/** Pulled up by a line. */
+const LIST_LOW = `
+.....KKKKKKKKKK..
+....KCCCCCCCCCK..
+....KCtttttttCK..
+....KCCCCCCCCCK..
+....99tttCCCCC99.
+....99CCCCCCCC99.
+....KCttttttCCK..
+....KCCCCCCCCCK..
+....KCttttCCCCK..
+....KCCCCCCCCCK..
+....KCtttttttCK..
+....KCCCCCCCCCK..
+.KKKKCtttCCCCCK..
+KCCTKCCCCCCCCCK..
+KCKCCCCCCCCCCKK..
+KKKKKKKKKKKKKK...
+`
+  .trim()
+  .split("\n");
+
 /** A postal cap with a badge, a uniform and a list that reaches the floor. */
 export const OWNER_STEPS: Look = {
   name: "owner-steps",
@@ -56,4 +101,10 @@ export const OWNER_STEPS: Look = {
     away: { grid: HAT_AWAY, at: [-1, -4] },
   },
   carries: { grid: THING, at: [-7, -3] },
+  // Reads the list line by line, and pulls it up.
+  work: [
+    { name: "work1", grid: HOLDS, facing: "toward", head: [9, 4], hand: { item: "list", at: [5, 14] } },
+    { name: "work2", grid: HOLDS, facing: "toward", head: [9, 5], hand: { item: "pulled", at: [5, 14] } },
+  ],
+  hand: { list: LIST_HIGH, pulled: LIST_LOW },
 };

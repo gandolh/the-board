@@ -42,6 +42,17 @@ const FAR_LIFTS: Placement = {
   at: [18, 12],
 };
 
+const NEAR_AT_EYE: Placement = {
+  grid: [".....KAAK", "...KAABK.", ".440BBK..", "K445KK...", "K55K.....", ".KK......"],
+  at: [9, 14],
+};
+const FAR_AT_EYE: Placement = {
+  grid: ["..KAAK", "44KABK", "4400K.", "455K..", ".KK..."],
+  at: [19, 14],
+};
+
+const FAR_BENT: Placement = { grid: ["444K.", "4445K", "4555K", "2KKK."], at: [19, 15] };
+
 const LEGS_AT = 22;
 
 /** The trunk with these arms, on the legs that stand. */
@@ -54,6 +65,10 @@ function bodyWith(...arms: readonly Placement[]): Grid {
 export const HOLDS = bodyWith(NEAR_HOLDS, FAR_HOLDS);
 /** The near hand before the chest and the far arm out. */
 export const HOLDS_AND_REACHES = bodyWith(NEAR_HOLDS, FAR_REACHES);
+/** The far elbow bent, for what is pressed against the object. */
+export const RUBS = bodyWith(NEAR_HANGS, FAR_BENT);
+/** Both hands before the face. */
+export const LOOKS_THROUGH = bodyWith(NEAR_AT_EYE, FAR_AT_EYE);
 /** The far arm up. */
 export const LIFTS = bodyWith(NEAR_HANGS, FAR_LIFTS);
 /** A step to the side, three pixels away from the object. */

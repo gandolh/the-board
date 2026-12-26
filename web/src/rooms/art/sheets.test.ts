@@ -102,10 +102,13 @@ describe("the baked sheets (npm run bake:rooms)", () => {
       "brief-builder",
       "controller",
       "brief-auditor",
+      "owner-steps",
+      "screen-capturer",
       "design-director",
       "design-sketcher",
       "design-judge",
       "design-critic",
+      "comment-sicko",
       "helper",
     ]);
     for (const look of CAST.filter(({ name }) => withWork.includes(name))) {

@@ -1,8 +1,20 @@
 import { describe, expect, it } from "vitest";
+import { POSES, STANDS_AT } from "./art/body";
+import { CAPTURER } from "./art/cast/capturer";
+import { characterFrames } from "./art/compose";
 import { FRAMES } from "./art/frames";
+import { PALETTE } from "./art/palette";
 import { AGENTS } from "./figures";
 import { ASLEEP, rowOf, SEATED, shiftOf, stepsOf, stepsOn, workOf } from "./poses";
 import type { Act } from "./ways";
+
+/** How bright a colour is, 0 to 1, as WCAG counts it. */
+function luminance(hex: string): number {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5]
+    .map((at) => parseInt(hex.slice(at, at + 2), 16) / 255)
+    .map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
 
 describe("how a figure steps", () => {
   it.each([
@@ -56,7 +68,16 @@ describe("the pictures of a pose", () => {
     const gestures = AGENTS.filter(
       (name) => !["brief-builder", "controller"].includes(name) && workOf(name).length > 1,
     );
-    expect(gestures).toEqual(["brief-auditor", "design-director", "design-sketcher", "design-judge", "design-critic"]);
+    expect(gestures).toEqual([
+      "brief-auditor",
+      "owner-steps",
+      "screen-capturer",
+      "design-director",
+      "design-sketcher",
+      "design-judge",
+      "design-critic",
+      "comment-sicko",
+    ]);
     for (const name of gestures) {
       const cycle = workOf(name);
       expect(cycle[0]?.[0], name).toBe("work1");
@@ -69,6 +90,26 @@ describe("the pictures of a pose", () => {
         name,
       ).toBeLessThan(2000);
     }
+  });
+
+  it("the camera flashes in one picture, once in four seconds at most, and no brighter than the lamp", () => {
+    const pictureOf = (pose: string) =>
+      characterFrames(POSES, CAPTURER, STANDS_AT)
+        .find(({ name }) => name === `screen-capturer/${pose}`)!
+        .grid.join("");
+    const held = pictureOf("work1");
+    const flash = [...pictureOf("work2")].filter((key, i) => key !== held[i]);
+    expect(flash.length).toBeGreaterThan(20);
+    for (const time of ["day", "night"] as const) {
+      const light = (key: string) => luminance(PALETTE[key]![time]);
+      expect(Math.max(...flash.map(light)), time).toBeLessThanOrEqual(light("Y"));
+    }
+
+    const cycle = workOf("screen-capturer");
+    const flashes = cycle.filter(([pose]) => pose === "work2");
+    expect(flashes).toHaveLength(1);
+    expect(flashes[0]?.[1]).toBeLessThan(200);
+    expect(cycle.reduce((sum, [, ms]) => sum + ms, 0)).toBeGreaterThanOrEqual(4000);
   });
 
   it("moves the row by whole frames: the second step toward the viewer is the third picture", () => {
