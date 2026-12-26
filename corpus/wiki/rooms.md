@@ -1,5 +1,5 @@
 ---
-summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); the page is built with its map, its list, the lounge, the walks, the way in, the visits and an object for each of 29 projects (briefs 39 to 42 and 44, 2026-12-26), and waits for its deploy; the other gestures are not built (43) - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, how the page is built (where the rooms and the streets are, the zoom's steps, the labels, what the library does), and who stands where, how a walk finds its way, its layers, how a visit is drawn, how the names keep clear of each other, and what it costs. Read before changing anything about the page. How the art is made is rooms-art.md, and the research behind it all is research-agent-rooms.md.
+summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); the page is built with its map, its list, the lounge, the walks, the way in, the visits, a gesture for each of the 14 agents and an object for each of 29 projects (briefs 39 to 44, 2026-12-26), and waits for its deploy - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, how the page is built (where the rooms and the streets are, the zoom's steps, the labels, what the library does), and who stands where, how a walk finds its way, its layers, how a visit is drawn, what a gesture is, how the names keep clear of each other, and what it costs. Read before changing anything about the page. How the art is made is rooms-art.md, and the research behind it all is research-agent-rooms.md.
 updated: 2026-12-26
 ---
 
@@ -9,9 +9,9 @@ Agreed with the owner on 2026-12-22. The owner approved the sample room
 ([39](../briefs/done/39-one-finished-room-day-and-night.md)) on 2026-12-26. The same day the page with its map and its
 list was built ([40](../briefs/done/40-the-rooms-page-a-map-of-every-project.md)), then the lounge, the walks and the way in
 ([41](../briefs/done/41-the-lounge-and-the-first-two-characters.md)), then visits
-([42](../briefs/done/42-visits-an-agent-on-a-ticket-without-a-run.md)) and the projects' objects
-([44](../briefs/done/44-each-project-gets-its-own-object.md)). Left are
-[43](../briefs/todo/43-the-other-agents-get-their-gestures.md), and brief 81 in my-personal-skills, which makes the
+([42](../briefs/done/42-visits-an-agent-on-a-ticket-without-a-run.md)), the projects' objects
+([44](../briefs/done/44-each-project-gets-its-own-object.md)) and the gestures
+([43](../briefs/done/43-the-other-agents-get-their-gestures.md)). Left is brief 81 in my-personal-skills, which makes the
 skills report visits. The page goes live with the next full deploy of the board, because visits need the new server. The measurements are in
 [research-agent-rooms.md](research-agent-rooms.md).
 
@@ -115,6 +115,11 @@ and `Figures.tsx`, `Walker.tsx` and `Body.tsx` draw them.
   lane, whose tickets are all Done and past their 14 days, gives that project a room. A stale visit has no figure.
 - **Places.** `WORK_PLACES` in `places.ts` are the four around a room's object. A figure keeps its place while its run is
   open. The fifth run's figure walks to the door and is not drawn there; the room's label counts it, "+1".
+- **A gesture** is what an agent does at the object: two or three pictures and their times, `WORK` in `poses.ts`. It moves
+  for less than two seconds and then rests standing, so a full room isn't busy; the controller's, from before the rule, takes
+  2.1. Under reduced motion and while paused everybody holds the first picture, so that one has to show the job alone. The
+  camera's flash is one picture of 130 ms in a loop of 4.5 s, in the lamp's colour, and a test holds all three. Nothing in a
+  gesture is a result: the judge's card is blank.
 - **What the lounge says.** On the map one sign: the two agents heard from last ("Last: atrium-50, 2d ago", or "Left atrium-50
   without a word, 3h ago", counted from when it came), then "+3 · 9 agents never reported." The list has a line for each of
   the 14, from its last run or its last visit, whichever is later. The last run is the newest that the board's answer holds, and the answer

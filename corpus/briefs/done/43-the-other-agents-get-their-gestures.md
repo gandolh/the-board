@@ -75,3 +75,32 @@ All settled. None of them is open.
 
 - Settled 2026-12-22 (owner): activities follow the agent's job, on the project's object. The twelve gestures are the
   controller's picks; the owner may swap any.
+
+## Outcome (2026-12-26)
+
+Built in the commits whose subjects end in "(brief 43, batch 1)", "(brief 43, batch 2)", "(brief 43, batch 3)" and
+"(brief 43)". Every agent does its own job at a project's object, and nobody only stands there any more.
+
+- **The gestures** are the table's, each two or three pictures: the director opens the plan and points; the sketcher draws,
+  then measures with the pencil at arm's length; the judge holds up a blank card after a look with a hand on the chin; the
+  critic leans in, and a big eye looks through the glass; the auditor goes down the clipboard; owner-steps pulls the list up;
+  the capturer takes a picture; the sicko rubs and grins; the producer paints; the documenter writes; the reviewer runs a
+  glove along the object and dusts; the applier makes one mark.
+- **One gesture is smaller than the table says.** The auditor takes a step to the side and back; it doesn't walk round the
+  object, because a figure keeps its place and the other three are taken by others.
+- **Motion.** Each moves for less than two seconds and then rests, and holds its first picture under reduced motion and while
+  motion is paused. The flash is one picture of 130 ms every 4.5 s, in the lamp's colour. The controller's conducting, from
+  brief 41, takes 2.1 s and was left.
+- **Against the objects.** The tests of the objects find the gestures' pictures by name, and hold them against all 29 objects
+  at all four places. They now also keep a head that leans over from going behind an object. No object and no place moved.
+- **Correction from brief 44.** The plant at (3.4, 0.62) covered whoever worked at the fourth place, in seven rooms; it stands
+  at the front of the floor now, at (2.6, 5.4). The new test found a second one: the plant at (0.55, 3.7) covered the edge of
+  what somebody held at the third place, in nine rooms, and moved two pixels to the left. The cabinet's room has another plant
+  and is unchanged.
+- **Two things in the hand changed.** The judge's card had a mark that read as an 8 and is blank. The reviewer's duster was a
+  round ball that looked like a sweet when it was held up, and is a fan of feathers.
+- **Weight.** The page's chunk is 31.3 KB gzipped and each sheet 39.4 KB, 71 KB together. The limits stay as they were.
+- **Tests:** 5 new unit cases, one in place of the test that the others only stand, and 2 in the browser. Each new
+  rule was broken once and a test failed.
+- **To go live:** the page itself still waits for the board's full deploy, because of brief 42. After that one, `deploy`
+  under Owner steps is enough for a change of the art.

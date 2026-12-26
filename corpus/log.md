@@ -940,3 +940,12 @@ all 28 and the cabinet; a project that isn't in the table still shows the crate.
 object, and the calendar's page is as light at night as other paper. The README's picture of the Rooms page shows objects
 now. What was learned while drawing: [rooms-art.md](wiki/rooms-art.md), "How to add an object".
 [Brief 44](briefs/done/44-each-project-gets-its-own-object.md).
+
+## [2026-12-26] built, ready for the deploy | Brief 43: every agent has a gesture
+
+The other twelve agents do their own job at a project's object: the director points with the plan open, the critic leans in
+with the glass, the capturer takes a picture with a soft flash, the reviewer dusts. Each moves for less than two seconds and
+rests, and holds its first picture under reduced motion and while motion is paused. The judge's score card is blank, because
+the board knows no score. Two of the plant's four places moved, since a plant covered part of whoever worked at the fourth
+place in seven rooms. How to add one: [rooms-art.md](wiki/rooms-art.md), "How to add a gesture".
+[Brief 43](briefs/done/43-the-other-agents-get-their-gestures.md).

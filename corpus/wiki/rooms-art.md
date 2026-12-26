@@ -1,5 +1,5 @@
 ---
-summary: How the art of the Rooms page is made, as drawn on 2026-12-26 (briefs 39, 41 and 44). The text grids and `npm run bake:rooms`, the sizes of a tile, a room, a figure and an object, which things are baked together, the lounge's seats and desks, the two sheets, the full palette of 32 colours, a look over a body, the 15 frames everybody has and the two more for work, what tells two characters apart, what the bake refuses, the weight, and how to add a project's object (where its width comes from, two that must not be mixed up, paper at night, the plant, the second look that moves). Read before drawing a gesture, an object or a character. What the page is and how it moves is rooms.md.
+summary: How the art of the Rooms page is made, as drawn on 2026-12-26 (briefs 39, 41, 43 and 44). The text grids and `npm run bake:rooms`, the sizes of a tile, a room, a figure and an object, which things are baked together, the lounge's seats and desks, the two sheets, the full palette of 32 colours, a look over a body, the 15 frames everybody has and the two or three more for work, what tells two characters apart, what the bake refuses, the weight, and how to add a project's object (where its width comes from, two that must not be mixed up, paper at night, the plant, the second look that moves) and a gesture (whose bodies, what may go behind an object, what was drawn again). Read before drawing a gesture, an object or a character. What the page is and how it moves is rooms.md.
 updated: 2026-12-26
 ---
 
@@ -36,18 +36,18 @@ sheets with the grids pixel by pixel, so it fails when somebody changes a grid a
   right, and the page turns them round for the left. A new character is one look in `cast/`, one file each, added to
   `CAST`. The hat layer takes everything about the head: hair, a scarf, a headset.
 - **Frames.** `<agent>/<pose>`. Everybody has the same 15 in one row of the sheet: `stand`, `toward1` to `toward4`,
-  `away1` to `away4`, `asleep`, `sit`, `mug1`, `mug2`, `page1`, `page2`. Who works at an object adds `work1` and `work2`
-  (`work` in the look). The thing hangs from the hand while a character stands and walks, and is put away when it sits,
+  `away1` to `away4`, `asleep`, `sit`, `mug1`, `mug2`, `page1`, `page2`. Everybody adds `work1` and `work2` for the
+  gesture at an object, and some a `work3` (`work` in the look). The thing hangs from the hand while a character stands and walks, and is put away when it sits,
   sleeps or works with something else.
 - **Told apart at the opening zoom**, three pixels to an art pixel, by the outline of head and thing before the colours.
   What failed there: a visor over a full head of hair is a cap, a bun on top of the head is a hat, a pencil that sticks
-  out on both sides is a pair of horns, and a white baton two pixels thick is a sword.
+  out on both sides is a pair of horns, and a white baton two pixels thick is a sword. What failed at work is under "How to add a gesture".
 - **What the bake refuses**: more than 32 colours, a strong red, amber or green outside a lamp, a window or a screen, an
   unknown colour, a pixel that stands alone and isn't marked, and a character's frame on another floor row or of
   another height. A step may be one pixel lower, and a pose marked `low` sits.
-- **Weight.** Each sheet is 36.8 KB with 29 projects' objects, 24.8 KB with the cabinet alone. A theme loads one, so with
-  the page's own chunk (30.9 KB gzipped) 68 KB travel; the page may load 80. An object is about 0.4 KB. A test stops at 45
-  KB a sheet, which is room for some 18 more.
+- **Weight.** Each sheet is 39.4 KB with 29 objects and 14 gestures. A theme loads one, so with the page's own chunk
+  (31.3 KB gzipped) 71 KB travel; the page may load 80. An object is about 0.4 KB and a picture of a gesture 0.1. A test
+  stops at 45 KB a sheet, which is room for some 14 more objects.
 - **On the page** an art pixel is a whole number of device pixels, and things stand on whole art pixels. The sample,
   [design/rooms/](../../design/rooms/README.md), shows how to do both, the walk and the hammering.
 
@@ -80,8 +80,29 @@ A project whose name isn't in the table shows the crate, and nothing fails. To g
 - **Paper at night** is cream (`C`), and lines of `V` darken it to a wall. `e` has the same colour as `V` by day and stays
   light at night, so the calendar's lines are `e`.
 - **The plant** stands beside the object in each of its four places (`PLANTS` in `furnish.ts`). Behind it, it seemed to grow
-  out of it. The same test file holds every object against all four.
+  out of it, and by the right wall it covered whoever worked at the fourth place. The same test file holds every object, and
+  everybody at the four places, against all four.
 - **What moves.** An object may have a `busy` picture: a part of it as it looks at the other moment, laid over the object
   for one half of 0.9 s, over and over, while somebody awake works there. It only changes pixels inside the object's
   outline, because a picture on top can't take the outline away. It isn't there at all under reduced motion, while motion
   is paused and while the tab is hidden, so the grid alone has to look finished.
+
+## How to add a gesture
+
+A character in `CAST` without one fails a test. To give it one:
+
+1. **Take a body** from [working.ts](../../web/src/rooms/art/working.ts): one trunk, with arms laid over it that hold, reach,
+   lift, rub or look through something. The hands that hold a thing are drawn with the thing, in the character's own file.
+2. **Name the pictures** `work1`, `work2` and `work3`. By those names the tests find them and hold them against every object
+   and every plant, at all four places. `work1` stays when nothing moves.
+3. **Give them their times** in `WORK` in [poses.ts](../../web/src/rooms/poses.ts), with one rest on `stand`. Bake, and look at
+   the sheet at three pixels to an art pixel, by day and at night, before anything larger.
+
+- **What may go behind an object** is a hand or a tool more than 8 pixels from the middle. The head and all that is nearer
+  must be seen whole. The armchair with the gramophone leaves the least room: at the left place it takes column 23 of the
+  frame from row 19 down, so what hangs below the hand starts at column 24.
+- **One thing keeps one shape** in the hand and at work. The duster was a round ball, and held up it looked like a sweet, so
+  it is a fan of feathers in both.
+- **What was drawn again:** a pen held across the face is a trumpet, a pencil two pixels thick held upright is a candle, one
+  that ends inside the hand isn't seen at all, and teeth two rows high are a face mask. A big eye in the magnifying glass
+  says "critic" at once.
