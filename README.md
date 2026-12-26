@@ -33,9 +33,9 @@ You don't move anything in the browser. You tell an agent, and it moves the tick
 |---|---|
 | ![The ticket Offline mode open beside the board: blocked, tagged offline, with the path to its brief, the reason Needs a decision: cache images too, or text only?, and its history](docs/images/ticket-detail.webp) | <img src="docs/images/board-phone.webp" width="260" alt="The board on a phone: the Needs you list, the first four column counts, and a bar with Board, Older Done, Sprints and Blocked by"> |
 
-![The Rooms page: the lounge with twelve agents at their desks, five project rooms around it, and three agents walking from the lounge to the projects they started in](docs/images/rooms.webp)
+![The Rooms page: the lounge with agents at their desks, five project rooms around it, each with its own object such as an orange tree, a film projector and a globe, and three agents walking from the lounge to the projects they started in](docs/images/rooms.webp)
 
-The projects are made up. [docs/images/shots.md](docs/images/shots.md) has the recipe.
+The briefs are made up, and so are the projects but for those on the Rooms page. [docs/images/shots.md](docs/images/shots.md) has the recipe.
 
 ## How it works
 

@@ -930,4 +930,13 @@ crate stood. One table, `OBJECTS`, says whose room shows which. Nine of them hav
 works there, and it lies still under reduced motion and while motion is paused. No place around the object moved: every
 object is drawn to fit between the two figures who work behind it, and a test holds that. How to add one:
 [rooms-art.md](wiki/rooms-art.md). Batches 3 and 4 are part 2, so the brief stays in `todo/`. A web-only deploy shows them.
-[Brief 44](briefs/todo/44-each-project-gets-its-own-object.md), "Part 1, built".
+[Brief 44](briefs/done/44-each-project-gets-its-own-object.md), "Part 1, built".
+
+## [2026-12-26] built, ready for the web-only deploy | Brief 44: every project has an object of its own
+
+Batches 3 and 4 are drawn: a vault door, a ticket counter, a jukebox, a market stall, a model house, a blackboard, a lunar
+rover, a film projector, a vending machine, a flip chart, a lectern, a cork board, a globe and a bell. With part 1 that is
+all 28 and the cabinet; a project that isn't in the table still shows the crate. The plant no longer stands behind the
+object, and the calendar's page is as light at night as other paper. The README's picture of the Rooms page shows objects
+now. What was learned while drawing: [rooms-art.md](wiki/rooms-art.md), "How to add an object".
+[Brief 44](briefs/done/44-each-project-gets-its-own-object.md).

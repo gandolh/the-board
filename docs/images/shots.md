@@ -6,7 +6,7 @@ How each image was made, so the next refresh is a re-run. Re-take an image when 
 |---|---|---|---|---|---|
 | board.webp | The board: the header, the Needs you queue, the column counts and the three lanes | see "Demo data" below, then sign in | 1360×850 @2x | made-up projects | 2026-12-25 |
 | ticket-detail.webp | Detail panel of a blocked ticket beside the board | same, then click the card `recipe-box-03: Offline mode` and scroll the page back to the top | 1360×850 @2x | made-up projects | 2026-12-25 |
-| rooms.webp | The Rooms page: the lounge, five projects and three agents on their way | see "Rooms" below | 1360×850 @2x | made-up projects | 2026-12-26 |
+| rooms.webp | The Rooms page: the lounge, five projects with their objects and three agents on their way | see "Rooms" below | 1360×850 @2x | project names from the table of objects, made-up briefs and people | 2026-12-26 |
 | board-phone.webp | The board on a phone: the Needs you queue and the bottom bar | same, on a phone | iPhone 14 (390×664 @3x) | made-up projects | 2026-12-25 |
 
 ## Demo data
@@ -36,10 +36,12 @@ sends no token and gets a 401, so the board is filled through the CLI:
 
 ### Rooms
 
-The same board with two more made-up projects, `trail-notes` and `choir-book`, and one run by `helga`. Open Rooms, click
-"Show on map: the lounge", then start three tickets with the CLI: `builder-a` in `recipe-box`, `controller` in
-`garden-planner`, `builder-b` in `trail-notes`. Within ten seconds they get up. Zoom out twice and take the page three
-seconds after the first step.
+A board of its own, set up the same way. Its five projects have names from the table of objects
+(`web/src/rooms/art/objects.ts`), because a made-up name shows the crate: `churchix`, `lantern`, `orangery`, `trips` and
+`wicket`, with one to three made-up briefs each. `churchix-01` goes to `ready_for_test`, `wicket-01` to `done`, and `helga`
+has a run on `orangery-02`. Open Rooms, click "Show on map: the lounge", then start three tickets with the CLI: `builder-a`
+in `orangery`, `controller` in `trips`, `builder-b` in `lantern`. Within ten seconds they get up. Zoom out twice, a second
+apart, and take the page a second later.
 
 ## Capture method
 
@@ -48,7 +50,8 @@ set `brief-board.theme` to `light` in `localStorage` before loading, signed in a
 `document.fonts.ready`, moved the pointer to the corner, and took the viewport. The phone shot used `devices["iPhone 14"]`
 without `defaultBrowserType`.
 
-Each PNG became WebP with `ffmpeg -i shot.png -c:v libwebp -quality 82 shot.webp`. Afterwards stop the server and delete
+Each PNG became WebP with `ffmpeg -i shot.png -c:v libwebp -quality 82 shot.webp`, but for `rooms.webp`, which is lossless
+(`-lossless 1`): its art has hard edges. Afterwards stop the server and delete
 the scratch folder.
 
 For comparing the board with a design, `web/e2e/shots.spec.ts` writes every screen at 1280 and 390 px in both themes

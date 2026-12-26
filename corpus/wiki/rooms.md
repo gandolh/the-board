@@ -1,5 +1,5 @@
 ---
-summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); the page is built with its map, its list, the lounge, the walks, the way in and the visits (briefs 39 to 42, 2026-12-26), and waits for its deploy; the other gestures and the objects are not built - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, how the page is built (where the rooms and the streets are, the zoom's steps, the labels, what the library does), and who stands where, how a walk finds its way, its layers, how a visit is drawn, how the names keep clear of each other, and what it costs. Read before changing anything about the page. How the art is made is rooms-art.md, and the research behind it all is research-agent-rooms.md.
+summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); the page is built with its map, its list, the lounge, the walks, the way in, the visits and an object for each of 29 projects (briefs 39 to 42 and 44, 2026-12-26), and waits for its deploy; the other gestures are not built (43) - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, how the page is built (where the rooms and the streets are, the zoom's steps, the labels, what the library does), and who stands where, how a walk finds its way, its layers, how a visit is drawn, how the names keep clear of each other, and what it costs. Read before changing anything about the page. How the art is made is rooms-art.md, and the research behind it all is research-agent-rooms.md.
 updated: 2026-12-26
 ---
 
@@ -9,9 +9,9 @@ Agreed with the owner on 2026-12-22. The owner approved the sample room
 ([39](../briefs/done/39-one-finished-room-day-and-night.md)) on 2026-12-26. The same day the page with its map and its
 list was built ([40](../briefs/done/40-the-rooms-page-a-map-of-every-project.md)), then the lounge, the walks and the way in
 ([41](../briefs/done/41-the-lounge-and-the-first-two-characters.md)), then visits
-([42](../briefs/done/42-visits-an-agent-on-a-ticket-without-a-run.md)). The other briefs are
-[43](../briefs/todo/43-the-other-agents-get-their-gestures.md) and
-[44](../briefs/todo/44-each-project-gets-its-own-object.md), plus brief 81 in my-personal-skills, which makes the
+([42](../briefs/done/42-visits-an-agent-on-a-ticket-without-a-run.md)) and the projects' objects
+([44](../briefs/done/44-each-project-gets-its-own-object.md)). Left are
+[43](../briefs/todo/43-the-other-agents-get-their-gestures.md), and brief 81 in my-personal-skills, which makes the
 skills report visits. The page goes live with the next full deploy of the board, because visits need the new server. The measurements are in
 [research-agent-rooms.md](research-agent-rooms.md).
 
@@ -92,7 +92,7 @@ out the zoom.
   the street of its row and up to the next one. A test walks from the lounge's door to every other, for 1 to 60 rooms.
 - **A room** is built from the art's frames: the object is `object/<project>` when the sheet has it, else the crate. So a
   newly drawn object needs no code. The project's name picks one of 4 places for the shelf, 4 for the plant and 3 for
-  the rug. They look alike from afar; the label tells them apart.
+  the rug. The object is what tells rooms apart, and the label names them.
 - **The zoom has steps**, each a whole number of device pixels to an art pixel, from half a CSS pixel to six. The wheel
   and two fingers zoom freely and settle on the nearest step. The map opens at the largest step where a room and its
   label fit the box, by width and by height: by width alone a room is cut off in a wide box.

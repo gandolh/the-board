@@ -106,3 +106,30 @@ beside the cabinet, is done, and step 3's "How to add an object" is in [rooms-ar
 - **Left for part 2:** batches 3 and 4, a new `docs/images/rooms.webp`, the summary of `rooms.md` that says the objects
   are not built, `status.md`, and the closeout. When lantern's object gets a part that moves, the test "Pause motion stops
   everything" in `walks.spec.ts` counts one animation more after "Resume motion".
+
+## Outcome (2026-12-26)
+
+Part 2 is built in the commits whose subjects end in "(brief 44, batch 3)", "(brief 44, batch 4)" and "(brief 44)". All 28
+projects have their object, and a project that isn't in the table shows the crate.
+
+- **Batch 3:** a vault door, a ticket counter, a jukebox, a market stall, a model house under a lamp, a blackboard and a
+  lunar rover. **Batch 4:** a film projector, a vending machine, a flip chart, a lectern, a cork board, a globe on two
+  suitcases and a bell. All 14 fit between the two figures behind, so no place of a figure moved.
+- **What moves:** the vault's wheel, the counter's display, the jukebox's lights and the rover's wheels; the projector's
+  reels, a can that falls in the vending machine, the chart's bars, a page of the lectern's book, a card on the cork board,
+  the globe, and the bell's clapper. The stall, the model house and the blackboard lie still.
+- **Marks that say nothing:** the display shows three square blocks, the cards are blank, the bars have no scale, and the
+  blackboard has a child's drawing of a house, a tree and the sun. Its first drawing was a circle and a triangle in outline,
+  and the slanted board turned the triangle into something like "1C".
+- **Pairs that could be mixed up** were drawn with different outlines and looked at side by side, by day and by night. The
+  rules that came out of it are in [rooms-art.md](../../wiki/rooms-art.md), "How to add an object".
+- **Corrections to part 1.** Two of the plant's four places were behind the object, (0.6, 0.6) and (0.55, 1.55), and both
+  moved: under the window and by the door. `objects.test.ts` holds every object and the crate against all four. The calendar's
+  page is as light at night as the letters on satchel's desk, and by day it looks as before. The cabinet's room is unchanged.
+- **Weight.** The page's chunk is 30.9 KB gzipped and each sheet 36.8 KB, 68 KB together.
+- **Tests:** 97 new unit cases (374 for the rooms). The 14 that ask for an object and the 15 that hold the plant away from
+  part 1's objects failed first, and each rule was broken once. "Pause motion stops everything" in `walks.spec.ts` counts 15
+  animations after "Resume motion" instead of 14, because the projector's reels turn while somebody works in lantern's room.
+- **Left as it was:** a plant at (3.4, 0.62) covers part of whoever works on the fourth place, in seven rooms.
+- **To go live:** the page itself still waits for the board's full deploy, because of brief 42. After that one, `deploy`
+  under Owner steps is enough for a change of the art.
