@@ -1,8 +1,10 @@
 import {
+  blockedCount,
   boardQuerySchema,
   boardResponseSchema,
   doneQuerySchema,
   doneResponseSchema,
+  headerResponseSchema,
   needsQuerySchema,
   needsResponseSchema,
 } from "@brief-board/shared";
@@ -22,6 +24,12 @@ export const boardRoutes: FastifyPluginAsyncZod<BoardOptions> = async (app, { st
       return { sprint: { number, startedOn }, lanes: store.board(request.query.doneDays, request.query.tag) };
     },
   );
+
+  // Done is never counted, so the board is read without its days of Done.
+  app.get("/api/header", { schema: { response: { 200: headerResponseSchema } } }, () => {
+    const { number, startedOn } = store.activeSprint();
+    return { sprint: { number, startedOn }, blocked: blockedCount(store.board(0)) };
+  });
 
   app.get(
     "/api/done",

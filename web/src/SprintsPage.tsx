@@ -5,11 +5,13 @@ import { Collapsible } from "./components/ui/Collapsible";
 import { DetailPanel } from "./DetailPanel";
 import { DoneList } from "./DonePage";
 import { COUNT, EMPTY, MAIN } from "./looks";
-import { BottomBar, TopBar } from "./TopBar";
+import { useTellHeader } from "./pageAnswer";
+import { BottomBar } from "./TopBar";
 import { usePolling } from "./usePolling";
 
 export function SprintsPage() {
   const sprints = usePolling(fetchSprints);
+  useTellHeader(sprints);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [toggled, setToggled] = useState<ReadonlySet<number>>(new Set());
 
@@ -28,8 +30,6 @@ export function SprintsPage() {
 
   return (
     <div>
-      <TopBar page="sprints" polled={sprints} sprint={sprints.data?.active} />
-
       <main className={MAIN}>
         <h2 className="text-display">Sprints</h2>
         <p className="mt-1 text-ink-muted">

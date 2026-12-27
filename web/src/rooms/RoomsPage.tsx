@@ -2,7 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchRooms } from "../api";
 import { DetailPanel } from "../DetailPanel";
 import { BUTTON, EMPTY, MAIN } from "../looks";
-import { BottomBar, TopBar } from "../TopBar";
+import { useTellHeader } from "../pageAnswer";
+import { BottomBar } from "../TopBar";
 import { usePolling } from "../usePolling";
 import { agentsOf } from "./figures";
 import { setPaused, usePaused } from "./paused";
@@ -14,6 +15,7 @@ import { useStill } from "./useScreen";
 
 export function RoomsPage() {
   const board = usePolling(fetchRooms);
+  useTellHeader(board);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const map = useRef<MapHandle>(null);
   const [paused, asksForLess] = [usePaused(), useStill()];
@@ -36,8 +38,6 @@ export function RoomsPage() {
 
   return (
     <div>
-      <TopBar page="rooms" polled={board} sprint={board.data?.sprint} />
-
       <main className={MAIN}>
         <div className="flex min-h-10 flex-wrap items-center gap-x-4 gap-y-1">
           <h2 className="text-display">Rooms</h2>

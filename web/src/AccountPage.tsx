@@ -4,7 +4,6 @@ import { BUTTON, FACTS, NOTICE } from "./looks";
 import { cn } from "./lib/cn";
 import { accountMessage } from "./messages";
 import { LinkWard } from "./LinkWard";
-import { navigate } from "./route";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { BottomBar } from "./TopBar";
 
@@ -26,20 +25,8 @@ export function AccountPage() {
 
   return (
     <>
-      <main className="mx-auto max-w-140 p-6 pb-10 phone:px-4 phone:pb-22">
-        <p className="my-3.5">
-          <a
-            className="font-medium text-ink underline underline-offset-[3px]"
-            href="."
-            onClick={(event) => {
-              event.preventDefault();
-              navigate("board");
-            }}
-          >
-            ← Back to the board
-          </a>
-        </p>
-        <h2 className="my-4 text-display">Account</h2>
+      <main className="mx-auto max-w-140 px-6 pt-2 pb-10 phone:px-4 phone:pb-22">
+        <h2 className="mb-4 text-display">Account</h2>
         <dl
           className={cn(
             FACTS,

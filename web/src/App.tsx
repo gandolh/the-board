@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
-import type { Lane as LaneData, NeedKind } from "@brief-board/shared";
+import { blockedCount, type Lane as LaneData, type NeedKind } from "@brief-board/shared";
 import { AccountPage } from "./AccountPage";
 import { BlockedPage } from "./BlockedPage";
 import { fetchBoard, fetchNeeds } from "./api";
@@ -8,7 +8,8 @@ import { DetailPanel } from "./DetailPanel";
 import { DonePage } from "./DonePage";
 import { EMPTY, GATE, MAIN } from "./looks";
 import { needKeys, NeedsStrip } from "./NeedsStrip";
-import { usePage } from "./route";
+import { useTellHeader } from "./pageAnswer";
+import { usePage, type Page } from "./route";
 import { SprintsPage } from "./SprintsPage";
 import { BottomBar, TopBar } from "./TopBar";
 import { usePolling } from "./usePolling";
@@ -18,9 +19,18 @@ const RoomsPage = lazy(() => import("./rooms/RoomsPage").then((module) => ({ def
 export function App() {
   const page = usePage();
   const [tag, setTag] = useState("");
+  return (
+    <>
+      <TopBar page={page} tag={tag} onTag={setTag} />
+      <OpenPage page={page} tag={tag} />
+    </>
+  );
+}
+
+function OpenPage({ page, tag }: { page: Page; tag: string }) {
   if (page === "account") return <AccountPage />;
-  if (page === "done") return <DonePage tag={tag} onTag={setTag} />;
-  if (page === "blocked") return <BlockedPage tag={tag} onTag={setTag} />;
+  if (page === "done") return <DonePage tag={tag} />;
+  if (page === "blocked") return <BlockedPage tag={tag} />;
   if (page === "sprints") return <SprintsPage />;
   if (page === "rooms")
     return (
@@ -34,12 +44,12 @@ export function App() {
         <RoomsPage />
       </Suspense>
     );
-  return <BoardPage tag={tag} onTag={setTag} />;
+  return <BoardPage tag={tag} />;
 }
 
 type LaneTicket = LaneData["tickets"][number];
 
-function BoardPage({ tag, onTag }: { tag: string; onTag: (tag: string) => void }) {
+function BoardPage({ tag }: { tag: string }) {
   const board = usePolling(fetchBoard);
   const needs = usePolling(fetchNeeds);
   const [needKind, setNeedKind] = useState<NeedKind | null>(null);
@@ -47,11 +57,12 @@ function BoardPage({ tag, onTag }: { tag: string; onTag: (tag: string) => void }
   const [toggled, setToggled] = useState<ReadonlySet<string>>(new Set());
 
   const allLanes = useMemo(() => withoutBlockedBy(board.data?.lanes ?? []), [board.data]);
-  const blocked = allLanes.reduce((n, lane) => n + lane.tickets.filter((t) => t.status === "blocked").length, 0);
+  const blocked = blockedCount(board.data?.lanes ?? []);
   const tags = useMemo(
     () => [...new Set(allLanes.flatMap((lane) => lane.tickets.flatMap((t) => t.tags)))].sort(),
     [allLanes],
   );
+  useTellHeader(board, tags);
   const allNeeds = useMemo(() => needs.data?.needs ?? [], [needs.data]);
   const needFilter = useMemo(() => needKeys(allNeeds, needKind), [allNeeds, needKind]);
   const lanes = useMemo(() => {
@@ -80,14 +91,6 @@ function BoardPage({ tag, onTag }: { tag: string; onTag: (tag: string) => void }
 
   return (
     <div>
-      <TopBar
-        page="board"
-        polled={board}
-        sprint={board.data?.sprint}
-        blocked={blocked}
-        tag={{ tags, value: tag, onChange: onTag }}
-      />
-
       <main className={MAIN}>
         <NeedsStrip needs={allNeeds} selected={needFilter ? needKind : null} onSelect={setNeedKind} />
         {board.data && lanes.length === 0 ? (

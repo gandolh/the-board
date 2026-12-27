@@ -107,3 +107,31 @@ All settled. None is open.
 - `GET /api/header` answers 401 without a sign-in.
 - Captures at 1440, 1000 and 390 px, light, and at 1440 px dark, beside the drawing's.
 - `npm run check` exits 0.
+
+## Outcome (2026-12-27)
+
+Built in the commit whose subject ends in "(brief 56)". One header stands above the six signed-in pages, in order B, and
+nothing in it moves from one page to the next at any of the four widths: every left edge is the same to the pixel, and so
+is the height (57 px in one row, 105 px in two rows and on a phone).
+
+- **The route and the count.** `GET /api/header` answers the active sprint and the blocked count, behind the sign-in.
+  `blockedCount` in `shared/` works the count out, and the board's page title uses it too. The header and the page ask at
+  different moments, so one can be up to 10 seconds ahead of the other.
+- **The store** is `web/src/pageAnswer.ts`. While a page waits for its first answer, the clock keeps the last time anything
+  answered, and the tag filter keeps its tags, so neither blinks.
+- **The folds are widths of the header, not of the window.** With sprint 12, "12 blocked" and a name of eight letters the
+  row needs all of its 1340 px (1440 with the wide padding), and a desktop scrollbar takes 15 of the window's. Asked of
+  the window, the name and two tabs broke in two at both edges. So a window with such a scrollbar gets its one row from
+  1355 px and the wide padding from 1455; without one, at 1340 and 1440 as drawn.
+- **`scrollbar-gutter: stable` holds** and stays: the header is the same on a page that scrolls and on one that doesn't.
+  On a short page the 15 px at the right edge show the page's colour.
+- **One change to the sketch's grid.** With two rows the tabs reach under the count. In the sketch they stopped before it,
+  and at 720 px two of them broke in two.
+- **Account's heading** stands where the heading of Sprints does, as decided above. The drawing's pictures show it lower,
+  because the sketch only took the link out.
+- **Not solved:** from 720 px to about 770 px the first row is too narrow for sprint 12, "12 blocked" and a name of eight
+  letters, and "brief-board" breaks in two. The board's first row held the same items before; now all six pages do.
+- **Tests:** `web/e2e/header.spec.ts` has 13 cases: 11 were red on the old code, and the two with a scrollbar on all six
+  pages came later. 4 unit cases for the store, 3 for the route and 1 for the count. Three cases of `floor.spec.ts` moved
+  from the old folds to the new ones. 18 rules were broken once each, and a test failed every time.
+- **To go live:** the full deploy, `brief-board all`. Nothing in the database changes.

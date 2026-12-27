@@ -19,6 +19,13 @@ export function groupBlocked(tickets: readonly Ticket[]): { condition: string; t
     .map((group) => ({ ...group, tickets: group.tickets.sort((a, b) => a.key.localeCompare(b.key)) }));
 }
 
+/** What the header says is blocked. A ticket that waits on a condition is on the Blocked by page, and isn't counted. */
+export function blockedCount(lanes: readonly { tickets: readonly Pick<Ticket, "status" | "blockedBy">[] }[]): number {
+  return lanes
+    .flatMap((lane) => lane.tickets)
+    .filter((ticket) => ticket.status === "blocked" && ticket.blockedBy === null).length;
+}
+
 export function blockedSummary(groups: readonly { tickets: readonly unknown[] }[]): string {
   const count = groups.reduce((n, group) => n + group.tickets.length, 0);
   return `${count} blocked, waiting on ${groups.length} condition${groups.length === 1 ? "" : "s"}.`;

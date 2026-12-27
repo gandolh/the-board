@@ -29,12 +29,14 @@ columns are one status row that is the column header for every lane.
 
 ## Layout
 
-- **Widths.** Content is 1440 px at most, 24 px at the sides (16 on a phone). `mid:` is under 1240 px, `narrow:` under
-  1100 px, `phone:` under 720 px.
-- **Header.** One 56 px row from 1240 px: name, sprint ("Sprint 3 · since 2026-11-02"), blocked pill, the tabs, the clock,
-  the tag select, the account. The tabs' labels are 32 px apart from 1400 px and 16 px below it. From 720 px the tabs take a second 48 px row with the tag select. The current tab has a 3 px
-  ink bar on the header's edge. Under 720 px a bottom bar replaces the tabs and the account link; the current item has an
-  ink bar at the top, and Rooms, which has no place in the bar, is a door icon (44 px) in the header's first row.
+- **Widths.** Content is 1440 px at most, 24 px at the sides (16 on a phone). `mid:` is a header under 1340 px, `narrow:` a
+  window under 1100 px, `phone:` under 720 px.
+- **Header.** The same on every page. One 56 px row from 1340 px: name, the tabs, free space, the tag select (120 px),
+  sprint ("Sprint 3 · since 2026-11-02"), blocked pill, the clock, the account. The tabs' labels are 32 px apart from
+  1440 px and 16 px below it. From 720 px the tabs take a second 48 px row with the tag select. A page that doesn't filter
+  leaves the select's place empty. The current tab has a 3 px ink bar on the header's edge. Under 720 px a bottom bar
+  replaces the tabs and the account link; the current item has an ink bar at the top, and Rooms, which has no place in
+  the bar, is a door icon (44 px) in the header's first row.
 - **Needs you.** A raised 12 px band. The head line is a chevron button (a 36 px target; down when open, turned right when folded, 150 ms, none under reduced motion; folding hides the rows and the phone's `Show all N`, and the head line stays), the name, and one total per kind in the
   kind's colour (the radios). A row is 36 px: a kind pill (104 px), the key (mono), the title (700), the reason; long
   reasons wrap. The chosen kind's rows take a 4 px ink left edge on `surface-sunk`. On a phone a row is two lines and a

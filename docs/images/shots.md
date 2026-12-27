@@ -4,10 +4,10 @@ How each image was made, so the next refresh is a re-run. Re-take an image when 
 
 | File | Shows | How to reach that state | Viewport | Data | Taken |
 |---|---|---|---|---|---|
-| board.webp | The board: the header, the Needs you queue, the column counts and the three lanes | see "Demo data" below, then sign in | 1360×850 @2x | made-up projects | 2026-12-25 |
-| ticket-detail.webp | Detail panel of a blocked ticket beside the board | same, then click the card `recipe-box-03: Offline mode` and scroll the page back to the top | 1360×850 @2x | made-up projects | 2026-12-25 |
-| rooms.webp | The Rooms page: the lounge, five projects with their objects and three agents on their way | see "Rooms" below | 1360×850 @2x | project names from the table of objects, made-up briefs and people | 2026-12-26 |
-| board-phone.webp | The board on a phone: the Needs you queue and the bottom bar | same, on a phone | iPhone 14 (390×664 @3x) | made-up projects | 2026-12-25 |
+| board.webp | The board: the header, the Needs you queue, the column counts and the three lanes | see "Demo data" below, then sign in | 1360×850 @2x | made-up projects | 2026-12-27 |
+| ticket-detail.webp | Detail panel of a blocked ticket beside the board | same, then click the card `recipe-box-03: Offline mode` and scroll the page back to the top | 1360×850 @2x | made-up projects | 2026-12-27 |
+| rooms.webp | The Rooms page: the lounge, five projects with their objects and three agents on their way | see "Rooms" below | 1360×850 @2x | project names from the table of objects, made-up briefs and people | 2026-12-27 |
+| board-phone.webp | The board on a phone: the Needs you queue and the bottom bar | same, on a phone | iPhone 14 (390×664 @3x) | made-up projects | 2026-12-27 |
 
 ## Demo data
 
@@ -47,8 +47,9 @@ apart, and take the page a second later.
 
 A Playwright script outside the repo with the preinstalled Chromium, the `Europe/Bucharest` time zone and `en-US`. It
 set `brief-board.theme` to `light` in `localStorage` before loading, signed in as `demo` on the login page, waited for
-`document.fonts.ready`, moved the pointer to the corner, and took the viewport. The phone shot used `devices["iPhone 14"]`
-without `defaultBrowserType`.
+`document.fonts.ready`, moved the pointer to the corner, and took the viewport. It set `scrollbar-width: none` on `html`,
+because the page keeps 15 px for a scrollbar and a headless browser leaves them empty at the right edge. The phone shot
+used `devices["iPhone 14"]` without `defaultBrowserType`.
 
 Each PNG became WebP with `ffmpeg -i shot.png -c:v libwebp -quality 82 shot.webp`, but for `rooms.webp`, which is lossless
 (`-lossless 1`): its art has hard edges. Afterwards stop the server and delete

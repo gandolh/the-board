@@ -955,10 +955,19 @@ place in seven rooms. How to add one: [rooms-art.md](wiki/rooms-art.md), "How to
 The owner asked for a header that doesn't change its layout from page to page. Each page hands the header a different
 set of items today, and a missing one takes no room, so the tabs slide. Two orders were sketched and measured on a
 throwaway board, and both hold every item still at 1440, 1000 and 390 px. The brief waits for the owner's pick on the
-design board. [Brief 56](briefs/todo/56-the-header-is-the-same-on-every-page.md).
+design board. [Brief 56](briefs/done/56-the-header-is-the-same-on-every-page.md).
 
 ## [2026-12-27] decision | Brief 56: the owner picked order B
 
 The owner saw both orders on the design board and picked B, the pages right after the name. The drawing is in
 [design/56-the-header-is-the-same-on-every-page/](../design/56-the-header-is-the-same-on-every-page/README.md), with the
-sketch as a patch. [Brief 56](briefs/todo/56-the-header-is-the-same-on-every-page.md) is free to build.
+sketch as a patch. [Brief 56](briefs/done/56-the-header-is-the-same-on-every-page.md) is free to build.
+
+## [2026-12-27] built, ready for the full deploy | Brief 56: the header is the same on every page
+
+One header stands above all six signed-in pages, Account too, and nothing in it moves when the page changes: the name, the
+tabs, the tag filter where a page filters, the sprint, the blocked count, the clock, the account. The sprint and the count
+come from a new route, `GET /api/header`, and stay on the screen from page to page. Account lost its link back. The row
+folds by the header's own width, because a desktop scrollbar takes 15 px that the full row needs. How it works:
+[board-ui.md](wiki/board-ui.md), "The header".
+[Brief 56](briefs/done/56-the-header-is-the-same-on-every-page.md).

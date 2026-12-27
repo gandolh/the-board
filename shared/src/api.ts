@@ -176,6 +176,12 @@ export const boardResponseSchema = z.object({
 });
 export type BoardResponse = z.infer<typeof boardResponseSchema>;
 
+export const headerResponseSchema = z.object({
+  sprint: boardResponseSchema.shape.sprint,
+  blocked: z.number().int().nonnegative(),
+});
+export type HeaderResponse = z.infer<typeof headerResponseSchema>;
+
 export const doneQuerySchema = z.object({
   tag: z.string().min(1).optional(),
   olderThanDays: doneDays,

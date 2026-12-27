@@ -3,15 +3,17 @@ import { blockedSummary, groupBlocked, type Ticket } from "@brief-board/shared";
 import { fetchBoard } from "./api";
 import { DetailPanel } from "./DetailPanel";
 import { COUNT, EMPTY, MAIN } from "./looks";
-import { BottomBar, TopBar } from "./TopBar";
+import { useTellHeader } from "./pageAnswer";
+import { BottomBar } from "./TopBar";
 import { usePolling } from "./usePolling";
 
-export function BlockedPage({ tag, onTag }: { tag: string; onTag: (tag: string) => void }) {
+export function BlockedPage({ tag }: { tag: string }) {
   const board = usePolling(fetchBoard);
   const [openKey, setOpenKey] = useState<string | null>(null);
 
   const all = useMemo(() => board.data?.lanes.flatMap((lane) => lane.tickets) ?? [], [board.data]);
   const tags = useMemo(() => [...new Set(all.flatMap((t) => t.tags))].sort(), [all]);
+  useTellHeader(board, tags);
 
   useEffect(() => {
     document.title = "Blocked by · brief-board";
@@ -21,8 +23,6 @@ export function BlockedPage({ tag, onTag }: { tag: string; onTag: (tag: string) 
 
   return (
     <div>
-      <TopBar page="blocked" polled={board} sprint={board.data?.sprint} tag={{ tags, value: tag, onChange: onTag }} />
-
       <main className={MAIN}>
         <h2 className="text-display">Blocked by</h2>
         {board.data && <BlockedList tickets={all} tag={tag} onOpen={setOpenKey} />}

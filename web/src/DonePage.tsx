@@ -3,16 +3,18 @@ import { DEFAULT_DONE_DAYS, type Ticket } from "@brief-board/shared";
 import { fetchDone } from "./api";
 import { DetailPanel } from "./DetailPanel";
 import { COUNT, EMPTY, MAIN } from "./looks";
-import { BottomBar, TopBar } from "./TopBar";
+import { useTellHeader } from "./pageAnswer";
+import { BottomBar } from "./TopBar";
 import { day, when } from "./time";
 import { usePolling } from "./usePolling";
 
-export function DonePage({ tag, onTag }: { tag: string; onTag: (tag: string) => void }) {
+export function DonePage({ tag }: { tag: string }) {
   const done = usePolling(fetchDone);
   const [openKey, setOpenKey] = useState<string | null>(null);
 
   const all = useMemo(() => done.data?.tickets ?? [], [done.data]);
   const tags = useMemo(() => [...new Set(all.flatMap((t) => t.tags))].sort(), [all]);
+  useTellHeader(done, tags);
 
   useEffect(() => {
     document.title = "Older Done · brief-board";
@@ -22,8 +24,6 @@ export function DonePage({ tag, onTag }: { tag: string; onTag: (tag: string) => 
 
   return (
     <div>
-      <TopBar page="done" polled={done} tag={{ tags, value: tag, onChange: onTag }} />
-
       <main className={MAIN}>
         <h2 className="text-display">Older Done</h2>
         <p className="mt-1 text-ink-muted">

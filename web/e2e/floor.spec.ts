@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { BASE, statusBoard, stubBoard, type StubOptions } from "./fixtures";
+import { BASE, stubBoard, type StubOptions } from "./fixtures";
 
 interface Screen {
   name: string;
@@ -26,6 +26,8 @@ const SCREENS: Screen[] = [
   { name: "api down", path: "", stub: { apiDown: true } },
   { name: "gate unreachable", path: "", stub: { sessionDown: true } },
 ];
+
+const MANY_BLOCKED = { sprint: { number: 3, startedOn: "2026-11-02" }, blocked: 88 };
 
 type Mode = "light" | "dark" | "system";
 
@@ -117,8 +119,8 @@ test("the board is light on a first visit, and the switch moves it to dark and s
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
-test("nothing scrolls sideways at the folds: 1240, 1100, 1099, 720, 719 and 360", async ({ page }) => {
-  for (const width of [1240, 1100, 1099, 720, 719, 360]) {
+test("nothing scrolls sideways at the folds: 1340, 1339, 1100, 1099, 720, 719 and 360", async ({ page }) => {
+  for (const width of [1340, 1339, 1100, 1099, 720, 719, 360]) {
     await page.setViewportSize({ width, height: 900 });
     await stubBoard(page);
     await page.goto(BASE);
@@ -151,9 +153,9 @@ test("the five-item bottom bar fits at 360 px: no label clipped or wrapped, ever
   for (const item of fit) expect(item, item.text ?? "").toMatchObject({ clipped: false, lines: 1, inside: true });
 });
 
-test("the header's five tabs keep to one line at 1400, 1280 and 720 px", async ({ page }) => {
+test("the header's five tabs keep to one line at 1440, 1340 and 720 px", async ({ page }) => {
   await stubBoard(page);
-  for (const width of [1400, 1280, 720]) {
+  for (const width of [1440, 1340, 720]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto(BASE);
     await page.getByRole("banner").getByText("Updated").waitFor();
@@ -171,29 +173,27 @@ test("the header's five tabs keep to one line at 1400, 1280 and 720 px", async (
   }
 });
 
-test("the header's one row keeps inside its padding at 1240 px, with 88 blocked tickets and before its fonts are there", async ({
+test("the header's one row keeps inside its padding at 1340 px, with 88 blocked tickets and before its fonts are there", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1240, height: 800 });
+  await page.setViewportSize({ width: 1340, height: 800 });
   await stubBoard(page);
   await page.route("**/*.woff2", (route) => route.abort());
-  const blocked = Array.from({ length: 88 }, (_, n) => [`almanac-${n + 1}`, "blocked"] as const);
-  await page.route("**/api/board", (route) => route.fulfill({ json: statusBoard("almanac", blocked) }));
+  await page.route("**/api/header", (route) => route.fulfill({ json: MANY_BLOCKED }));
   await page.goto(BASE);
   await page.getByText("88 blocked").waitFor();
   const account = await page.getByRole("banner").getByRole("link", { name: "demo" }).boundingBox();
-  expect((account?.x ?? 0) + (account?.width ?? 0)).toBeLessThanOrEqual(1240 - 24);
+  expect((account?.x ?? 0) + (account?.width ?? 0)).toBeLessThanOrEqual(1340 - 24);
 });
 
 test("nothing in the phone's header is clipped or covered at 360 px, with 88 blocked tickets", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await stubBoard(page);
-  const blocked = Array.from({ length: 88 }, (_, n) => [`almanac-${n + 1}`, "blocked"] as const);
-  await page.route("**/api/board", (route) => route.fulfill({ json: statusBoard("almanac", blocked) }));
-  for (const path of ["", "done", "sprints", "blocked", "rooms"]) {
+  await page.route("**/api/header", (route) => route.fulfill({ json: MANY_BLOCKED }));
+  for (const path of ["", "done", "sprints", "blocked", "rooms", "account"]) {
     await page.goto(BASE + path);
     await page.getByRole("banner").getByText("Updated").waitFor();
-    if (path === "") await page.getByText("88 blocked").waitFor();
+    await page.getByText("88 blocked").waitFor();
     const boxes = await page.getByRole("banner").evaluate((header) => {
       const text = (el: Element | null) => {
         const range = document.createRange();

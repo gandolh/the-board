@@ -413,6 +413,9 @@ export async function stubBoard(page: Page, options: StubOptions = {}): Promise<
       const lanes = options.projects ? manyLanes(options.projects) : LANES;
       return json(route, { sprint: { number: 3, startedOn: "2026-11-02" }, lanes: options.empty ? [] : lanes });
     }
+    if (path === "/api/header") {
+      return json(route, { sprint: { number: 3, startedOn: "2026-11-02" }, blocked: options.empty ? 0 : 1 });
+    }
     if (path === "/api/visits") return json(route, { open: [], latest: [] });
     if (path === "/api/needs") return json(route, { needs: options.empty ? [] : NEEDS });
     if (path === "/api/done") return json(route, { tickets: options.empty ? [] : OLDER });

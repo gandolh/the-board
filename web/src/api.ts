@@ -1,6 +1,7 @@
 import {
   boardResponseSchema,
   doneResponseSchema,
+  headerResponseSchema,
   needsResponseSchema,
   sprintDetailResponseSchema,
   sprintsResponseSchema,
@@ -8,6 +9,7 @@ import {
   visitsResponseSchema,
   type BoardResponse,
   type DoneResponse,
+  type HeaderResponse,
   type NeedsResponse,
   type SprintDetailResponse,
   type SprintsResponse,
@@ -54,6 +56,10 @@ export async function fetchRooms(signal?: AbortSignal): Promise<BoardResponse & 
 
 export function fetchDone(signal?: AbortSignal): Promise<DoneResponse> {
   return get("/api/done", (v) => doneResponseSchema.parse(v), signal);
+}
+
+export function fetchHeader(signal?: AbortSignal): Promise<HeaderResponse> {
+  return get("/api/header", (v) => headerResponseSchema.parse(v), signal);
 }
 
 export function fetchNeeds(signal?: AbortSignal): Promise<NeedsResponse> {

@@ -25,7 +25,7 @@
   }
 }
 
-@custom-variant mid (@media (max-width: 1239px));
+@custom-variant mid (@container header (width < 1340px));
 @custom-variant narrow (@media (max-width: 1099px));
 @custom-variant phone (@media (max-width: 719px));
 
@@ -106,6 +106,7 @@
 @layer base {
   :root {
     color-scheme: light;
+    scrollbar-gutter: stable;
     --cell-cap: 600px;
     --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
   }

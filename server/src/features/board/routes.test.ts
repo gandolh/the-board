@@ -1,8 +1,9 @@
 import { serializerCompiler, validatorCompiler } from "@fastify/type-provider-zod";
 import Fastify from "fastify";
 import { describe, expect, it } from "vitest";
-import type { ErrorBody, NeedsResponse } from "@brief-board/shared";
+import type { ErrorBody, HeaderResponse, NeedsResponse } from "@brief-board/shared";
 import {
+  app as testApp,
   useTestBoard,
   call,
   put,
@@ -42,6 +43,38 @@ describe("the board", () => {
     await put("p-02", { tags: ["api"] });
     const lanes = (await board("?tag=ui")).lanes;
     expect(lanes.flatMap((lane) => lane.tickets.map((t) => t.key))).toEqual(["p-01"]);
+  });
+});
+
+describe("the header's two facts", () => {
+  const header = async () => (await call({ url: "/api/header" })).json<HeaderResponse>();
+
+  it("are the active sprint and how many tickets are in Blocked, in every project", async () => {
+    expect((await header()).blocked).toBe(0);
+    await ticketIn("p-01", "blocked");
+    await ticketIn("p-02", "in_progress");
+    await ticketIn("q-01", "blocked");
+    await ticketIn("q-02", "done");
+    const { sprint } = await board();
+    expect(await header()).toEqual({ sprint, blocked: 2 });
+  });
+
+  it("leave out a ticket that waits on a condition, and one that a superseded brief hides", async () => {
+    await ticketIn("p-01", "blocked");
+    await ticketIn("p-02", "blocked");
+    await sync("p", [
+      { number: 1, state: "superseded" },
+      { number: 2, state: "todo" },
+      { number: 3, state: "blocked", blockedBy: "a stronger machine" },
+    ]);
+    expect((await header()).blocked).toBe(1);
+  });
+
+  it("need a sign-in", async () => {
+    expect((await call({ url: "/api/header" })).statusCode).toBe(200);
+    const res = await testApp.inject({ url: "/api/header" });
+    expect(res.statusCode).toBe(401);
+    expect(res.json<ErrorBody>().code).toBe("unauthorized");
   });
 });
 

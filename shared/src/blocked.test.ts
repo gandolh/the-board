@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Ticket } from "./api.js";
-import { blockedSummary, conditionKey, groupBlocked } from "./blocked.js";
+import { blockedCount, blockedSummary, conditionKey, groupBlocked } from "./blocked.js";
 
 const ticket = (key: string, blockedBy: string | null, hidden = false): Ticket => ({
   key,
@@ -46,5 +46,21 @@ describe("blocked tickets by condition", () => {
     expect(blockedSummary(groupBlocked([ticket("p-01", "x"), ticket("p-02", "y")]))).toBe(
       "2 blocked, waiting on 2 conditions.",
     );
+  });
+});
+
+describe("the board's blocked count", () => {
+  it("counts the tickets in Blocked over every lane, and not the ones that wait on a condition", () => {
+    const blocked = (key: string, blockedBy: string | null = null): Ticket => ({
+      ...ticket(key, blockedBy),
+      status: "blocked",
+    });
+    const lanes = [
+      { tickets: [blocked("p-01"), ticket("p-02", null), ticket("p-14", "a stronger machine")] },
+      { tickets: [blocked("q-01"), blocked("q-02"), blocked("q-03", "the home media machine")] },
+      { tickets: [ticket("r-01", null)] },
+    ];
+    expect(blockedCount(lanes)).toBe(3);
+    expect(blockedCount([])).toBe(0);
   });
 });
