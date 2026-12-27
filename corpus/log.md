@@ -955,4 +955,10 @@ place in seven rooms. How to add one: [rooms-art.md](wiki/rooms-art.md), "How to
 The owner asked for a header that doesn't change its layout from page to page. Each page hands the header a different
 set of items today, and a missing one takes no room, so the tabs slide. Two orders were sketched and measured on a
 throwaway board, and both hold every item still at 1440, 1000 and 390 px. The brief waits for the owner's pick on the
-design board. [Brief 56](briefs/blocked/56-the-header-is-the-same-on-every-page.md).
+design board. [Brief 56](briefs/todo/56-the-header-is-the-same-on-every-page.md).
+
+## [2026-12-27] decision | Brief 56: the owner picked order B
+
+The owner saw both orders on the design board and picked B, the pages right after the name. The drawing is in
+[design/56-the-header-is-the-same-on-every-page/](../design/56-the-header-is-the-same-on-every-page/README.md), with the
+sketch as a patch. [Brief 56](briefs/todo/56-the-header-is-the-same-on-every-page.md) is free to build.

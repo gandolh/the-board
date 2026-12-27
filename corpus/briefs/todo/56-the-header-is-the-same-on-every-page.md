@@ -1,6 +1,7 @@
 # Brief 56: The header is the same on every page
 
-**Blocked by:** the owner's yes to its drawing on the design board: order A, order B, or neither
+**Drawing:** design/56-the-header-is-the-same-on-every-page/, approved 2026-12-27 (order B). Where a number here and the
+drawing differ, the drawing wins.
 
 **Depends on:** none.
 
@@ -36,7 +37,7 @@ starts at 480 px on Board, at 208 px on Older Done and at 390 px on the other th
 
 ## Decisions
 
-All settled but the order, which the owner picks on the drawing.
+All settled. None is open.
 
 - **One header on all six signed-in pages,** Account too. Account loses its "Back to the board" link: the tabs do that.
   Its heading stands as far below the header as the heading of Sprints.
@@ -46,10 +47,9 @@ All settled but the order, which the owner picks on the drawing.
 - **The tag filter shows on Board, Older Done and Blocked by,** and not on Sprints, Rooms and Account. It stands beside
   the free space, so nothing else moves when it is gone. Its box has a fixed width (120 px, 128 px on a phone), so the
   names of the tags don't change the row; a longer name is cut in the closed box and whole in the list.
-- **The order, B (the controller's pick):** the name, the tabs, free space, the tag filter, the sprint, the count, the
-  clock, the account. Only the name stands before the tabs, so no sprint number, count or late answer can move them.
-  **A** keeps today's order: the name, the sprint, the count, the tabs, free space, the tag filter, the clock, the
-  account. Build the one the Drawing line names.
+- **The order is B, the owner's pick of 2026-12-27:** the name, the tabs, free space, the tag filter, the sprint, the
+  count, the clock, the account. Only the name stands before the tabs, so no sprint number, count or late answer can
+  move them. Order A, today's order held still, was drawn beside it and not picked.
 - **One row starts at 1340 px,** and the tabs take their wide padding from 1440 px. Today these are 1240 and 1400, and at
   1240 to 1290 px the full set doesn't fit in one row: the name and two tabs break in two. Between 720 and 1339 px the
   header has two rows on every page: the name and the status in the first, the tabs and the tag filter in the second.
@@ -89,8 +89,8 @@ All settled but the order, which the owner picks on the drawing.
    of every header item and the header's height. It fails on today's code.
 2. The route, its answer in `shared/` and the shared count, with their tests: 401 without a sign-in, and the count of
    the Board for a seeded board.
-3. The store and the one header above the pages. The drawing's folder holds the sketch as a patch: it has the grid, the
-   fixed widths and the phone's lines, and not the one mounted header.
+3. The store and the one header above the pages. The drawing's folder holds the sketch as `sketch.patch`: it has the
+   grid, the fixed widths and the phone's lines, and not the one mounted header.
 4. Account inside it, without its link.
 5. The wiki's "Header" paragraph and the README's pictures.
 

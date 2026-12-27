@@ -1,0 +1,215 @@
+diff --git a/web/src/AccountPage.tsx b/web/src/AccountPage.tsx
+index 1a9723c..1a95831 100644
+--- a/web/src/AccountPage.tsx
++++ b/web/src/AccountPage.tsx
+@@ -4,9 +4,8 @@ import { BUTTON, FACTS, NOTICE } from "./looks";
+ import { cn } from "./lib/cn";
+ import { accountMessage } from "./messages";
+ import { LinkWard } from "./LinkWard";
+-import { navigate } from "./route";
+ import { ThemeSwitch } from "./ThemeSwitch";
+-import { BottomBar } from "./TopBar";
++import { BottomBar, TopBar } from "./TopBar";
+ 
+ export function AccountPage() {
+   const session = useSession();
+@@ -26,19 +25,8 @@ export function AccountPage() {
+ 
+   return (
+     <>
++      <TopBar page="account" />
+       <main className="mx-auto max-w-140 p-6 pb-10 phone:px-4 phone:pb-22">
+-        <p className="my-3.5">
+-          <a
+-            className="font-medium text-ink underline underline-offset-[3px]"
+-            href="."
+-            onClick={(event) => {
+-              event.preventDefault();
+-              navigate("board");
+-            }}
+-          >
+-            ← Back to the board
+-          </a>
+-        </p>
+         <h2 className="my-4 text-display">Account</h2>
+         <dl
+           className={cn(
+diff --git a/web/src/TopBar.tsx b/web/src/TopBar.tsx
+index a2e693c..70617c1 100644
+--- a/web/src/TopBar.tsx
++++ b/web/src/TopBar.tsx
+@@ -1,11 +1,13 @@
+ import type { ReactNode } from "react";
+-import type { Sprint } from "@brief-board/shared";
++import type { BoardResponse, Sprint } from "@brief-board/shared";
+ import { useSession } from "../vendor/ward/ward-auth-react.js";
++import { fetchBoard } from "./api";
++import { withoutBlockedBy } from "./Board";
+ import { cn } from "./lib/cn";
+ import { BRAND, FIELD } from "./looks";
+ import { navigate, pathOf, type Page } from "./route";
+ import { clock } from "./time";
+-import type { Polled } from "./usePolling";
++import { usePolling, type Polled } from "./usePolling";
+ 
+ const TABS: { page: Page; label: string }[] = [
+   { page: "board", label: "Board" },
+@@ -23,57 +25,61 @@ export interface TagChoice {
+   onChange: (tag: string) => void;
+ }
+ 
++const nothing = () => Promise.resolve(null);
++
++/** Sketch only: the header asks for the board itself on a page that gives it no sprint and no count. */
+ export function TopBar({
+   page,
+-  polled,
+-  sprint,
+-  blocked,
++  polled: given,
++  sprint: givenSprint,
++  blocked: givenBlocked,
+   tag,
+ }: {
+   page: Page;
+-  polled: Polled<unknown>;
++  polled?: Polled<unknown>;
+   sprint?: Pick<Sprint, "number" | "startedOn"> | undefined;
+   blocked?: number;
+   tag?: TagChoice;
+ }) {
++  const own = usePolling<BoardResponse | null>(page === "board" ? nothing : fetchBoard);
++  const polled = given ?? own;
++  const sprint = givenSprint ?? own.data?.sprint;
++  const blocked =
++    givenBlocked ??
++    (own.data
++      ? withoutBlockedBy(own.data.lanes).reduce(
++          (n, lane) => n + lane.tickets.filter((t) => t.status === "blocked").length,
++          0,
++        )
++      : undefined);
+   return (
+     <>
+       <header className="border-b border-line bg-surface shadow-card">
+         <div
+           className={cn(
+             "relative mx-auto grid max-w-360 items-center gap-x-5 px-6 phone:gap-x-3 phone:px-4",
+-            "[grid-template-columns:auto_auto_auto_1fr_auto_auto] [grid-template-areas:'mark_sprint_chip_._upd_acct''tabs_tabs_tabs_._tag_tag']",
+-            "min-[1240px]:[grid-template-columns:auto_auto_auto_auto_1fr_auto_auto_auto] min-[1240px]:gap-x-6 min-[1240px]:[grid-template-areas:'mark_sprint_chip_tabs_._upd_tag_acct']",
+-            "mid:after:absolute mid:after:inset-x-6 mid:after:top-14 mid:after:h-px mid:after:bg-line mid:after:content-[''] phone:after:hidden",
+-            "phone:[grid-template-columns:auto_1fr_auto] phone:gap-y-1 phone:py-3 phone:[grid-template-areas:'mark_._chip''sprint_._tag''upd_._tag']",
++            "[grid-template-columns:auto_1fr_auto_auto_auto_auto] [grid-template-areas:'mark_._sprint_chip_upd_acct''tabs_tabs_tabs_tag_tag_tag']",
++            "min-[1340px]:[grid-template-columns:auto_auto_1fr_auto_auto_auto_auto_auto] min-[1340px]:gap-x-6 min-[1340px]:[grid-template-areas:'mark_tabs_._tag_sprint_chip_upd_acct']",
++            "max-[1340px]:after:absolute max-[1340px]:after:inset-x-6 max-[1340px]:after:top-14 max-[1340px]:after:h-px max-[1340px]:after:bg-line max-[1340px]:after:content-[''] phone:after:hidden",
++            "phone:grid-rows-[2rem_1.375rem_1.125rem] phone:[grid-template-columns:auto_1fr_auto] phone:gap-y-1 phone:py-3 phone:[grid-template-areas:'mark_._chip''sprint_tag_tag''upd_tag_tag']",
+           )}
+         >
+-          <h1 className={cn("[grid-area:mark] mid:h-14 mid:content-center phone:h-auto", BRAND)}>brief-board</h1>
+-          <div className="whitespace-nowrap text-ink-muted tabular-nums [grid-area:sprint]">
+-            {sprint && <SprintName sprint={sprint} />}
+-          </div>
+-          <PageLink
+-            page="rooms"
+-            current={page === "rooms"}
+-            label="Rooms"
+-            className="hidden size-11 items-center justify-center justify-self-end rounded-card text-ink-muted aria-[current=page]:bg-surface-sunk aria-[current=page]:text-ink phone:col-[1/3] phone:row-1 phone:-my-2 phone:inline-flex"
+-          >
+-            {BAR_ICONS.rooms}
+-          </PageLink>
+-          <div className="[grid-area:chip]">{blocked !== undefined && <BlockedChip count={blocked} />}</div>
+-          <nav aria-label="Pages" className="[grid-area:tabs] mid:h-12 mid:content-center phone:hidden">
++          <h1 className={cn("[grid-area:mark] max-[1340px]:h-14 max-[1340px]:content-center phone:h-auto", BRAND)}>brief-board</h1>
++          <nav aria-label="Pages" className="[grid-area:tabs] max-[1340px]:h-12 max-[1340px]:content-center phone:hidden">
+             <ul className="flex gap-1">
+               {HEADER_TABS.map((tab) => (
+-                <li key={tab.page}>
+-                  {/* All five and the rest of the header fit one row at their full width only from 1400 px. */}
++                <li key={tab.page} className="flex">
++                  {/* All five and the rest of the header fit one row at their full width only from 1440 px. */}
+                   <PageLink
+                     page={tab.page}
+                     current={tab.page === page}
++                    boldLabel={tab.label}
+                     className={cn(
+-                      "relative inline-flex h-9 items-center rounded-card px-1.5 font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink min-[1400px]:px-4",
+-                      "min-[1240px]:h-14 min-[1240px]:rounded-none",
++                      "before:invisible before:h-0 before:overflow-hidden before:font-bold before:content-[attr(data-label)]",
++                      "relative inline-flex h-9 flex-col items-center justify-center rounded-card px-1.5 font-medium text-ink-muted hover:bg-surface-sunk hover:text-ink min-[1440px]:px-4",
++                      "min-[1340px]:h-14 min-[1340px]:rounded-none",
+                       "aria-[current=page]:font-bold aria-[current=page]:text-ink",
+-                      "aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-1.5 aria-[current=page]:after:-bottom-1.5 aria-[current=page]:after:h-[3px] aria-[current=page]:after:rounded-[2px] aria-[current=page]:after:bg-ink aria-[current=page]:after:content-[''] min-[1240px]:aria-[current=page]:after:bottom-0 min-[1400px]:aria-[current=page]:after:inset-x-4",
++                      "aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-1.5 aria-[current=page]:after:-bottom-1.5 aria-[current=page]:after:h-[3px] aria-[current=page]:after:rounded-[2px] aria-[current=page]:after:bg-ink aria-[current=page]:after:content-[''] min-[1340px]:aria-[current=page]:after:bottom-0 min-[1440px]:aria-[current=page]:after:inset-x-4",
+                     )}
+                   >
+                     {tab.label}
+@@ -82,14 +88,26 @@ export function TopBar({
+               ))}
+             </ul>
+           </nav>
+-          <span className="text-small font-normal whitespace-nowrap text-ink-muted tabular-nums [grid-area:upd] phone:text-meta">
+-            {polled.fetchedAt ? `Updated ${clock(polled.fetchedAt)}` : "Loading…"}
+-          </span>
++          <div className="whitespace-nowrap text-ink-muted tabular-nums [grid-area:sprint]">
++            {sprint && <SprintName sprint={sprint} />}
++          </div>
++          <PageLink
++            page="rooms"
++            current={page === "rooms"}
++            label="Rooms"
++            className="hidden size-11 items-center justify-center justify-self-end rounded-card text-ink-muted aria-[current=page]:bg-surface-sunk aria-[current=page]:text-ink phone:col-[1/3] phone:row-1 phone:-my-2 phone:inline-flex"
++          >
++            {BAR_ICONS.rooms}
++          </PageLink>
++          <div className="[grid-area:chip]">{blocked !== undefined && <BlockedChip count={blocked} />}</div>
+           {tag && (
+-            <div className="justify-self-end [grid-area:tag] mid:py-1.5 phone:py-0">
++            <div className="justify-self-end [grid-area:tag] max-[1340px]:py-1.5 phone:min-w-0 phone:py-0">
+               <TagFilter {...tag} />
+             </div>
+           )}
++          <span className="text-small font-normal whitespace-nowrap text-ink-muted tabular-nums [grid-area:upd] phone:text-meta">
++            {polled.fetchedAt ? `Updated ${clock(polled.fetchedAt)}` : "Loading…"}
++          </span>
+           <div className="[grid-area:acct] phone:hidden">
+             <AccountLink />
+           </div>
+@@ -134,12 +152,12 @@ export function SprintName({ sprint }: { sprint: Pick<Sprint, "number" | "starte
+ function TagFilter({ tags, value, onChange }: TagChoice) {
+   const options = value && !tags.includes(value) ? [...tags, value].sort() : tags;
+   return (
+-    <label className="flex items-center gap-2 text-ink-muted">
++    <label className="flex min-w-0 items-center gap-2 text-ink-muted">
+       <span>Tag</span>
+       <select
+         className={cn(
+           FIELD,
+-          "max-w-[50vw] appearance-none bg-(image:--select-chevron) bg-[right_12px_center] bg-no-repeat pr-8",
++          "w-30 min-w-0 appearance-none phone:w-32 bg-(image:--select-chevron) bg-[right_12px_center] bg-no-repeat pr-8",
+         )}
+         value={value}
+         onChange={(event) => onChange(event.target.value)}
+@@ -160,6 +178,7 @@ function PageLink({
+   page,
+   current,
+   label,
++  boldLabel,
+   className,
+   children,
+ }: {
+@@ -167,6 +186,7 @@ function PageLink({
+   current?: boolean;
+   /** For a link that is an icon alone. */
+   label?: string;
++  boldLabel?: string;
+   className?: string;
+   children: ReactNode;
+ }) {
+@@ -176,6 +196,7 @@ function PageLink({
+       href={pathOf(page)}
+       aria-current={current ? "page" : undefined}
+       aria-label={label}
++      data-label={boldLabel}
+       onClick={(event) => {
+         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+         event.preventDefault();
