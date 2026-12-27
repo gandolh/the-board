@@ -949,3 +949,10 @@ rests, and holds its first picture under reduced motion and while motion is paus
 the board knows no score. Two of the plant's four places moved, since a plant covered part of whoever worked at the fourth
 place in seven rooms. How to add one: [rooms-art.md](wiki/rooms-art.md), "How to add a gesture".
 [Brief 43](briefs/done/43-the-other-agents-get-their-gestures.md).
+
+## [2026-12-27] brief | Brief 56 filed: the header is the same on every page
+
+The owner asked for a header that doesn't change its layout from page to page. Each page hands the header a different
+set of items today, and a missing one takes no room, so the tabs slide. Two orders were sketched and measured on a
+throwaway board, and both hold every item still at 1440, 1000 and 390 px. The brief waits for the owner's pick on the
+design board. [Brief 56](briefs/blocked/56-the-header-is-the-same-on-every-page.md).
