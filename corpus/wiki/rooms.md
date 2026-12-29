@@ -1,6 +1,6 @@
 ---
 summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); the page is built with its map, its list, the lounge, the walks, the way in, the visits, a gesture for each of the 14 agents and an object for each of 29 projects (briefs 39 to 44, 2026-12-26), and waits for its deploy - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, how the page is built (where the rooms and the streets are, the zoom's steps, the labels, what the library does), and who stands where, how a walk finds its way, its layers, how a visit is drawn, what a gesture is, how the names keep clear of each other, and what it costs. Read before changing anything about the page. How the art is made is rooms-art.md, and the research behind it all is research-agent-rooms.md.
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 
 # The Rooms page
@@ -58,6 +58,12 @@ All 2026-12-22, by the owner in the grill, unless a line says otherwise.
   stands in until a project's object is drawn. Rejected: one shared set of activities; activities per project only.
 - **Day and night follow the board's theme.** Rejected: the real clock, which can put a bright scene in a dark board;
   always night, a dark block in the light theme.
+- **Each agent also has small scenes of its own trade, with a thing of its own** (owner, 2026-12-29: "each of them
+  should have the stereotypical gestures for their role"). The thing is drawn inside the character's own picture, so
+  the object stays the project's. Thinking is for show; asking and a cheer are facts the board knows. Not built:
+  briefs 58, 59 and 61, with the pictures in the `sprites` library
+  ([research-rooms-trades-and-ways.md](research-rooms-trades-and-ways.md)). Rejected: a thing as large as an object,
+  because four objects are boards themselves.
 - **The whole map goes live with a small cast.** The builder and the main session move first; reporting, gestures and
   objects follow. Rejected: waiting for the whole cast or for every object, which would show last whether the page is
   fun.

@@ -971,3 +971,24 @@ come from a new route, `GET /api/header`, and stay on the screen from page to pa
 folds by the header's own width, because a desktop scrollbar takes 15 px that the full row needs. How it works:
 [board-ui.md](wiki/board-ui.md), "The header".
 [Brief 56](briefs/done/56-the-header-is-the-same-on-every-page.md).
+
+## [2026-12-29] todo | Briefs 57 to 61 filed: trades, a walk from room to room, joined rooms
+
+The owner asked for rooms joined by hallways or wall to wall, for a figure that walks from one room to the next, and
+for the typical gestures of each agent's trade, drawn in a library that the session-panel mod and Oriel can use too.
+Researched in [research-rooms-trades-and-ways.md](wiki/research-rooms-trades-and-ways.md); the library is researched
+in my-personal-skills, where its tasks 159 to 162 are. Nothing was built.
+
+- [Brief 57](briefs/todo/57-a-figure-walks-straight-to-its-next-room.md): work that ends in one room and begins in
+  another in the same answer is one figure's walk. Today the old figure goes home and a new one comes.
+- [Brief 58](briefs/todo/58-the-cast-comes-from-the-sprites-library.md): the people are vendored from the `sprites`
+  library, and the two sheets stay the same to the byte.
+- [Brief 59](briefs/blocked/59-a-figure-at-work-plays-its-trade.md): a figure plays the scenes of its trade, raises a
+  hand while its ticket has an open question, and cheers once when its run ends by a move. It waits for the owner's yes
+  to the sample of task 160.
+- [Brief 60](briefs/blocked/60-the-rooms-are-joined.md) waits for the owner's yes to its drawing: hallways, or wall
+  to wall.
+- [Brief 61](briefs/todo/61-three-more-characters-in-the-lounge.md): desks for `brief-writer`, `code-finder` and a
+  researcher.
+
+Open with the owner: how long a figure may wait in a room after its work has ended. No brief covers it yet.
