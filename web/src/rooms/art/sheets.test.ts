@@ -1,13 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import dayUrl from "../../assets/rooms/day.png?inline";
 import nightUrl from "../../assets/rooms/night.png?inline";
-import { POSES, STANDS_AT } from "./body";
-import { CAST } from "./cast";
-import { allFrames, posesOf } from "./compose";
+import { CAST, PALETTE, POSES, posesOf, STANDS_AT } from "../../../vendor/sprites/sprites.js";
+import { allFrames } from "./compose";
 import { FRAMES, SHEET } from "./frames";
 import { FURNITURE } from "./furniture";
 import { LOUNGE_SHELL } from "./lounge";
-import { PALETTE } from "./palette";
 import { PROPS } from "./props";
 import { SHELL } from "./room";
 

@@ -65,8 +65,33 @@ All settled. None of them is open.
 
 ## Acceptance
 
-- [ ] `day.png`, `night.png` and `frames.ts` have the sha256 they had before.
-- [ ] `web/src/rooms/art/` holds no body, head, walk, look or palette of its own, and `git grep` finds no import of a
+- [x] `day.png`, `night.png` and `frames.ts` have the sha256 they had before.
+- [x] `web/src/rooms/art/` holds no body, head, walk, look or palette of its own, and `git grep` finds no import of a
       deleted file.
-- [ ] The Rooms chunk is no larger than before, within 0.2 KB gzipped.
+- [x] The Rooms chunk is no larger than before, within 0.2 KB gzipped.
 - [ ] `npm run check` exits 0, the e2e specs pass and `bash corpus/lint.sh` passes.
+
+## Outcome (2026-12-29)
+
+Built in the commit whose subject ends in "(brief 58)", with `sprites` 1.0.0. `day.png`, `night.png` and `frames.ts` have
+the same sha256 after the bake as before it:
+
+| File | sha256 |
+|---|---|
+| `day.png` | `7d912c0b1e5c693336124df78170637b7f8a93c5679b1b914d3f138a2b8b5af2` |
+| `night.png` | `c75721fadb9a33961ff41e094bcceb2d6bf51fcd80a66208b3fc56f4c5711593` |
+| `frames.ts` | `9c8ca7aa53d9d42f82b05ee280097c9e240bd27ae52576fab00f412c709ae1df` |
+
+- **What left `art/`:** `body.ts`, `builder.ts`, `heads.ts`, `looking.ts`, `seated.ts`, `walk.ts`, `working.ts`,
+  `palette.ts`, `checks.ts` and its test, `compose.test.ts`, and `cast/` with its 14 looks, its index and its test. The
+  three tests are in the library, with the same cases. `compose.ts` holds `allFrames` alone, and `types.ts` holds
+  `Drawing` and passes on `Frame`, `Placement` and `Point`, so no file of the page had to change.
+- **Two files beyond the lists** took their names from files that left: `scripts/build-rooms-sample.mjs` and
+  `web/src/rooms/poses.test.ts`. Only their imports changed. The sample page that the script writes is the same to the
+  byte as before the move.
+- **No line for the new folder** in the lint, knip, Prettier or typecheck settings: the ones for `web/vendor/theme/` name
+  all of `web/vendor/`. `scripts/art-imports.mjs` stays as it was, because the copy is plain JavaScript.
+- **The page.** The Rooms chunk is 31.29 KB gzipped, and the stylesheet is the same file as in the build before. No grid is
+  in either script.
+- **Not run in this step:** the full `npm run check` and the e2e specs. The fast check, the 359 tests under
+  `web/src/rooms`, knip, dependency-cruiser and the corpus lint passed.

@@ -1,14 +1,22 @@
-// Bakes the text grids of web/src/rooms/art/ into one PNG sheet for day, one for night and the frame table.
-// Run it with `npm run bake:rooms` after changing a grid or a colour, and commit what it writes.
+// Bakes the text grids into one PNG sheet for day, one for night and the frame table. The people, the colours and the
+// checks are the sprites library's copy, the rooms and the objects are those of web/src/rooms/art/.
+// Run it with `npm run bake:rooms` after changing a grid or vendoring the library, and commit what it writes.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { crc32, deflateSync } from "node:zlib";
+import {
+  CAST as looks,
+  characterFrames,
+  checkCharacter,
+  checkFrame,
+  checkPalette,
+  PALETTE,
+  POSES,
+  posesOf,
+  STANDS_AT,
+} from "../web/vendor/sprites/sprites.js";
 import "./art-imports.mjs";
 
-const { POSES, STANDS_AT } = await import("../web/src/rooms/art/body.ts");
-const { CAST: looks } = await import("../web/src/rooms/art/cast/index.ts");
-const { checkCharacter, checkFrame, checkPalette } = await import("../web/src/rooms/art/checks.ts");
-const { allFrames, characterFrames, posesOf } = await import("../web/src/rooms/art/compose.ts");
-const { PALETTE } = await import("../web/src/rooms/art/palette.ts");
+const { allFrames } = await import("../web/src/rooms/art/compose.ts");
 const { PROPS } = await import("../web/src/rooms/art/props.ts");
 const { SHELL } = await import("../web/src/rooms/art/room.ts");
 const { FURNITURE } = await import("../web/src/rooms/art/furniture.ts");

@@ -981,7 +981,7 @@ in my-personal-skills, where its tasks 159 to 162 are. Nothing was built.
 
 - [Brief 57](briefs/done/57-a-figure-walks-straight-to-its-next-room.md): work that ends in one room and begins in
   another in the same answer is one figure's walk. Today the old figure goes home and a new one comes.
-- [Brief 58](briefs/todo/58-the-cast-comes-from-the-sprites-library.md): the people are vendored from the `sprites`
+- [Brief 58](briefs/done/58-the-cast-comes-from-the-sprites-library.md): the people are vendored from the `sprites`
   library, and the two sheets stay the same to the byte.
 - [Brief 59](briefs/blocked/59-a-figure-at-work-plays-its-trade.md): a figure plays the scenes of its trade, raises a
   hand while its ticket has an open question, and cheers once when its run ends by a move. It waits for the owner's yes
@@ -1000,3 +1000,10 @@ board, are one figure's walk, under the new run's name. Before, the old figure w
 lounge's door. A figure on its way out turns to new work too, and helpers never take over from each other. The rule is one
 more search in `take`; [rooms.md](wiki/rooms.md), "Who is on it, and how they walk", has it.
 [Brief 57](briefs/done/57-a-figure-walks-straight-to-its-next-room.md).
+
+## [2026-12-29] built, nothing to deploy | Brief 58: the cast comes from the sprites library
+
+The people of the Rooms page, their palette and the bake's checks are read from the `sprites` library 1.0.0, vendored in
+`web/vendor/sprites/`, and the board's own files of them are gone. The rooms and the objects stay here. Both sheets and
+the frame table are the same to the byte. A new look or pose is now drawn in the library:
+[rooms-art.md](wiki/rooms-art.md). [Brief 58](briefs/done/58-the-cast-comes-from-the-sprites-library.md).

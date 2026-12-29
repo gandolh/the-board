@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { CAST, characterFrames, PALETTE, POSES, posesOf, STANDS_AT } from "../../../vendor/sprites/sprites.js";
 import { thingsIn } from "../furnish";
 import { pixelOf } from "../layout";
-import { POSES, STANDS_AT } from "./body";
-import { CAST } from "./cast";
-import { characterFrames, posesOf } from "./compose";
 import { OBJECTS } from "./objects";
-import { PALETTE } from "./palette";
 import { PLACES, WORK_PLACES } from "./places";
 import { PROPS } from "./props";
 import type { Frame, Point } from "./types";

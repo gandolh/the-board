@@ -1,11 +1,9 @@
 // Puts the baked sheets and the frame table into design/rooms/sample.template.html and writes design/rooms/sample.html,
 // one page that asks the network for nothing. The page is a drawing to judge, not a part of the board.
 import { readFileSync, writeFileSync } from "node:fs";
+import { BUILDER, POSES, posesOf, STANDS_AT } from "../web/vendor/sprites/sprites.js";
 import "./art-imports.mjs";
 
-const { POSES, STANDS_AT } = await import("../web/src/rooms/art/body.ts");
-const { BUILDER } = await import("../web/src/rooms/art/builder.ts");
-const { posesOf } = await import("../web/src/rooms/art/compose.ts");
 const { FRAMES, SHEET } = await import("../web/src/rooms/art/frames.ts");
 const { PLACES } = await import("../web/src/rooms/art/places.ts");
 

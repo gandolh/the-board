@@ -170,11 +170,11 @@ linked CLI. [47](../briefs/done/47-a-move-ends-only-the-run-it-means.md), a move
 [53](../briefs/done/53-a-test-holds-that-the-panel-keeps-a-comments-lines.md), a test for the panel's comment lines, is built (2026-12-25), nothing to deploy.
 [54](../briefs/done/54-quotes-and-lists-in-a-comment-look-as-they-did.md), quotes and lists in a comment, is built (2026-12-25), ready for the web-only deploy.
 [56](../briefs/done/56-the-header-is-the-same-on-every-page.md), one header above every page, is built (2026-12-27): it adds `GET /api/header`, so it waits for a full deploy, `brief-board all`.
-Filed on 2026-12-29 from [research-rooms-trades-and-ways.md](research-rooms-trades-and-ways.md), one built:
+Filed on 2026-12-29 from [research-rooms-trades-and-ways.md](research-rooms-trades-and-ways.md), two built:
 [57](../briefs/done/57-a-figure-walks-straight-to-its-next-room.md), a walk from room to room, is built (2026-12-29), ready for the web-only deploy, with or after brief 56's.
-Open: [58](../briefs/todo/58-the-cast-comes-from-the-sprites-library.md), the cast from the `sprites` library, after
-my-personal-skills task 159; [59](../briefs/blocked/59-a-figure-at-work-plays-its-trade.md), the scenes of a trade, asking
-and a cheer, after 58 and task 160, waits for the owner's yes to that task's sample; [61](../briefs/todo/61-three-more-characters-in-the-lounge.md), three more desks,
+[58](../briefs/done/58-the-cast-comes-from-the-sprites-library.md), the cast from the `sprites` library 1.0.0, is built (2026-12-29), nothing to deploy.
+Open: [59](../briefs/blocked/59-a-figure-at-work-plays-its-trade.md), the scenes of a trade, asking
+and a cheer, after my-personal-skills task 160, waits for the owner's yes to that task's sample; [61](../briefs/todo/61-three-more-characters-in-the-lounge.md), three more desks,
 after task 161. [60](../briefs/blocked/60-the-rooms-are-joined.md), joined rooms, waits for its drawing.
 
 The briefs built before December: [built-briefs.md](built-briefs.md).

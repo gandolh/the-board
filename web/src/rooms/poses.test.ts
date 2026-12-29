@@ -1,11 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { POSES, STANDS_AT } from "./art/body";
-import { CAPTURER } from "./art/cast/capturer";
-import { characterFrames, posesOf } from "./art/compose";
+import { CAPTURER, CAST, characterFrames, PALETTE, POSES, posesOf, STANDS_AT } from "../../vendor/sprites/sprites.js";
 import { FRAMES } from "./art/frames";
-import { PALETTE } from "./art/palette";
 import { AGENTS } from "./figures";
-import { CAST } from "./art/cast";
 import { ASLEEP, rowOf, SEATED, shiftOf, stepsOf, stepsOn, workOf } from "./poses";
 import type { Act } from "./ways";
 

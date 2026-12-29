@@ -1,15 +1,27 @@
 ---
-summary: How the art of the Rooms page is made, as drawn on 2026-12-26 (briefs 39, 41, 43 and 44). The text grids and `npm run bake:rooms`, the sizes of a tile, a room, a figure and an object, which things are baked together, the lounge's seats and desks, the two sheets, the full palette of 32 colours, a look over a body, the 15 frames everybody has and the two or three more for work, what tells two characters apart, what the bake refuses, the weight, and how to add a project's object (where its width comes from, two that must not be mixed up, paper at night, the plant, the second look that moves) and a gesture (whose bodies, what may go behind an object, what was drawn again). Read before drawing a gesture, an object or a character. What the page is and how it moves is rooms.md.
-updated: 2026-12-26
+summary: How the art of the Rooms page is made, as drawn on 2026-12-26 (briefs 39, 41, 43 and 44). Which grids are the vendored `sprites` library's (the people, the palette, the checks, since 2026-12-29) and which the board's (the rooms, the objects). The text grids and `npm run bake:rooms`, the sizes of a tile, a room, a figure and an object, which things are baked together, the lounge's seats and desks, the two sheets, the full palette of 32 colours, a look over a body, the 15 frames everybody has and the two or three more for work, what tells two characters apart, what the bake refuses, the weight, and how to add a project's object (where its width comes from, two that must not be mixed up, paper at night, the plant, the second look that moves) and a gesture (whose bodies, what may go behind an object, what was drawn again). Read before drawing a gesture, an object or a character. What the page is and how it moves is rooms.md.
+updated: 2026-12-29
 ---
 
 # The art of the Rooms page
 
 Moved out of [rooms.md](rooms.md) word for word on 2026-12-26.
 
-The source is text grids in [web/src/rooms/art/](../../web/src/rooms/art/), one character per art pixel.
-`npm run bake:rooms` writes `day.png`, `night.png` and `frames.ts` from them; commit all three. A test compares the
-sheets with the grids pixel by pixel, so it fails when somebody changes a grid and doesn't bake.
+The source is text grids, one character per art pixel. Since 2026-12-29 they come from two places:
+
+- **The people are the `sprites` library's**, vendored in [web/vendor/sprites/](../../web/vendor/sprites/README.md): the
+  shared body and its poses, the heads, the looks (`CAST`), the functions that lay a look over the body, the palette, which
+  the rooms use too, and the checks that the bake runs. Nobody edits the copy. A new look, pose or colour is drawn in the
+  library and gets a version there. Then `npm run vendor -- sprites brief-board/web`, in the libraries checkout, writes it
+  here.
+- **The rooms are the board's**, in [web/src/rooms/art/](../../web/src/rooms/art/): the shells of a room and of the lounge
+  with their windows and doors, the furniture, the objects, and where everything stands. `allFrames` in `compose.ts` lists
+  the people and the rooms for one sheet.
+
+`npm run bake:rooms` writes `day.png`, `night.png` and `frames.ts` from both; commit all three, with the copy if it is new.
+A test compares the sheets with the grids pixel by pixel, so it fails when somebody changes a grid, or vendors one, and
+doesn't bake. The page's script holds no grid: only the art, its tests and the scripts import the copy, and the page takes
+nothing but its types.
 
 - **Sizes.** A floor tile is 32x16. A room is 6x6 tiles and its picture 200x145, with the floor's back corner at
   100,43. The walls are 40 high, with a cut edge of 3 on top. A figure stands 28 high in a 32x32 frame, on row 29. An
@@ -32,9 +44,9 @@ sheets with the grids pixel by pixel, so it fails when somebody changes a grid a
 - **The palette is full**: 32 of 32 colours. The cast has four skins and nine kinds of hair from the skin, wood, steel,
   straw, plum and ink that were there; no colour was added or changed.
 - **A look over a body.** The body's digits and the letters A, B and D are slots for clothes, and head, hat, skirt and the
-  thing in the hand are layers (`types.ts` says what each is, `compose.ts` puts them together). All figures look to the
-  right, and the page turns them round for the left. A new character is one look in `cast/`, one file each, added to
-  `CAST`. The hat layer takes everything about the head: hair, a scarf, a headset.
+  thing in the hand are layers (`Look` in the copy's `sprites.d.ts` says what each is, `characterFrames` puts them
+  together). All figures look to the right, and the page turns them round for the left. A new character is one look, one
+  file in the library, added to its `CAST`. The hat layer takes everything about the head: hair, a scarf, a headset.
 - **Frames.** `<agent>/<pose>`. Everybody has the same 15 in one row of the sheet: `stand`, `toward1` to `toward4`,
   `away1` to `away4`, `asleep`, `sit`, `mug1`, `mug2`, `page1`, `page2`. Everybody adds `work1` and `work2` for the
   gesture at an object, and some a `work3` (`work` in the look). The thing hangs from the hand while a character stands and walks, and is put away when it sits,
@@ -91,8 +103,9 @@ A project whose name isn't in the table shows the crate, and nothing fails. To g
 
 A character in `CAST` without one fails a test. To give it one:
 
-1. **Take a body** from [working.ts](../../web/src/rooms/art/working.ts): one trunk, with arms laid over it that hold, reach,
-   lift, rub or look through something. The hands that hold a thing are drawn with the thing, in the character's own file.
+1. **Draw it in the library**, on a body from its `working.ts`: one trunk, with arms laid over it that hold, reach, lift, rub
+   or look through something. The hands that hold a thing are drawn with the thing, in the character's own file. Vendor the
+   new version.
 2. **Name the pictures** `work1`, `work2` and `work3`. By those names the tests find them and hold them against every object
    and every plant, at all four places. `work1` stays when nothing moves.
 3. **Give them their times** in `WORK` in [poses.ts](../../web/src/rooms/poses.ts), with one rest on `stand`. Bake, and look at

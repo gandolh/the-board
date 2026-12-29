@@ -1,10 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { CAST, characterFrames, PALETTE, POSES, STANDS_AT } from "../../../vendor/sprites/sprites.js";
 import { pixelOf } from "../layout";
-import { POSES, STANDS_AT } from "./body";
-import { CAST } from "./cast";
-import { characterFrames } from "./compose";
 import { FURNITURE } from "./furniture";
-import { PALETTE } from "./palette";
 import { LOUNGE_PLACES } from "./places";
 import type { Frame, Point } from "./types";
 
