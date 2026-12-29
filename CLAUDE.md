@@ -50,7 +50,7 @@ read-only React board, and the `brief-board` CLI agents use. Read
   repo. Name a secret by its file and key, never by its value.
 - **No CI.** Don't add GitHub Actions, runners or other GitHub-specific
   automation.
-- **No pushes.** Commit locally. The owner pushes.
+- **Builders commit locally.** Pushing is the controller's job, after a secret scan.
 - **Deploys and git hooks are owner steps.** Write the exact commands down and
   hand them over.
 
