@@ -76,9 +76,35 @@ All settled. None of them is open.
 
 ## Acceptance
 
-- [ ] With the page open on a scratch board, `brief-board move` on a builder's ticket in one project and
+- [x] With the page open on a scratch board, `brief-board move` on a builder's ticket in one project and
       `brief-board start` on a ticket in another, both inside one poll, show one builder walking from the first room to
       the second.
-- [ ] No figure appears at the lounge's door and none vanishes there in that case.
-- [ ] Every test that was in `stage.test.ts` before passes unchanged.
+- [x] No figure appears at the lounge's door and none vanishes there in that case.
+- [x] Every test that was in `stage.test.ts` before passes unchanged.
 - [ ] `npm run check` exits 0, the e2e specs pass and `bash corpus/lint.sh` passes.
+
+## Outcome (2026-12-29)
+
+Built in the commit whose subject ends in "(brief 57)". `take` got one more search, after the two it had: a free figure of
+the same character whose place is in another room than the new one, and never for a helper. The two older searches are
+unchanged and come first, so an agent still gets up from its desk, and a figure whose own run is open again still turns
+round itself.
+
+- **Tests.** Five new cases in `stage.test.ts`. Four were red before the change: the walk from room to room with one name
+  and with two, two ends and one start, the figure that turns on its way out, and new work in the old room beside work in
+  another. The case of the helpers was green before and guards the new rule. The 14 cases from before pass unchanged.
+- **On a scratch board** with three invented projects, `move` on a builder's ticket and `start` on one in another project,
+  0.2 seconds apart and between two polls: `builder-a` at work, `builder-b` walking from the same pixel, `builder-b` at
+  work in the other room. One builder was on the map in all 174 changes of the picture, and it never came near the
+  lounge's door.
+- **The element is not the same one.** Step 3 asks the browser case to find the same element before and after. A figure
+  that begins a walk has always got a new element, because somebody at rest and somebody walking are two components. So
+  the case holds what is seen: one builder all the time, its first step where the old one stood, its last in the new room.
+- **A figure on its way out turns to any room**, also to the one it just left: the stage doesn't keep which room that was.
+  A figure on its way to its desk did so already.
+- **The sentence to correct was not there.** The section of [rooms.md](../../wiki/rooms.md) had no line about a second
+  figure and the lounge's door. The new entry says when a figure comes out of it.
+- **Not run in this step:** the full `npm run check` and the e2e specs other than `walks.spec.ts`. The fast check,
+  `stage.test.ts`, `walks.spec.ts` (21 cases) and the corpus lint passed.
+- **To go live:** the web build, `brief-board deploy`. The same web build holds the header of brief 56, which asks the
+  server for a new route, so that brief's `brief-board all` comes first or carries both.

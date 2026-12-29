@@ -17,6 +17,9 @@ const LOUNGE_DOOR: Place = { at: "door", project: null };
 
 const samePlace = (a: Place, b: Place) => JSON.stringify(a) === JSON.stringify(b);
 
+/** The project of a room. The lounge, where the desks are and who leaves goes, has none. */
+const roomOf = (place: Place) => (place.at === "desk" ? null : place.project);
+
 const rest = ({ key, figure, trip }: Actor): Actor => ({ key, figure, trip });
 
 /** Everybody where they belong, and nobody walks. */
@@ -36,13 +39,20 @@ export function follow(
   const ids = new Set(figures.map((figure) => figure.id));
   const free = actors.filter((actor) => actor.leaving || !ids.has(actor.figure.id));
 
-  /** Who becomes this figure: an agent gets up from its desk or comes back to it, and who was leaving turns round. */
+  /**
+   * Who becomes this figure: an agent gets up from its desk or comes back to it, who was leaving turns round, and whose
+   * work has ended goes on to work in another room. Two helpers are two people, so a helper takes over only its own run.
+   */
   function take(figure: Figure): Actor | undefined {
     const isSame = (actor: Actor) => actor.figure.character === figure.character;
     const isAtDesk = (actor: Actor) => actor.figure.place.at === "desk";
     const found =
       free.find((actor) => !actor.leaving && isSame(actor) && (isAtDesk(actor) || figure.place.at === "desk")) ??
-      free.find((actor) => isSame(actor) && (actor.figure.id === figure.id || figure.place.at === "desk"));
+      free.find((actor) => isSame(actor) && (actor.figure.id === figure.id || figure.place.at === "desk")) ??
+      free.find(
+        (actor) =>
+          isSame(actor) && figure.character !== "helper" && roomOf(actor.figure.place) !== roomOf(figure.place),
+      );
     if (found) free.splice(free.indexOf(found), 1);
     return found;
   }

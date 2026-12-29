@@ -134,6 +134,12 @@ and `Figures.tsx`, `Walker.tsx` and `Body.tsx` draw them.
   desk have theirs only from 4.5 CSS pixels to an art pixel, where two neighbours' names fit. The furthest zoom has none.
 - **No name covers another** (`names.ts`). Where two would touch, the one further back hangs a line higher. A name that
   would come under the room's label is not shown, because the label has it. A name is one line, 200 px at most.
+- **Who takes new work** (`take` in `stage.ts`). An agent gets up from its desk when its work begins, and comes back when it
+  ends. When the board says in one answer that work has ended in one room and that work of the same character has begun in
+  another, one figure walks straight there, under the new run's name. A figure that is still on its way out turns to the new
+  room too. With several, the first one goes, in the order the stage keeps them. A figure comes out of the lounge's door for
+  a second run beside an open one, for new work in the room where the old work ended, and for a helper, because two helpers
+  are two people.
 - **A walk** is a breadth-first search over tiles, from door to door and never over a desk, the object or another's place.
   Three tiles a second, eight seconds at most.
 - **Layers.** Each room has 100 layers of its own (`LAYERS`), and a figure takes the highest one that is right where it

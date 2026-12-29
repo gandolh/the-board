@@ -979,7 +979,7 @@ for the typical gestures of each agent's trade, drawn in a library that the sess
 Researched in [research-rooms-trades-and-ways.md](wiki/research-rooms-trades-and-ways.md); the library is researched
 in my-personal-skills, where its tasks 159 to 162 are. Nothing was built.
 
-- [Brief 57](briefs/todo/57-a-figure-walks-straight-to-its-next-room.md): work that ends in one room and begins in
+- [Brief 57](briefs/done/57-a-figure-walks-straight-to-its-next-room.md): work that ends in one room and begins in
   another in the same answer is one figure's walk. Today the old figure goes home and a new one comes.
 - [Brief 58](briefs/todo/58-the-cast-comes-from-the-sprites-library.md): the people are vendored from the `sprites`
   library, and the two sheets stay the same to the byte.
@@ -992,3 +992,11 @@ in my-personal-skills, where its tasks 159 to 162 are. Nothing was built.
   researcher.
 
 Open with the owner: how long a figure may wait in a room after its work has ended. No brief covers it yet.
+
+## [2026-12-29] built, ready for the web-only deploy | Brief 57: a figure walks straight to its next room
+
+Work that ends in one room of the Rooms page and work of the same character that begins in another, in one answer of the
+board, are one figure's walk, under the new run's name. Before, the old figure went home and another one came out of the
+lounge's door. A figure on its way out turns to new work too, and helpers never take over from each other. The rule is one
+more search in `take`; [rooms.md](wiki/rooms.md), "Who is on it, and how they walk", has it.
+[Brief 57](briefs/done/57-a-figure-walks-straight-to-its-next-room.md).

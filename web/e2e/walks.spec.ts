@@ -141,6 +141,29 @@ test("a run that ends mid-walk turns the builder round where it is, and the way 
   expect(await feetOf(page, "brief-builder")).toEqual(desk);
 });
 
+test("work that ends in one room and begins in another in the same answer is one builder's walk", async ({ page }) => {
+  const board = await open(page, { "almanac-1": "builder-a" });
+  const builders = page.locator('[data-character="brief-builder"]');
+  const place = await feetOf(page, "builder-a");
+
+  await board.say({ "wicket-1": "builder-b" });
+  expect([await seated(page), await abroad(page)]).toEqual([13, ["builder-b walk"]]);
+  expect(await feetOf(page, "builder-b")).toEqual(place);
+  await walkOn(page, 1500);
+  await expect(builders).toHaveCount(1);
+  expect(await feetOf(page, "builder-b")).not.toEqual(place);
+  await walkOn(page, WHOLE_WALK);
+  expect([await seated(page), await abroad(page)]).toEqual([13, ["builder-b work"]]);
+  await expect(builders).toHaveCount(1);
+  const room = await page.locator('[data-room="wicket"]').boundingBox();
+  const [x = 0, y = 0] = await feetOf(page, "builder-b");
+  if (!room) throw new Error("no room");
+  expect(x).toBeGreaterThan(room.x + room.width * 0.4);
+  expect(x).toBeLessThan(room.x + room.width * 0.8);
+  expect(y).toBeGreaterThan(room.y + room.height * 0.4);
+  expect(y).toBeLessThan(room.y + room.height * 0.9);
+});
+
 test("three runs in three projects show three builders, and none is left at the desk", async ({ page }) => {
   const board = await open(page, { "wicket-1": "builder-a" });
   await board.say({ "almanac-1": "builder-b", "lantern-1": "redesign-c", "wicket-1": "builder-a" });

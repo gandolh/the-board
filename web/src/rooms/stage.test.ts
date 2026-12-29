@@ -64,6 +64,65 @@ describe("the walks between two answers", () => {
     expect(actors.find((actor) => actor.figure.id === "wicket-1 builder-a")?.walk).toBeUndefined();
   });
 
+  it("work ends in one room and begins in another: the same figure walks straight there, under its new name", () => {
+    const before = placed([seated("controller"), working("almanac")]);
+    for (const name of ["builder-a", "builder-b"]) {
+      const actors = after(before, [seated("controller"), working("wicket", name)]);
+      expect(actors.map((actor) => [actor.key, actor.figure.name, actor.leaving])).toEqual([
+        ["controller", "controller", undefined],
+        ["almanac-1 builder-a", name, undefined],
+      ]);
+      expect([from(actors[1]), to(actors[1])]).toEqual([spotIn("almanac"), spotIn("wicket")]);
+    }
+  });
+
+  it("two end and one begins elsewhere: the first of the two walks there, and the other goes home", () => {
+    const actors = after(placed([working("almanac"), working("lantern", "builder-b")]), [working("wicket")]);
+    expect(actors.map((actor) => [actor.key, from(actor), to(actor), actor.leaving])).toEqual([
+      ["almanac-1 builder-a", spotIn("almanac"), spotIn("wicket"), undefined],
+      ["lantern-1 builder-b", spotIn("lantern"), DOORSTEP, true],
+    ]);
+  });
+
+  it("a figure on its way to the lounge's door turns to work that begins in another room", () => {
+    const leaving = after(placed([working("almanac"), working("wicket")]), [working("almanac")]);
+    const actors = after(leaving, [working("almanac"), working("lantern", "builder-b")], 0.3);
+    expect(actors).toHaveLength(2);
+    const turned = actors.find((actor) => actor.key === "wicket-1 builder-a");
+    expect([turned?.figure.name, turned?.leaving]).toEqual(["builder-b", undefined]);
+    expect(from(turned)).toEqual(whereOn(leaving[1]!.walk!, leaving[1]!.walk!.ms * 0.3).from.at);
+    expect(to(turned)).toEqual(spotIn("lantern"));
+  });
+
+  it("nobody takes over from a helper, or from another character", () => {
+    const helga = placed([working("almanac", "helga")]);
+    for (const name of ["helga", "otto", "builder-a"]) {
+      const actors = after(helga, [working("wicket", name)]);
+      expect(actors.map((actor) => [actor.figure.name, from(actor), to(actor), actor.leaving])).toEqual([
+        [name, DOORSTEP, spotIn("wicket"), undefined],
+        ["helga", spotIn("almanac"), DOORSTEP, true],
+      ]);
+      expect(after(after(helga, []), [working("wicket", name)], 0.3)).toHaveLength(2);
+    }
+  });
+
+  it("new work in the room where the old one ended: the old figure goes, to work elsewhere if there is any", () => {
+    const before = placed([working("almanac", "builder-a", 1)]);
+    const next = { ...working("almanac", "builder-b"), id: "almanac-2 builder-b" };
+    const ways = (news: Figure[]) =>
+      after(before, news).map((actor) => [actor.key, from(actor), to(actor), actor.leaving]);
+    const { block } = ground.stands.get("almanac")!;
+    const old = ["almanac-1 builder-a", [block.c + 2.8, block.r + 3.7]];
+    expect(ways([next])).toEqual([
+      ["almanac-2 builder-b", DOORSTEP, spotIn("almanac"), undefined],
+      [...old, DOORSTEP, true],
+    ]);
+    expect(ways([next, working("wicket")])).toEqual([
+      ["almanac-2 builder-b", DOORSTEP, spotIn("almanac"), undefined],
+      [...old, spotIn("wicket"), undefined],
+    ]);
+  });
+
   it("a run ends: the agent walks back to its desk", () => {
     const actors = after(placed([working("wicket")]), [seated()]);
     expect(actors).toHaveLength(1);
