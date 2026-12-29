@@ -99,6 +99,9 @@ flip chart, the cork board, the pegboard), and a second board beside them reads 
 
 ## Why nobody walks from room to room
 
+Since brief 57 (2026-12-29) the first case below is mended: a figure whose work has ended takes work of its character
+that begins in another room in the same answer, and walks there. The section stays as the record of why.
+
 `follow` in [stage.ts](../../web/src/rooms/stage.ts) decides who becomes a new figure. A start takes a free figure of
 the same character only when that figure is at its desk, or when the new place is a desk **[R]**. Three cases follow:
 
