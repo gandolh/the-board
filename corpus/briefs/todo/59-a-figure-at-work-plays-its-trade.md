@@ -1,8 +1,10 @@
 # Brief 59: A figure at work plays its trade, asks and cheers
 
-**Blocked by:** the owner's yes to the sample of my-personal-skills task 160 on the design board
+**The sample:** approved by the owner on 2026-12-30 on the design board, as `sprites` 1.1.0 has it, with one change:
+the sketcher's "swatch" scene is drawn again as a hand-held palette. That scene comes with `sprites` 1.2.0.
 
-**Depends on:** brief 58, and my-personal-skills task 160 (`sprites` 1.1.0, the first three trades).
+**Depends on:** brief 58, and my-personal-skills task 161 (`sprites` 1.2.0: the three trades of 1.1.0 with the
+sketcher's scene as approved, and the other trades). Where this brief says 1.1.0 or task 160, vendor 1.2.0.
 
 **Builder:** Opus: a second sheet, a longer loop for every figure and two new states, with the page's frame rate held.
 

@@ -983,7 +983,7 @@ in my-personal-skills, where its tasks 159 to 162 are. Nothing was built.
   another in the same answer is one figure's walk. Today the old figure goes home and a new one comes.
 - [Brief 58](briefs/done/58-the-cast-comes-from-the-sprites-library.md): the people are vendored from the `sprites`
   library, and the two sheets stay the same to the byte.
-- [Brief 59](briefs/blocked/59-a-figure-at-work-plays-its-trade.md): a figure plays the scenes of its trade, raises a
+- [Brief 59](briefs/todo/59-a-figure-at-work-plays-its-trade.md): a figure plays the scenes of its trade, raises a
   hand while its ticket has an open question, and cheers once when its run ends by a move. It waits for the owner's yes
   to the sample of task 160.
 - [Brief 60](briefs/blocked/60-the-rooms-are-joined.md) waits for the owner's yes to its drawing: hallways, or wall
@@ -1007,3 +1007,29 @@ The people of the Rooms page, their palette and the bake's checks are read from 
 `web/vendor/sprites/`, and the board's own files of them are gone. The rooms and the objects stay here. Both sheets and
 the frame table are the same to the byte. A new look or pose is now drawn in the library:
 [rooms-art.md](wiki/rooms-art.md). [Brief 58](briefs/done/58-the-cast-comes-from-the-sprites-library.md).
+
+## [2026-12-30] todo | Briefs 62 to 68 filed: a room shows what its project does
+
+The owner asked that each room of the Rooms page be dressed for what its project does: gatehouse as the gate at the
+edge of the map with two halls, for the sites anyone can open and the ones that ask for a sign-in, prism-rust as a room
+of blocks, scoala-ramna-theme as a classroom. [room-themes.md](wiki/room-themes.md) has a theme for each of the 29
+projects, picked from their READMEs, and what a decor is: a floor, one piece on a wall, two things and a light, around
+the project's object, with no new colour. The art is our own, and no game's or product's picture, figure, mark or name
+is copied. Nothing was built, and every brief waits for the owner's yes to its drawing.
+
+- [Brief 62](briefs/blocked/62-a-room-shows-what-its-project-does.md): the way to give a room a decor, and the three
+  sample rooms. The owner judges the look on these.
+- [Brief 63](briefs/blocked/63-the-rooms-of-books-and-papers.md),
+  [64](briefs/blocked/64-the-rooms-of-the-other-apps.md),
+  [65](briefs/blocked/65-the-rooms-of-the-websites-and-the-thesis.md),
+  [66](briefs/blocked/66-the-rooms-of-the-games-and-the-desktop.md) and
+  [67](briefs/blocked/67-the-rooms-of-the-platform.md): the other 26 rooms, in five groups, built one after another.
+- [Brief 68](briefs/blocked/68-the-gate-stands-at-the-edge-of-the-map.md): the gate at the front edge and its two
+  halls, after brief 60.
+
+## [2026-12-30] decision | Brief 59: the owner said yes to the sample of the trades
+
+The sample of my-personal-skills task 160 was approved on the design board, with one change: the sketcher's "swatch"
+scene is drawn again as a hand-held palette, in `sprites` 1.2.0. So
+[brief 59](briefs/todo/59-a-figure-at-work-plays-its-trade.md) is in To Do and builds on 1.2.0, after task 161.
+

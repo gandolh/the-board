@@ -53,7 +53,7 @@ updated: <YYYY-MM-DD>
 ## Briefs
 
 - A todo becomes a brief at `briefs/todo/<NN>-<slug>.md`. NN is the max across
-  all three brief dirs plus one, two digits.
+  all four brief dirs (`blocked/` too) plus one, two digits.
 - Finished work moves to `briefs/done/` with the same number and a short
   outcome note added at move time. After that the file is immutable.
 - Work later undone moves to `briefs/superseded/` with a one-line note on top.

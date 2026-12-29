@@ -38,6 +38,11 @@ by day at 1280 and by night at 390, at the opening zoom.
 
 Both use the palette as it is. It is full, 32 of 32 colours.
 
+**Since briefs 62 and 68 (2026-12-30):** gatehouse's room moves to the front edge of the map with two halls in
+[brief 68](68-the-gate-stands-at-the-edge-of-the-map.md), so it isn't drawn here. With rooms wall to wall, an inner
+room loses the wall that [brief 62](62-a-room-shows-what-its-project-does.md) hangs a piece on: that speaks for
+hallways, and the drawing says so beside the wall-to-wall picture.
+
 ## Decisions
 
 Settled, whichever answer wins:
