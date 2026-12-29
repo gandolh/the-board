@@ -21,7 +21,7 @@ nothing links to it, and its data is made up.
 ## Building it again
 
 ```bash
-npm run bake:rooms                    # the grids of web/src/rooms/art/ into the two sheets and the frame table
+npm run bake:rooms                    # the grids of web/vendor/sprites and web/src/rooms/art/ into the two sheets and the frame table
 node scripts/build-rooms-sample.mjs   # the sheets and the template into sample.html
 ```
 

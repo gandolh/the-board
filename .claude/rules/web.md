@@ -39,7 +39,8 @@ paths:
 - Components use named exports. Default exports are for config files only.
 - Tests render to static markup (`renderToStaticMarkup`), so assert on roles, text and
   `data-` attributes, never on class names.
-- `web/vendor/` is Ward's generated client. Never edit it.
+- `web/vendor/` holds built copies from the libraries repository: Ward's client, the theme and the sprites. Never
+  edit them.
 - `npm run check:conventions` runs `check-base-ui` over this folder, strict. ESLint's
   `better-tailwindcss` rules (unknown classes, class order) are errors; `npx eslint --fix web/src`
   sorts the classes.
