@@ -1,10 +1,17 @@
-import { beforeAll, describe, expect, it } from "vitest";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+import { build, type Rolldown } from "vite";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import dayUrl from "../../assets/rooms/day.png?inline";
 import nightUrl from "../../assets/rooms/night.png?inline";
-import { CAST, PALETTE, POSES, posesOf, STANDS_AT } from "../../../vendor/sprites/sprites.js";
+import workDayUrl from "../../assets/rooms/work-day.png?inline";
+import workNightUrl from "../../assets/rooms/work-night.png?inline";
+import { PALETTE, POSES, posesOf, repertoireOf, STANDS_AT } from "../../../vendor/sprites/sprites.js";
+import type { Character } from "../figures";
 import { allFrames } from "./compose";
-import { FRAMES, SHEET } from "./frames";
+import { FRAMES, REPERTOIRES, SHEET, WORK_ROWS, WORK_SHEET } from "./frames";
 import { FURNITURE } from "./furniture";
+import { LOOKS, workFrames } from "./looks";
 import { LOUNGE_SHELL } from "./lounge";
 import { PROPS } from "./props";
 import { SHELL } from "./room";
@@ -47,13 +54,25 @@ const frames = allFrames({
   shells: [SHELL, LOUNGE_SHELL],
   props: [...PROPS, ...FURNITURE],
   poses: POSES,
-  looks: CAST,
+  looks: LOOKS,
   standsAt: STANDS_AT,
 });
-let sheets: { day: Picture; night: Picture };
+const work = LOOKS.flatMap(workFrames);
+/** Where the second sheet's rows say that each picture is. */
+const inRows: ReadonlyMap<string, { x: number; y: number }> = new Map(
+  Object.entries(WORK_ROWS).flatMap(([name, { y, wide, poses }]) =>
+    poses.split(" ").map((pose, i) => [`${name}/${pose}`, { x: i * wide, y }] as const),
+  ),
+);
+let sheets: Record<"day" | "night" | "work-day" | "work-night", Picture>;
 
 beforeAll(async () => {
-  sheets = { day: await readPng(dayUrl), night: await readPng(nightUrl) };
+  sheets = {
+    day: await readPng(dayUrl),
+    night: await readPng(nightUrl),
+    "work-day": await readPng(workDayUrl),
+    "work-night": await readPng(workNightUrl),
+  };
 });
 
 describe("the baked sheets (npm run bake:rooms)", () => {
@@ -65,25 +84,50 @@ describe("the baked sheets (npm run bake:rooms)", () => {
     expect(SHEET).toEqual({ w: sheets.night.width, h: sheets.night.height });
   });
 
-  it.each(["day", "night"] as const)("hold every grid as it is drawn, in the colours of the %s", (time) => {
-    const wrong: string[] = [];
-    for (const { name, grid } of frames) {
-      const { x, y } = FRAMES[name as keyof typeof FRAMES];
-      grid.forEach((row, dy) => {
-        [...row].forEach((key, dx) => {
-          const drawn = key === "." ? "#00000000" : PALETTE[key]![time].padEnd(9, "f");
-          const baked = sheets[time].colourAt(x + dx, y + dy);
-          if (baked !== drawn) wrong.push(`${name} at ${dx},${dy}: the sheet has ${baked}, the grid ${drawn}`);
-        });
-      });
+  it("place every picture of a character at work in its row, each with room for the row's widest one", () => {
+    expect([...inRows.keys()]).toEqual(work.map(({ name }) => name));
+    for (const { name, grid, anchor } of work) {
+      expect([grid.length, ...anchor], name).toEqual([32, 16, 29]);
+      expect(grid[0]!.length, name).toBeLessThanOrEqual(WORK_ROWS[name.split("/")[0] as Character].wide);
     }
-    expect(wrong).toEqual([]);
+    expect(new Set(Object.values(WORK_ROWS).map(({ y }) => y)).size).toBe(LOOKS.length);
+    expect(WORK_SHEET).toEqual({ w: sheets["work-day"].width, h: sheets["work-day"].height });
+    expect(WORK_SHEET).toEqual({ w: sheets["work-night"].width, h: sheets["work-night"].height });
   });
 
-  // A theme loads one of them beside the page's own 30 KB, and the two together stay under 80.
-  it("weigh less than 45 KB each", () => {
+  const onFirst: ReadonlyMap<string, { x: number; y: number }> = new Map(Object.entries(FRAMES));
+  it.each([
+    { sheet: "day", time: "day", drawn: frames, places: onFirst },
+    { sheet: "night", time: "night", drawn: frames, places: onFirst },
+    { sheet: "work-day", time: "day", drawn: work, places: inRows },
+    { sheet: "work-night", time: "night", drawn: work, places: inRows },
+  ] as const)(
+    "hold every grid as it is drawn, on $sheet in the colours of the $time",
+    ({ sheet, time, drawn, places }) => {
+      const wrong: string[] = [];
+      for (const { name, grid } of drawn) {
+        const { x, y } = places.get(name)!;
+        grid.forEach((row, dy) => {
+          [...row].forEach((key, dx) => {
+            const colour = key === "." ? "#00000000" : PALETTE[key]![time].padEnd(9, "f");
+            const baked = sheets[sheet].colourAt(x + dx, y + dy);
+            if (baked !== colour) wrong.push(`${name} at ${dx},${dy}: the sheet has ${baked}, the grid ${colour}`);
+          });
+        });
+      }
+      expect(wrong).toEqual([]);
+    },
+  );
+
+  it("weigh less than 45 KB each, and those of the scenes less than 30", () => {
     expect(sheets.day.bytes).toBeLessThan(45_000);
     expect(sheets.night.bytes).toBeLessThan(45_000);
+    expect(sheets["work-day"].bytes).toBeLessThan(30_000);
+    expect(sheets["work-night"].bytes).toBeLessThan(30_000);
+  });
+
+  it("carry each character's repertoire as the library has it", () => {
+    expect(REPERTOIRES).toEqual(Object.fromEntries(LOOKS.map((look) => [look.name, repertoireOf(look)])));
   });
 
   it("give everybody the same 15 frames in one row, in the same places, and work at the end of it", () => {
@@ -94,13 +138,36 @@ describe("the baked sheets (npm run bake:rooms)", () => {
       });
     const everybody = "stand toward1 toward2 toward3 toward4 away1 away2 away3 away4 asleep sit mug1 mug2 page1 page2";
     const places = [0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448].map((x) => [x, 0]);
-    for (const { name } of CAST) expect(row(name, everybody.split(" "))).toEqual(places);
-    for (const look of CAST) {
+    for (const { name } of LOOKS) expect(row(name, everybody.split(" "))).toEqual(places);
+    for (const look of LOOKS) {
       const work = posesOf(POSES, look)
         .slice(15)
         .map(({ name }) => name);
       expect(work).toEqual(["work1", "work2", "work3"].slice(0, Math.max(2, work.length)));
       expect(row(look.name, work)).toEqual([480, 512, 544].slice(0, work.length).map((x) => [x, 0]));
     }
+  });
+});
+
+describe("the page's first load", () => {
+  beforeAll(() => void vi.stubEnv("NODE_ENV", "production"));
+  afterAll(() => void vi.unstubAllEnvs());
+
+  // The second sheet comes after the first paint, and the rest of the app is there on every page.
+  it("is its own script and the sheet of one theme, under 80 KB gzipped", { timeout: 60_000 }, async () => {
+    const root = fileURLToPath(new URL("../../../", import.meta.url));
+    const built = (await build({ root, logLevel: "silent", build: { write: false } })) as Rolldown.RolldownOutput;
+    const chunks = built.output.filter((file) => file.type === "chunk");
+    const page = chunks.find(({ facadeModuleId }) => facadeModuleId?.endsWith("/rooms/RoomsPage.tsx"));
+    const app = chunks.find(({ isEntry }) => isEntry);
+    if (!page || !app) throw new Error("the build has no chunk for the page, or none for the app");
+    const own = chunks.filter(
+      ({ fileName }) =>
+        fileName === page.fileName ||
+        (page.imports.includes(fileName) && ![app.fileName, ...app.imports].includes(fileName)),
+    );
+    const scripts = own.reduce((sum, { code }) => sum + gzipSync(code).length, 0);
+    expect(scripts).toBeGreaterThan(20_000);
+    expect(scripts + Math.max(sheets.day.bytes, sheets.night.bytes)).toBeLessThan(80_000);
   });
 });

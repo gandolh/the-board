@@ -147,22 +147,35 @@ function manyLanes(count: number) {
   });
 }
 
+/** What else the board says of the runs, by the keys of their tickets. */
+export interface RunNews {
+  /** These have an open question. */
+  asking?: readonly string[];
+  /** These ended just now, by a move to Done or a release. */
+  ended?: Readonly<Record<string, "moved" | "released">>;
+}
+
 /** A board of these projects where only these runs are open: a ticket's key and who signed its run. */
-export function runsBoard(projects: readonly string[], runs: Readonly<Record<string, string>>) {
+export function runsBoard(
+  projects: readonly string[],
+  runs: Readonly<Record<string, string>>,
+  { asking = [], ended = {} }: RunNews = {},
+) {
   return {
     sprint: { number: 3, startedOn: "2026-11-02" },
     lanes: projects.map((project) => ({
       project,
       tickets: Object.entries(runs)
         .filter(([key]) => key.startsWith(`${project}-`))
-        .map(([key, author], i) =>
-          ticket(
-            project,
-            spec(key, "Search results page", "in_progress", ["web"], H, {
-              run: { author, started: 90 - i, heard: 4 },
-            }),
-          ),
-        ),
+        .map(([key, author], i) => {
+          const run = { author, started: 90 - i, heard: 4 };
+          const more = { run, ...(asking.includes(key) && { questions: 1 }) };
+          const open = ticket(project, spec(key, "Search results page", "in_progress", ["web"], H, more));
+          const how = ended[key];
+          if (!how || !open.run) return open;
+          const over = { ...open.run, endedAt: ago(0), ended: how, endedTo: how === "moved" ? "done" : null };
+          return { ...open, status: how === "moved" ? "done" : open.status, run: over };
+        }),
     })),
   };
 }

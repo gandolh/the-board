@@ -18,6 +18,8 @@ export interface RoomRun {
   author: string;
   visit?: true;
   open: boolean;
+  /** The ticket has an open question. A visit has none. */
+  asking?: true;
   /** Nobody heard of the run for long. A stale visit isn't open: its agent has left, and nobody said so. */
   stale: boolean;
   /** When it began, or when it ended once it has, in ms. */
@@ -45,11 +47,17 @@ export function byName(a: string, b: string): number {
   return a.localeCompare(b, undefined, { sensitivity: "base" }) || (a < b ? -1 : 1);
 }
 
-function working(ticket: Ticket, run: Run, now: Date): RoomRun {
+/** A ticket has one run, and the figure of a run stays the same for as long as one author has it. */
+export const runId = (key: string, author: string) => `${key} ${author}`;
+
+/** A run's line begins with its author, and what it asked comes right after. */
+const asked = (line: string, author: string) => `${author} · asked a question${line.slice(author.length)}`;
+
+function working({ key, title, openQuestions }: Ticket, run: Run, now: Date): RoomRun {
   const { text, stale } = runLine(run, now);
   const { author, startedAt } = run;
-  const id = `${ticket.key} ${author}`;
-  return { id, key: ticket.key, title: ticket.title, author, open: true, stale, at: time(startedAt), text };
+  const known = { id: runId(key, author), key, title, author, open: true, stale, at: time(startedAt) };
+  return openQuestions > 0 ? { ...known, asking: true, text: asked(text, author) } : { ...known, text };
 }
 
 const visitId = ({ visit }: VisitEntry) => `visit ${visit.id}`;
@@ -78,7 +86,7 @@ export function lastOf(tickets: readonly Ticket[], now: Date): RoomRun[] {
   if (!last?.run?.endedAt) return [];
   const { author, endedAt } = last.run;
   const text = `${runEnding(last.run)}, ${ago(endedAt, now)}`;
-  const id = `${last.key} ${author}`;
+  const id = runId(last.key, author);
   return [{ id, key: last.key, title: last.title, author, open: false, stale: false, at: time(endedAt), text }];
 }
 

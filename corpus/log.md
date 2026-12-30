@@ -983,7 +983,7 @@ in my-personal-skills, where its tasks 159 to 162 are. Nothing was built.
   another in the same answer is one figure's walk. Today the old figure goes home and a new one comes.
 - [Brief 58](briefs/done/58-the-cast-comes-from-the-sprites-library.md): the people are vendored from the `sprites`
   library, and the two sheets stay the same to the byte.
-- [Brief 59](briefs/todo/59-a-figure-at-work-plays-its-trade.md): a figure plays the scenes of its trade, raises a
+- [Brief 59](briefs/done/59-a-figure-at-work-plays-its-trade.md): a figure plays the scenes of its trade, raises a
   hand while its ticket has an open question, and cheers once when its run ends by a move. It waits for the owner's yes
   to the sample of task 160.
 - [Brief 60](briefs/blocked/60-the-rooms-are-joined.md) waits for the owner's yes to its drawing: hallways, or wall
@@ -1031,5 +1031,12 @@ is copied. Nothing was built, and every brief waits for the owner's yes to its d
 
 The sample of my-personal-skills task 160 was approved on the design board, with one change: the sketcher's "swatch"
 scene is drawn again as a hand-held palette, in `sprites` 1.2.0. So
-[brief 59](briefs/todo/59-a-figure-at-work-plays-its-trade.md) is in To Do and builds on 1.2.0, after task 161.
+[brief 59](briefs/done/59-a-figure-at-work-plays-its-trade.md) is in To Do and builds on 1.2.0, after task 161.
 
+## [2026-12-30] built, ready for the web-only deploy | Brief 59: a figure at work plays its trade, asks and cheers
+
+A figure at work on the Rooms page plays the scenes of its trade in one loop, with thoughts and rests between them. Two things it
+does are facts: a raised hand while its ticket has an open question, which the label and the list say too, and a cheer when its run
+ends by a move. The scenes come from `sprites` 1.2.0, on a second pair of sheets that the page asks for after its first paint; the
+first pair is the same to the byte. [rooms.md](wiki/rooms.md), "At work", has the rules, [rooms-art.md](wiki/rooms-art.md) the
+sheets. [Brief 59](briefs/done/59-a-figure-at-work-plays-its-trade.md).

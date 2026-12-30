@@ -37,6 +37,8 @@ export interface Figure {
   name: string;
   place: Place;
   asleep: boolean;
+  /** The ticket of its run has an open question. */
+  asking?: true;
 }
 
 export interface Agent {
@@ -110,7 +112,8 @@ export function figuresOf(
     return open.map((run, i): Figure => {
       const spot = spots[i];
       const place: Place = spot === undefined ? { at: "door", project } : { at: "work", project, spot };
-      return { id: run.id, character: whoIs(run), name: run.author, place, asleep: run.stale };
+      const { id, author: name, stale: asleep, asking } = run;
+      return { id, character: whoIs(run), name, place, asleep, ...(asking && { asking }) };
     });
   });
   const out = new Set(atWork.map((figure) => figure.character));

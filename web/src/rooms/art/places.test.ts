@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CAST, characterFrames, PALETTE, POSES, STANDS_AT } from "../../../vendor/sprites/sprites.js";
+import { characterFrames, PALETTE, POSES, STANDS_AT } from "../../../vendor/sprites/sprites.js";
 import { pixelOf } from "../layout";
 import { FURNITURE } from "./furniture";
+import { LOOKS } from "./looks";
 import { LOUNGE_PLACES } from "./places";
 import type { Frame, Point } from "./types";
 
@@ -38,7 +39,7 @@ describe("the lounge", () => {
       "owner-steps",
       "screen-capturer",
     ]);
-    expect(CAST.map((look) => look.name).toSorted()).toEqual([...Object.keys(desks), "helper"].toSorted());
+    expect(LOOKS.map((look) => look.name).toSorted()).toEqual([...Object.keys(desks), "helper"].toSorted());
   });
 
   it("puts one thing or one seat on a tile, inside its 12x8 tiles", () => {
@@ -85,7 +86,7 @@ describe("the lounge", () => {
     const SHOES = 27;
     const CHIN = 17;
     const hidden = places.flatMap(({ agent, seat, turned }) => {
-      const look = CAST.find((one) => one.name === agent)!;
+      const look = LOOKS.find((one) => one.name === agent)!;
       const seated = characterFrames(POSES, look, STANDS_AT).filter(({ name: frame }) => /sit|mug|page/.test(frame));
       expect(seated).toHaveLength(5);
       return places.flatMap((other) => {

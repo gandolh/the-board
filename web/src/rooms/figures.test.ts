@@ -156,6 +156,15 @@ describe("who stands where", () => {
     expect(awake.map((figure) => figure.name)).toEqual(["builder-b"]);
   });
 
+  it("has a figure ask while its ticket has an open question, and no visitor of that ticket", () => {
+    const asked = (key: string, author: string): Ticket => ({ ...ticket(key, run(author)), openQuestions: 1 });
+    const lanes: Lane[] = [
+      { project: "wicket", tickets: [asked("wicket-1", "builder-a"), ticket("wicket-2", run("helga"))] },
+    ];
+    const figures = figuresOf(lanes, NOW, [], visits([visit(7, "wicket-1", "design-judge", "11:40")]));
+    expect(figures.filter(({ asking }) => asking).map(({ name }) => name)).toEqual(["builder-a"]);
+  });
+
   it("draws a name nobody knows as a helper with that name", () => {
     const figures = figuresOf([lane("wicket", run("<b>Helga</b>"))], NOW);
     expect(where(figures, "helper")).toEqual(["<b>Helga</b> in wicket, 0"]);

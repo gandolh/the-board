@@ -1,7 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
-import { FRAMES } from "../src/rooms/art/frames";
-import { LOUNGE_PLACES } from "../src/rooms/art/places";
-import { BASE, runsBoard, stubBoard, visitTo } from "./fixtures";
+import { FRAMES, WORK_ROWS } from "../src/rooms/art/frames";
+import { BASE, runsBoard, stubBoard, visitTo, type RunNews } from "./fixtures";
 
 /** Who has an open run on which ticket. */
 type Runs = Record<string, string>;
@@ -32,7 +31,8 @@ async function open(page: Page, runs: Runs, before?: () => Promise<void>, projec
   });
   await stubBoard(page);
   let now = runs;
-  await page.route("**/brief-board-api/api/board", (route) => route.fulfill({ json: runsBoard(projects, now) }));
+  let news: RunNews = {};
+  await page.route("**/brief-board-api/api/board", (route) => route.fulfill({ json: runsBoard(projects, now, news) }));
   await before?.();
   await page.goto(`${BASE}rooms`);
   await figures(page).first().waitFor({ state: "attached" });
@@ -42,8 +42,9 @@ async function open(page: Page, runs: Runs, before?: () => Promise<void>, projec
       now = next;
     },
     /** The next poll, at once. */
-    async say(next: Runs) {
+    async say(next: Runs, more: RunNews = {}) {
       now = next;
+      news = more;
       await poll(page);
     },
   };
@@ -232,7 +233,7 @@ test("Pause motion stops everything, places what changes, and outlives a reload"
   expect(await running(page)).toBe(0);
   await page.getByRole("button", { name: "Resume motion" }).click();
   // Thirteen in the lounge, the builder at work, and the projector's reels that turn meanwhile.
-  expect(await running(page)).toBe(15);
+  await expect.poll(() => running(page)).toBe(15);
   await board.say({});
   expect(await abroad(page)).toEqual(["brief-builder walk"]);
 });
@@ -245,44 +246,214 @@ test("under reduced motion nothing is animated, a change is placed, and the page
   await expect(page.getByRole("button", { name: /motion/ })).toHaveCount(0);
 });
 
-/** Who works in a room, with the picture of the sheet that it shows. */
+const PICTURES = [
+  ...Object.entries(FRAMES).map(([name, { x, y }]) => ({ name, x, y, isWork: false })),
+  ...Object.entries(WORK_ROWS).flatMap(([who, { y, wide, poses }]) =>
+    poses.split(" ").map((pose, i) => ({ name: `${who}/${pose}`, x: i * wide, y, isWork: true })),
+  ),
+];
+
+/** Who works in a room, with the picture that it shows, of the sheet it is on. */
 const shownAtWork = (page: Page) =>
   figures(page, "work").evaluateAll(
-    (all, frames) =>
+    (all, pictures) =>
       all
         .map((el) => {
           const strip = el.querySelector("[style*='background-position']");
           if (!strip) return "nobody";
-          const { transform, backgroundPositionY } = getComputedStyle(strip);
+          const { transform, backgroundPositionY, backgroundImage } = getComputedStyle(strip);
           const [x, y] = [-new DOMMatrix(transform).e, -parseFloat(backgroundPositionY)];
-          return frames.find(([, frame]) => frame.x === x && frame.y === y)?.[0] ?? `nothing at ${x},${y}`;
+          const isWork = backgroundImage.includes("/work-");
+          const shown = pictures.find((one) => one.isWork === isWork && one.x === x && one.y === y);
+          return shown?.name ?? `nothing at ${x},${y}`;
         })
         .sort(),
-    Object.entries(FRAMES),
+    PICTURES,
   );
-const AGENTS = Object.keys(LOUNGE_PLACES.desks).sort();
+/** Everybody with the first picture of the first scene of its trade. */
+const STILLS = [
+  "brief-auditor/compare1",
+  "brief-builder/measure1",
+  "comment-sicko/blow1",
+  "controller/talk1",
+  "design-critic/photos1",
+  "design-director/match1",
+  "design-judge/weigh1",
+  "design-sketcher/paint1",
+  "impeccable-asset-producer/mix1",
+  "impeccable-documenter/tape1",
+  "impeccable-finish-reviewer/inspect1",
+  "impeccable-manual-edit-applier/dip1",
+  "owner-steps/count1",
+  "screen-capturer/focus1",
+];
 const FOUR_ROOMS = [...PROJECTS, "gazette"];
+/** How many animations each figure at work has. */
+const movingAtWork = (page: Page) =>
+  figures(page, "work").evaluateAll((all) => all.map((el) => el.getAnimations({ subtree: true }).length));
+const zoomOut = (page: Page) => page.getByTestId("rooms-map").locator("button", { hasText: "−" });
 
-for (const still of ["under reduced motion", "while motion is paused"]) {
-  test(`${still} everybody at an object holds the first picture of its gesture`, async ({ page }) => {
-    const visits = AGENTS.map((agent, i) => visitTo(`${FOUR_ROOMS[i % 4]}-1`, agent, i + 1, 20 - i));
+for (const still of ["under reduced motion", "while motion is paused", "on the furthest zoom"]) {
+  test(`${still} everybody at an object holds the first picture of its first scene, and a hand that is up stays up`, async ({
+    page,
+  }) => {
+    const visits = STILLS.map((name, i) => visitTo(`${FOUR_ROOMS[i % 4]}-1`, name.split("/")[0]!, i + 1, 20 - i));
     const here = async () => {
       await page.route("**/brief-board-api/api/visits", (route) =>
         route.fulfill({ json: { open: visits, latest: visits } }),
       );
     };
     if (still === "under reduced motion") await page.emulateMedia({ reducedMotion: "reduce" });
-    await open(page, {}, here, FOUR_ROOMS);
-    if (still === "while motion is paused") {
-      const moving = () =>
-        figures(page, "work").evaluateAll((all) => all.map((el) => el.getAnimations({ subtree: true }).length));
-      expect(await moving()).toEqual(AGENTS.map(() => 1));
-      await page.getByRole("button", { name: "Pause motion" }).click();
-    }
+    const board = await open(page, {}, here, FOUR_ROOMS);
+    if (still !== "under reduced motion") await expect.poll(() => movingAtWork(page)).toEqual(STILLS.map(() => 1));
+    if (still !== "under reduced motion") await page.getByRole("button", { name: "Pause motion" }).click();
     expect(await running(page)).toBe(0);
-    expect(await shownAtWork(page)).toEqual(AGENTS.map((agent) => `${agent}/work1`));
+    if (still === "on the furthest zoom") {
+      // The page's clock stands still, and with it a zoom that glides. Paused, a zoom is there at once.
+      const name = page.getByTestId("rooms-map").getByText("design-judge", { exact: true });
+      while ((await name.count()) > 0) await zoomOut(page).click();
+      await page.getByRole("button", { name: "Resume motion" }).click();
+      // The objects move on.
+      expect(await running(page)).toBeGreaterThan(0);
+    }
+    await expect.poll(() => shownAtWork(page)).toEqual(STILLS);
+    expect(await movingAtWork(page)).toEqual(STILLS.map(() => 0));
+
+    await page.route("**/brief-board-api/api/visits", (route) => route.fulfill({ json: { open: [], latest: [] } }));
+    await board.say({ "wicket-1": "helga" }, { asking: ["wicket-1"] });
+    await walkOn(page, WHOLE_WALK);
+    expect([await shownAtWork(page), await movingAtWork(page)]).toEqual([["helper/ask1"], [0]]);
+    await board.say({ "wicket-1": "helga" }, { ended: { "wicket-1": "moved" } });
+    expect((await shownAtWork(page)).filter((name) => name.includes("cheer"))).toEqual([]);
+    expect(await figures(page, "work").count()).toBe(0);
   });
 }
+
+/** How long the loops of the figures at work are, in ms, by name. */
+const loops = async (page: Page) =>
+  new Map(
+    await figures(page, "work").evaluateAll((all) =>
+      all.map((el) => {
+        const [loop] = el.getAnimations({ subtree: true });
+        return [el.getAttribute("data-figure"), Number(loop?.effect?.getTiming().duration)] as const;
+      }),
+    ),
+  );
+
+test("at work a figure plays its scenes one after the other, and two of a kind aren't in step", async ({ page }) => {
+  const judges = [visitTo("wicket-1", "design-judge", 12, 12), visitTo("lantern-1", "design-judge", 13, 11)];
+  const here = async () => {
+    await page.route("**/brief-board-api/api/visits", (route) =>
+      route.fulfill({ json: { open: judges, latest: judges } }),
+    );
+  };
+  await open(page, {}, here);
+  await expect.poll(() => movingAtWork(page)).toEqual([1, 1]);
+  const phases = await figures(page, "work").evaluateAll((all) =>
+    all.map((el) => {
+      const [loop] = el.getAnimations({ subtree: true });
+      const { delay = 0, duration } = loop?.effect?.getTiming() ?? {};
+      return (Number(loop?.currentTime) - delay) % Number(duration);
+    }),
+  );
+  expect(phases).toHaveLength(2);
+  expect(Math.abs((phases[0] ?? 0) - (phases[1] ?? 0))).toBeGreaterThan(1000);
+
+  const shifts = await figures(page, "work")
+    .first()
+    .locator("> div > div")
+    .evaluate((strip) => {
+      const [loop] = strip.getAnimations();
+      const { delay = 0, duration } = loop?.effect?.getTiming() ?? {};
+      loop?.pause();
+      const seen: number[] = [];
+      for (let at = 0; loop && at < Number(duration); at += 50) {
+        // The first round began before the page did, so this is the second one.
+        loop.currentTime = Number(duration) + delay + at;
+        const x = -new DOMMatrix(getComputedStyle(strip).transform).e;
+        if (seen.at(-1) !== x) seen.push(x);
+      }
+      return seen;
+    });
+  const { wide, poses } = WORK_ROWS["design-judge"];
+  expect(shifts.map((x) => poses.split(" ")[x / wide]).join(" ")).toBe(
+    "think1 think2 stand weigh1 weigh2 stand work1 stand work2 stand turn1 turn2 stand work1 stand work2 stand",
+  );
+});
+
+test("a figure raises its hand while its ticket has an open question, and the label and the list say so", async ({
+  page,
+}) => {
+  const board = await open(page, { "wicket-1": "builder-a", "lantern-1": "helga" });
+  await expect.poll(() => movingAtWork(page)).toEqual([1, 1]);
+  const label = page.locator('[data-room="wicket"]');
+  const list = page.getByRole("region", { name: "Working now" });
+  const words = "builder-a · asked a question · running 1h";
+  expect((await loops(page)).get("builder-a")).toBeGreaterThanOrEqual(20_000);
+  await expect(label).not.toContainText("asked");
+
+  await board.say({ "wicket-1": "builder-a", "lantern-1": "helga" }, { asking: ["wicket-1"] });
+  await expect(label).toContainText(words);
+  await expect(list).toContainText(`wicket-1 · ${words}`);
+  await expect(page.locator('[data-room="lantern"]')).not.toContainText("asked");
+  expect((await loops(page)).get("builder-a")).toBe(1750);
+  expect((await shownAtWork(page))[0]).toMatch(/^brief-builder\/ask[12]$/);
+  expect((await loops(page)).get("helga")).toBeGreaterThanOrEqual(20_000);
+
+  await board.say({ "wicket-1": "builder-a", "lantern-1": "helga" });
+  await expect(label).not.toContainText("asked");
+  await expect(list).not.toContainText("asked");
+  expect((await loops(page)).get("builder-a")).toBeGreaterThanOrEqual(20_000);
+});
+
+test("a figure whose run ended by a move cheers once before it walks, and one that was released walks at once", async ({
+  page,
+}) => {
+  const runs = { "wicket-1": "builder-a", "lantern-1": "helga" };
+  const board = await open(page, runs);
+  await expect.poll(() => movingAtWork(page)).toEqual([1, 1]);
+  await board.say(runs, { ended: { "lantern-1": "released" } });
+  expect(await abroad(page)).toEqual(["builder-a work", "helga walk"]);
+
+  await board.say({ "wicket-1": "builder-a" }, { ended: { "wicket-1": "moved" } });
+  await expect(page.locator('[data-room="wicket"]')).toContainText("Last: wicket-1, moved to Done, just now");
+  expect(await abroad(page)).toEqual(["builder-a work", "helga walk"]);
+  const cheer = await page
+    .locator('[data-figure="builder-a"] > div > div')
+    .evaluate((strip) => strip.getAnimations().map(({ effect }) => effect?.getTiming()));
+  expect(cheer.map((timing) => [timing?.duration, timing?.iterations])).toEqual([[880, 1]]);
+  expect((await shownAtWork(page))[0]).toMatch(/^brief-builder\/cheer[12]$/);
+  await expect.poll(() => abroad(page)).toEqual(["brief-builder walk", "helga walk"]);
+  await board.say({ "wicket-1": "builder-a" }, { ended: { "wicket-1": "moved" } });
+  expect(await abroad(page)).toEqual(["brief-builder walk", "helga walk"]);
+});
+
+/** Keeps a file back until it is sent. */
+async function hold(page: Page, url: string) {
+  let send = () => undefined as void;
+  const sent = new Promise<void>((go) => (send = go));
+  let ask = () => undefined as void;
+  const asked = new Promise<void>((there) => (ask = there));
+  await page.route(url, async (route) => {
+    ask();
+    await sent;
+    await route.continue();
+  });
+  return { asked, send: () => send() };
+}
+
+test("a figure at work stands until the second sheet is there, and then plays where it stood", async ({ page }) => {
+  const sheet = await hold(page, "**/work-day*.png");
+  await open(page, { "wicket-1": "builder-a" });
+  await sheet.asked;
+  const [feet, frame] = [await feetOf(page, "builder-a"), page.locator('[data-figure="builder-a"] > div')];
+  const box = await frame.boundingBox();
+  expect([await shownAtWork(page), await movingAtWork(page)]).toEqual([["brief-builder/stand"], [0]]);
+  sheet.send();
+  await expect.poll(() => movingAtWork(page)).toEqual([1]);
+  expect([await feetOf(page, "builder-a"), await frame.boundingBox()]).toEqual([feet, box]);
+  expect((await shownAtWork(page))[0]).not.toContain("nothing");
+});
 
 test("only transform and opacity are animated", async ({ page }) => {
   const board = await open(page, { "almanac-1": "builder-a" });
@@ -425,7 +596,7 @@ test("a stale run's figure sleeps", async ({ page }) => {
       moves: strip.getAnimations().length,
     }));
   expect(await shown("builder-b")).toEqual({ x: -FRAMES["brief-builder/asleep"].x, moves: 0 });
-  expect((await shown("builder-a")).moves).toBe(1);
+  await expect.poll(async () => (await shown("builder-a")).moves).toBe(1);
 });
 
 /** The objects that move, by the picture that comes and goes on them. */
@@ -492,14 +663,48 @@ test("other projects make another map, and everybody is placed on it", async ({ 
 });
 
 for (const theme of ["light", "dark"] as const)
-  test(`the ${theme} theme loads one sheet, not both`, async ({ page }) => {
+  test(`the ${theme} theme loads its two sheets, the second one after the first paint, and not the other's`, async ({
+    page,
+  }) => {
     const sheets: string[] = [];
     page.on("request", (request) => {
-      const name = /\/(day|night)[^/]*\.png/.exec(request.url())?.[1];
+      const name = /\/((?:work-)?(?:day|night))[^/]*\.png/.exec(request.url())?.[1];
       if (name && request.resourceType() === "image") sheets.push(name);
     });
     await page.addInitScript((t) => localStorage.setItem("brief-board.theme", t), theme);
     await open(page, { "wicket-1": "builder-a" });
+    await expect.poll(() => movingAtWork(page)).toEqual([1]);
     await page.waitForLoadState("networkidle");
-    expect(sheets).toEqual([theme === "light" ? "day" : "night"]);
+    expect(sheets).toEqual(theme === "light" ? ["day", "work-day"] : ["night", "work-night"]);
+    // The clock of the stub hides what `performance` has kept, but an observer still gets it.
+    const kept = (type: string, name: string) =>
+      page.evaluate(
+        ([type, name]) =>
+          new Promise<number>((found) => {
+            const look = (list: PerformanceObserverEntryList) => {
+              const entry = list.getEntries().find((one) => one.name.includes(name));
+              if (entry) found(entry.startTime);
+            };
+            new PerformanceObserver(look).observe({ type, buffered: true });
+          }),
+        [type, name] as const,
+      );
+    const [painted, asked] = [await kept("paint", "first-contentful-paint"), await kept("resource", "/work-")];
+    expect(asked).toBeGreaterThan(painted);
   });
+
+test("another theme gets its own second sheet, and nobody at work shows the old one meanwhile", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("brief-board.theme", "system"));
+  await open(page, { "wicket-1": "builder-a" }, () => page.emulateMedia({ colorScheme: "light" }));
+  const picture = () =>
+    page
+      .locator('[data-figure="builder-a"] > div > div')
+      .evaluate((strip) => /\/((?:work-)?(?:day|night))[^/]*\.png/.exec(getComputedStyle(strip).backgroundImage)?.[1]);
+  await expect.poll(picture).toBe("work-day");
+  const sheet = await hold(page, "**/work-night*.png");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await sheet.asked;
+  expect(await picture()).toBe("night");
+  sheet.send();
+  await expect.poll(picture).toBe("work-night");
+});

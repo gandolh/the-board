@@ -1,4 +1,6 @@
 // Written by scripts/bake-rooms.mjs. Change a grid and run `npm run bake:rooms`.
+import type { Repertoire } from "../../../vendor/sprites/sprites.js";
+
 export const SHEET = { w: 576, h: 799 } as const;
 
 export const FRAMES = {
@@ -321,3 +323,877 @@ export const FRAMES = {
   "busy/churchix": { x: 571, y: 512, w: 5, h: 1, ax: 5, ay: 8 },
   "busy/oriel": { x: 571, y: 514, w: 3, h: 1, ax: 3, ay: 14 },
 } as const;
+
+/** The second sheet has a row for each character at work: its poses in this order, each in a cell `wide` pixels across. */
+export const WORK_SHEET = { w: 480, h: 494 } as const;
+
+export const WORK_ROWS = {
+  "brief-builder": {
+    y: 0,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 measure1 measure2 nod1 nod2 work1 work2",
+  },
+  controller: {
+    y: 33,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 talk1 talk2 watch1 watch2 work1 work2",
+  },
+  "brief-auditor": {
+    y: 66,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 compare1 compare2 drum1 drum2 work1 work2 work3",
+  },
+  "owner-steps": {
+    y: 99,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 count1 count2 count3 roll1 roll2 roll3 work1 work2",
+  },
+  "screen-capturer": {
+    y: 132,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 focus1 focus2 lens1 lens2 work1 work2",
+  },
+  "design-director": {
+    y: 165,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 match1 match2 appraise1 appraise2 work1 work2",
+  },
+  "design-sketcher": {
+    y: 198,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 paint1 paint2 swatch1 swatch2 work1 work2 work3",
+  },
+  "design-judge": {
+    y: 231,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 weigh1 weigh2 turn1 turn2 work1 work2",
+  },
+  "design-critic": {
+    y: 264,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 photos1 photos2 note1 note2 work1 work2",
+  },
+  "comment-sicko": {
+    y: 297,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 blow1 blow2 sweep1 sweep2 work1 work2",
+  },
+  "impeccable-asset-producer": {
+    y: 330,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 mix1 mix2 cut1 cut2 cut3 work1 work2",
+  },
+  "impeccable-documenter": {
+    y: 363,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 tape1 tape2 blot1 blot2 work1 work2",
+  },
+  "impeccable-finish-reviewer": {
+    y: 396,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 inspect1 inspect2 straighten1 straighten2 work1 work2 work3",
+  },
+  "impeccable-manual-edit-applier": {
+    y: 429,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 dip1 dip2 dry1 dry2 work1 work2",
+  },
+  helper: {
+    y: 462,
+    wide: 32,
+    poses: "stand think1 think2 ask1 ask2 cheer1 cheer2 tap1 tap2 scratch1 scratch2 work1 work2",
+  },
+};
+
+/** What each of them does: its gesture, the scenes of its trade, and the three that everybody has. */
+export const REPERTOIRES = {
+  "brief-builder": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 380],
+        ["work2", 180],
+        ["work1", 320],
+        ["work2", 180],
+        ["stand", 800],
+      ],
+    },
+    {
+      name: "measure",
+      steps: [
+        ["measure1", 900],
+        ["measure2", 800],
+      ],
+    },
+    {
+      name: "nod",
+      steps: [
+        ["nod1", 700],
+        ["nod2", 250],
+        ["nod1", 250],
+        ["nod2", 250],
+        ["nod1", 400],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  controller: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 420],
+        ["work2", 420],
+        ["work1", 420],
+        ["work2", 420],
+        ["work1", 420],
+        ["stand", 900],
+      ],
+    },
+    {
+      name: "talk",
+      steps: [
+        ["talk1", 420],
+        ["talk2", 380],
+        ["talk1", 420],
+        ["talk2", 380],
+      ],
+    },
+    {
+      name: "watch",
+      steps: [
+        ["watch1", 1100],
+        ["watch2", 600],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  "brief-auditor": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 300],
+        ["work2", 240],
+        ["work1", 300],
+        ["stand", 1000],
+        ["work3", 520],
+      ],
+    },
+    {
+      name: "compare",
+      steps: [
+        ["compare1", 700],
+        ["compare2", 800],
+      ],
+    },
+    {
+      name: "drum",
+      steps: [
+        ["drum1", 180],
+        ["drum2", 180],
+        ["drum1", 180],
+        ["drum2", 180],
+        ["drum1", 180],
+        ["drum2", 600],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  "owner-steps": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 950],
+        ["work2", 950],
+        ["stand", 900],
+      ],
+    },
+    {
+      name: "count",
+      steps: [
+        ["count1", 550],
+        ["count2", 550],
+        ["count3", 700],
+      ],
+    },
+    {
+      name: "roll",
+      steps: [
+        ["roll1", 450],
+        ["roll2", 450],
+        ["roll3", 700],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  "screen-capturer": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 1000],
+        ["work2", 130],
+        ["work1", 500],
+        ["stand", 2900],
+      ],
+    },
+    {
+      name: "focus",
+      steps: [
+        ["focus1", 900],
+        ["focus2", 600],
+      ],
+    },
+    {
+      name: "lens",
+      steps: [
+        ["lens1", 350],
+        ["lens2", 350],
+        ["lens1", 350],
+        ["lens2", 350],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  "design-director": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 1000],
+        ["stand", 1200],
+        ["work2", 450],
+      ],
+    },
+    {
+      name: "match",
+      steps: [
+        ["match1", 900],
+        ["match2", 800],
+      ],
+    },
+    {
+      name: "appraise",
+      steps: [
+        ["appraise1", 1000],
+        ["appraise2", 700],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  "design-sketcher": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 280],
+        ["work2", 260],
+        ["work1", 280],
+        ["stand", 1000],
+        ["work3", 800],
+      ],
+    },
+    {
+      name: "paint",
+      steps: [
+        ["paint1", 420],
+        ["paint2", 380],
+        ["paint1", 420],
+        ["paint2", 380],
+      ],
+    },
+    {
+      name: "swatch",
+      steps: [
+        ["swatch1", 1000],
+        ["swatch2", 700],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  "design-judge": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 1100],
+        ["stand", 1100],
+        ["work2", 700],
+      ],
+    },
+    {
+      name: "weigh",
+      steps: [
+        ["weigh1", 850],
+        ["weigh2", 850],
+      ],
+    },
+    {
+      name: "turn",
+      steps: [
+        ["turn1", 600],
+        ["turn2", 900],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  "design-critic": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 900],
+        ["work2", 800],
+        ["stand", 1000],
+      ],
+    },
+    {
+      name: "photos",
+      steps: [
+        ["photos1", 900],
+        ["photos2", 800],
+      ],
+    },
+    {
+      name: "note",
+      steps: [
+        ["note1", 240],
+        ["note2", 240],
+        ["note1", 240],
+        ["note2", 240],
+        ["note1", 500],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  "comment-sicko": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 190],
+        ["work2", 190],
+        ["work1", 190],
+        ["work2", 190],
+        ["work1", 190],
+        ["work2", 190],
+        ["stand", 1100],
+      ],
+    },
+    {
+      name: "blow",
+      steps: [
+        ["blow1", 500],
+        ["blow2", 500],
+        ["blow1", 400],
+        ["blow2", 400],
+      ],
+    },
+    {
+      name: "sweep",
+      steps: [
+        ["sweep1", 320],
+        ["sweep2", 320],
+        ["sweep1", 320],
+        ["sweep2", 320],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  "impeccable-asset-producer": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 340],
+        ["work2", 340],
+        ["work1", 340],
+        ["work2", 340],
+        ["stand", 1000],
+      ],
+    },
+    {
+      name: "mix",
+      steps: [
+        ["mix1", 380],
+        ["mix2", 380],
+        ["mix1", 380],
+        ["mix2", 380],
+      ],
+    },
+    {
+      name: "cut",
+      steps: [
+        ["cut1", 350],
+        ["cut2", 350],
+        ["cut3", 900],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  "impeccable-documenter": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 850],
+        ["work2", 850],
+        ["stand", 1000],
+      ],
+    },
+    {
+      name: "tape",
+      steps: [
+        ["tape1", 1000],
+        ["tape2", 800],
+      ],
+    },
+    {
+      name: "blot",
+      steps: [
+        ["blot1", 350],
+        ["blot2", 350],
+        ["blot1", 350],
+        ["blot2", 350],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  "impeccable-finish-reviewer": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 220],
+        ["work2", 220],
+        ["work1", 220],
+        ["work2", 220],
+        ["stand", 1000],
+        ["work3", 850],
+      ],
+    },
+    {
+      name: "inspect",
+      steps: [
+        ["inspect1", 1000],
+        ["inspect2", 700],
+      ],
+    },
+    {
+      name: "straighten",
+      steps: [
+        ["straighten1", 500],
+        ["straighten2", 700],
+        ["straighten1", 500],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  "impeccable-manual-edit-applier": [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 1000],
+        ["work2", 500],
+        ["stand", 1100],
+      ],
+    },
+    {
+      name: "dip",
+      steps: [
+        ["dip1", 600],
+        ["dip2", 700],
+      ],
+    },
+    {
+      name: "dry",
+      steps: [
+        ["dry1", 700],
+        ["dry2", 900],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+  helper: [
+    {
+      name: "gesture",
+      steps: [
+        ["work1", 2200],
+        ["work2", 1700],
+        ["work1", 1300],
+        ["stand", 900],
+      ],
+    },
+    {
+      name: "tap",
+      steps: [
+        ["tap1", 200],
+        ["tap2", 300],
+        ["tap1", 200],
+        ["tap2", 500],
+        ["tap1", 200],
+      ],
+    },
+    {
+      name: "scratch",
+      steps: [
+        ["scratch1", 220],
+        ["scratch2", 220],
+        ["scratch1", 220],
+        ["scratch2", 220],
+        ["scratch1", 500],
+      ],
+    },
+    {
+      name: "think",
+      steps: [
+        ["think1", 900],
+        ["think2", 900],
+      ],
+    },
+    {
+      name: "ask",
+      steps: [
+        ["ask1", 1000],
+        ["ask2", 250],
+        ["ask1", 250],
+        ["ask2", 250],
+      ],
+    },
+    {
+      name: "cheer",
+      steps: [
+        ["cheer1", 260],
+        ["cheer2", 180],
+        ["cheer1", 260],
+        ["cheer2", 180],
+      ],
+    },
+  ],
+} satisfies Record<string, Repertoire>;

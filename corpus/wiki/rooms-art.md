@@ -1,6 +1,6 @@
 ---
-summary: How the art of the Rooms page is made, as drawn on 2026-12-26 (briefs 39, 41, 43 and 44). Which grids are the vendored `sprites` library's (the people, the palette, the checks, since 2026-12-29) and which the board's (the rooms, the objects). The text grids and `npm run bake:rooms`, the sizes of a tile, a room, a figure and an object, which things are baked together, the lounge's seats and desks, the two sheets, the full palette of 32 colours, a look over a body, the 15 frames everybody has and the two or three more for work, what tells two characters apart, what the bake refuses, the weight, and how to add a project's object (where its width comes from, two that must not be mixed up, paper at night, the plant, the second look that moves) and a gesture (whose bodies, what may go behind an object, what was drawn again). Read before drawing a gesture, an object or a character. What the page is and how it moves is rooms.md.
-updated: 2026-12-29
+summary: How the art of the Rooms page is made, as drawn on 2026-12-26 (briefs 39, 41, 43 and 44), with the scenes of the people at work on a second pair of sheets (brief 59). Which grids are the vendored `sprites` library's (the people, the palette, the checks, since 2026-12-29) and which the board's (the rooms, the objects). The text grids and `npm run bake:rooms`, the sizes of a tile, a room, a figure and an object, which things are baked together, the lounge's seats and desks, the two pairs of sheets, the full palette of 32 colours, a look over a body, the 15 frames everybody has and the two or three more for work, what tells two characters apart, what the bake refuses, the weight, and how to add a project's object (where its width comes from, two that must not be mixed up, paper at night, the plant, the second look that moves) and a gesture or a scene (whose bodies, what may go behind an object, what was drawn again). Read before drawing a gesture, an object or a character. What the page is and how it moves is rooms.md.
+updated: 2026-12-30
 ---
 
 # The art of the Rooms page
@@ -18,7 +18,8 @@ The source is text grids, one character per art pixel. Since 2026-12-29 they com
   with their windows and doors, the furniture, the objects, and where everything stands. `allFrames` in `compose.ts` lists
   the people and the rooms for one sheet.
 
-`npm run bake:rooms` writes `day.png`, `night.png` and `frames.ts` from both; commit all three, with the copy if it is new.
+`npm run bake:rooms` writes `day.png`, `night.png`, `work-day.png`, `work-night.png` and `frames.ts` from both; commit all
+five, with the copy if it is new.
 A test compares the sheets with the grids pixel by pixel, so it fails when somebody changes a grid, or vendors one, and
 doesn't bake. The page's script holds no grid: only the art, its tests and the scripts import the copy, and the page takes
 nothing but its types.
@@ -39,6 +40,12 @@ nothing but its types.
   seat can be reached from the door over free tiles, and that no desk hides another figure above the shoes.
 - **No light on the right wall at night.** The palette has a lamplit colour for the left wall alone, and by day it would
   show on the right one. The lamp beside the sofa lights only the floor.
+- **Who is on the sheets** is `LOOKS` in `looks.ts`: everybody with a desk in the lounge, and the helper. The library may draw
+  more people than the board knows. A desk for one of them is all it takes, and the next bake draws it.
+- **The second pair, `work-day.png` and `work-night.png`,** holds what somebody at work plays: a row for each character with
+  `stand`, the scenes and the gesture. The first pair doesn't change with a scene. Each picture of a row has as much room as the
+  row's widest one: the figure's frame can't change its width with the picture, and the library's researcher draws on a
+  whiteboard 44 pixels wide. The page reads their places from `WORK_FRAMES` and their times from `REPERTOIRES`.
 - **Two sheets with the same pixels.** Only the colours differ. A colour can look like the floor by day and like
   lamplight at night (`o`, `O`, `e`), so the lamp's light needs no picture of its own.
 - **The palette is full**: 32 of 32 colours. The cast has four skins and nine kinds of hair from the skin, wood, steel,
@@ -53,13 +60,15 @@ nothing but its types.
   sleeps or works with something else.
 - **Told apart at the opening zoom**, three pixels to an art pixel, by the outline of head and thing before the colours.
   What failed there: a visor over a full head of hair is a cap, a bun on top of the head is a hat, a pencil that sticks
-  out on both sides is a pair of horns, and a white baton two pixels thick is a sword. What failed at work is under "How to add a gesture".
+  out on both sides is a pair of horns, and a white baton two pixels thick is a sword. What failed at work is under "How to add a gesture or a scene".
 - **What the bake refuses**: more than 32 colours, a strong red, amber or green outside a lamp, a window or a screen, an
   unknown colour, a pixel that stands alone and isn't marked, and a character's frame on another floor row or of
   another height. A step may be one pixel lower, and a pose marked `low` sits.
-- **Weight.** Each sheet is 39.4 KB with 29 objects and 14 gestures. A theme loads one, so with the page's own chunk
-  (31.3 KB gzipped) 71 KB travel; the page may load 80. An object is about 0.4 KB and a picture of a gesture 0.1. A test
-  stops at 45 KB a sheet, which is room for some 14 more objects.
+- **Weight.** Each first sheet is 39.4 KB with 29 objects and 14 gestures, and may be 45. A theme loads one, so with the page's
+  own chunk (33.7 KB gzipped) 73.1 KB travel first; the page may load 80. Each second sheet is 18.2 KB, may be 30, and comes
+  after the first paint. An object is about 0.4 KB and a picture of a gesture 0.1. With all 18 characters of the library, tried
+  in a copy, the first sheet is 43.7 KB, the second 23.2 and the first load 77.7, so there is room for some three more objects
+  then. A test holds all three limits, the first load's on a build of its own.
 - **On the page** an art pixel is a whole number of device pixels, and things stand on whole art pixels. The sample,
   [design/rooms/](../../design/rooms/README.md), shows how to do both, the walk and the hammering.
 
@@ -99,17 +108,18 @@ A project whose name isn't in the table shows the crate, and nothing fails. To g
   outline, because a picture on top can't take the outline away. It isn't there at all under reduced motion, while motion
   is paused and while the tab is hidden, so the grid alone has to look finished.
 
-## How to add a gesture
+## How to add a gesture or a scene
 
-A character in `CAST` without one fails a test. To give it one:
+A character on the sheets without a gesture or with fewer than two scenes fails a test. To give it one:
 
 1. **Draw it in the library**, on a body from its `working.ts`: one trunk, with arms laid over it that hold, reach, lift, rub
    or look through something. The hands that hold a thing are drawn with the thing, in the character's own file. Vendor the
    new version.
 2. **Name the pictures** `work1`, `work2` and `work3`. By those names the tests find them and hold them against every object
-   and every plant, at all four places. `work1` stays when nothing moves.
-3. **Give them their times** in `WORK` in [poses.ts](../../web/src/rooms/poses.ts), with one rest on `stand`. Bake, and look at
-   the sheet at three pixels to an art pixel, by day and at night, before anything larger.
+   and every plant, at all four places. The pictures of a scene are not held against them yet.
+3. **Give them their times** in the library too, in the look's `scenes`: `gesture`, with one rest on `stand`, and the scenes of its
+   trade under names of their own. The first picture of the first scene stays when nothing moves. Bake, and look at the sheet
+   at three pixels to an art pixel, by day and at night, before anything larger. The page needs no other change.
 
 - **What may go behind an object** is a hand or a tool more than 8 pixels from the middle. The head and all that is nearer
   must be seen whole. The armchair with the gramophone leaves the least room: at the left place it takes column 23 of the

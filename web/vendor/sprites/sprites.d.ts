@@ -1,4 +1,4 @@
-// sprites 1.0.0, built from the libraries repository (packages/sprites/).
+// sprites 1.2.0, built from the libraries repository (packages/sprites/).
 // MIT licensed; see LICENSE beside this file. Do not edit a vendored copy: vendor a newer build over it.
 /** One string per row and one character per art pixel: a palette key, or "." where nothing is drawn. */
 type Grid = readonly string[];
@@ -27,8 +27,8 @@ interface Placement {
     grid: Grid;
     at: Point;
 }
-/** To the lower right, to the upper right, or bent over asleep. */
-type Facing = "toward" | "away" | "down";
+/** To the lower right, to the upper right, bent over asleep, or to the lower right with a look up. */
+type Facing = "toward" | "away" | "down" | "up";
 /** The body shared by every character. Some letters are slots that a look fills with its own colours. */
 interface Pose {
     name: string;
@@ -58,18 +58,41 @@ interface Look {
      * a waist like the trim.
      */
     slots: Readonly<Record<string, string>>;
-    head: Readonly<Record<Facing, Grid>>;
-    /** A hat or hair, and what goes round the neck. Without a `down`, the sleeping head wears the one of `toward`. */
-    hat: Readonly<Record<"toward" | "away", Placement> & Partial<Record<"down", Placement>>>;
+    /** Without an `up`, the head that looks up is the one of `toward`. */
+    head: Readonly<Record<Exclude<Facing, "up">, Grid> & Partial<Record<"up", Grid>>>;
+    /** A hat or hair, and what goes round the neck. Without a `down` or an `up`, the head wears the one of `toward`. */
+    hat: Readonly<Record<"toward" | "away", Placement> & Partial<Record<"down" | "up", Placement>>>;
     /** Hangs over the legs while the character stands: a robe, an apron. */
     skirt?: Placement;
     /** The thing in the hand, from the hand's left pixel. Seen from behind, it is turned round. */
     carries?: Placement;
-    /** What it does at work, after the poses that everybody has. */
+    /** The pictures of its gesture at work, after the poses that everybody has. */
     work?: readonly Pose[];
-    /** The drawings of the thing at work, by the `item` that a pose names. */
+    /** Its gesture and the scenes of its trade. `repertoireOf` adds the three that everybody has. */
+    scenes?: Repertoire;
+    /** The pictures of the scenes of its trade. */
+    scenePoses?: readonly Pose[];
+    /** The drawings of the thing at work and in a scene, by the `item` that a pose names. */
     hand?: Readonly<Record<string, Grid>>;
 }
+/** A picture, by the name of its pose, and how many milliseconds it stays. */
+type Step = readonly [pose: string, ms: number];
+/**
+ * A few pictures that show one thing being done. The first one shows it alone, because that one stays when nothing
+ * moves. Its frames are `<look>/<pose>`: `sceneFrames` gives them, and `characterFrames` those of a gesture.
+ */
+interface Scene {
+    name: string;
+    steps: readonly Step[];
+}
+/** One character's scenes. The names are `gesture`, those of its trade, then `think`, `ask` and `cheer`. */
+type Repertoire = readonly Scene[];
+/**
+ * What somebody may be doing, for every screen that shows it. A screen maps what it knows to these, and leaves out what
+ * it can't know: nobody is shown asking or done on a guess. `think`, `ask` and `cheer` are the scenes for `think`, `ask`
+ * and `done`, the others of a repertoire are for `work`, and the pose `asleep` is for `sleep`.
+ */
+type Activity = "idle" | "think" | "work" | "ask" | "wait" | "done" | "fail" | "sleep";
 
 /** The pixel of a 32x32 frame that stands on the floor point. In a frame turned to the left it is 15,29. */
 declare const STANDS_AT: Point;
@@ -84,6 +107,9 @@ declare const CAPTURER: Look;
 
 /** Every character, in an order that a consumer's sheet may follow. The helper stands for an agent of any other type. */
 declare const CAST: readonly Look[];
+
+/** The look for an agent's type: its own where the cast has it, the researcher for `Explore`, the helper for the rest. */
+declare function characterOf(type: string): Look;
 
 /** What is wrong with a palette, a line for each: a 33rd colour, a value that isn't hex, a strong colour that isn't lit. */
 declare function checkPalette(palette: Palette): string[];
@@ -122,5 +148,15 @@ declare function posesOf(shared: readonly Pose[], { work }: Pick<Look, "work">):
  */
 declare const PALETTE: Palette;
 
-export { BUILDER, CAPTURER, CAST, PALETTE, POSES, STANDS_AT, characterFrames, checkCharacter, checkFrame, checkPalette, posesOf, stack };
-export type { Facing, Frame, Grid, Look, Palette, Placement, Point, Pose };
+/** Everything a character has to play: its gesture, the scenes of its trade, then `think`, `ask` and `cheer`. */
+declare function repertoireOf({ scenes }: Pick<Look, "scenes">): Repertoire;
+/**
+ * The pictures of a character's scenes, those that everybody has first. The gesture's are not among them: they are at the
+ * end of `characterFrames`. A picture may be wider than 32, to the right. The floor point is where it is in the others.
+ */
+declare function sceneFrames(look: Look, anchor: Point, options?: {
+    empty?: boolean;
+}): Frame[];
+
+export { BUILDER, CAPTURER, CAST, PALETTE, POSES, STANDS_AT, characterFrames, characterOf, checkCharacter, checkFrame, checkPalette, posesOf, repertoireOf, sceneFrames, stack };
+export type { Activity, Facing, Frame, Grid, Look, Palette, Placement, Point, Pose, Repertoire, Scene, Step };

@@ -1,21 +1,27 @@
 import { memo, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import workDay from "../assets/rooms/work-day.png";
+import workNight from "../assets/rooms/work-night.png";
 import { Body, nameAbove, shiftTo, Strip } from "./Body";
 import { FRAMES } from "./art/frames";
 import type { Point } from "./art/types";
+import { createCheers } from "./cheers";
 import type { Figure, Place } from "./figures";
 import { busyIn, type Thing } from "./furnish";
 import { onMap, PICTURE, type Village } from "./layout";
 import { liftsOf, widthOf } from "./names";
-import { ASLEEP, SEATED, workOf, type Cycle } from "./poses";
+import { CHEER_MS, lengthOf, phaseOf, playOf } from "./poses";
 import { LABEL_END } from "./RoomLabel";
 import { Sprite } from "./RoomPicture";
 import { createStage, type Actor, type Answer } from "./stage";
+import { useLateSheet } from "./useLateSheet";
 import { useHidden } from "./useScreen";
 import { Walker } from "./Walker";
 import { isTurned, layerIn, standing, type Ground } from "./ways";
 
 /** From which zoom on, in CSS pixels to an art pixel, the names of two who sit side by side fit next to each other. */
 const NAMES_FIT = 4.5;
+
+const WORK_SHEETS = { day: workDay, night: workNight };
 
 /** Everybody on the map. They live as long as one map of rooms does: another map places them anew. */
 export function Figures({
@@ -34,9 +40,16 @@ export function Figures({
   scale: number;
 }) {
   const [stage] = useState(() => createStage(ground));
+  const [cheers] = useState(() => createCheers(stage, CHEER_MS));
   const hidden = useHidden();
-  useLayoutEffect(() => stage.show(answer, { still, hidden }), [stage, answer, still, hidden]);
+  const scenes = useLateSheet(WORK_SHEETS);
+  const isFar = far || scenes === null;
+  useLayoutEffect(() => {
+    cheers.show(answer, { still, hidden, far: isFar });
+    return cheers.stop;
+  }, [cheers, answer, still, hidden, isFar]);
   const actors = useSyncExternalStore(stage.subscribe, stage.actors);
+  const glad = useSyncExternalStore(cheers.subscribe, cheers.glad);
   const isMoving = !still && !hidden;
   const shown = actors.filter(({ figure, walk }) => walk || figure.place.at !== "door");
   const hasName = ({ figure, walk }: Actor) => (figure.place.at === "desk" && !walk ? scale >= NAMES_FIT : !far);
@@ -71,7 +84,10 @@ export function Figures({
         ) : (
           <Resting
             key={key}
-            {...{ village, ground, figure, isMoving }}
+            {...{ village, ground, figure, scenes }}
+            // On the furthest zoom a scene is a flicker of a few pixels.
+            isMoving={isMoving && !(far && figure.place.at === "work")}
+            isCheering={glad.has(figure.id)}
             isNamed={lifts.has(key)}
             lift={lifts.get(key) ?? 0}
           />
@@ -104,14 +120,6 @@ function labelEnd(village: Village, place: Place): number {
   return onMap(village, [c, r])[1] - (room ? PICTURE.ay : FRAMES["lounge/shell"].ay) + LABEL_END;
 }
 
-function restOf({ asleep, place, character }: Figure): Cycle {
-  if (asleep) return ASLEEP;
-  return place.at === "desk" ? SEATED : workOf(character);
-}
-
-/** The same name always starts at the same point of its loop, and two names seldom at the same one. */
-const phaseOf = (id: string) => [...id].reduce((sum, letter) => (sum * 31 + (letter.codePointAt(0) ?? 0)) % 20_011, 7);
-
 const Resting = memo(function Resting({
   village,
   ground,
@@ -119,6 +127,8 @@ const Resting = memo(function Resting({
   isNamed,
   lift,
   isMoving,
+  isCheering,
+  scenes,
 }: {
   village: Village;
   ground: Ground;
@@ -126,32 +136,34 @@ const Resting = memo(function Resting({
   isNamed: boolean;
   lift: number;
   isMoving: boolean;
+  isCheering: boolean;
+  /** The address of the second sheet, once it is there. */
+  scenes: string | null;
 }) {
   const { from: at, z } = standing(ground, figure.place);
   const strip = useRef<HTMLDivElement>(null);
   const { id, character } = figure;
-  const cycle = restOf(figure);
+  const { sheet, wide, cycle, still, once } = playOf(figure, { hasScenes: scenes !== null, isCheering });
 
   useLayoutEffect(() => {
     if (!isMoving || cycle.length < 2 || !strip.current) return;
-    const duration = cycle.reduce((sum, [, ms]) => sum + ms, 0);
+    const duration = lengthOf(cycle);
     let at = 0;
     const frames = cycle.map(([pose, ms]) => {
-      const frame = { transform: shiftTo(character, pose), offset: at / duration, easing: "step-end" };
+      const frame = { transform: shiftTo(character, pose, sheet), offset: at / duration, easing: "step-end" };
       at += ms;
       return frame;
     });
-    const loop = strip.current.animate([...frames, { ...frames[0], offset: 1 }], {
+    const loop = strip.current.animate([...frames, { ...frames.at(once ? -1 : 0), offset: 1 }], {
       duration,
-      delay: -phaseOf(id),
-      iterations: Infinity,
+      ...(once ? { fill: "forwards" } : { delay: -phaseOf(id), iterations: Infinity }),
     });
     return () => loop.cancel();
-  }, [id, character, cycle, isMoving]);
+  }, [id, character, cycle, sheet, once, isMoving]);
 
   return (
-    <Body at={onMap(village, at.at)} turned={isTurned(figure.place)} {...{ figure, z, isNamed, lift }}>
-      <Strip ref={strip} character={character} pose={cycle[0]?.[0] ?? "stand"} />
+    <Body at={onMap(village, at.at)} turned={isTurned(figure.place)} {...{ figure, z, isNamed, lift, wide }}>
+      <Strip ref={strip} character={character} pose={still} scenes={sheet === "work" ? scenes : null} />
     </Body>
   );
 });

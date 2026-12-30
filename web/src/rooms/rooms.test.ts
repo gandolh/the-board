@@ -75,6 +75,20 @@ describe("what a room says", () => {
     ]);
   });
 
+  it("says right after the author that the run asked a question, for as long as one is open", () => {
+    const asks = (openQuestions: number, of: Partial<Run> = {}) =>
+      labels([ticket("p-1", { run: run(of), openQuestions })]);
+    expect(asks(0)).toEqual(["builder-a · running 2h · heard 3m ago"]);
+    expect(asks(1)).toEqual(["builder-a · asked a question · running 2h · heard 3m ago"]);
+    expect(asks(2, { author: "controller" })).toEqual(["controller · asked a question · running 2h · heard 3m ago"]);
+    expect(asks(1, { stale: true, lastHeardAt: "2026-12-01T10:20:00.000Z" })).toEqual([
+      "builder-a · asked a question · stale run, heard 1h ago · ran ≥ 20m",
+    ]);
+    expect(labels([ticket("p-1", { run: ended("2026-12-01T11:00:00.000Z"), openQuestions: 1 })])).toEqual([
+      "Last: p-1, moved to Done, 1h ago",
+    ]);
+  });
+
   it("names the ticket of the run that ended last, how it ended and how long ago", () => {
     expect(
       labels([
@@ -158,6 +172,12 @@ describe("what a room says of a visit", () => {
     expect(says([done], visit("p-1", "brief-auditor", "11:50"))).toEqual([["p", ["brief-auditor · visiting for 10m"]]]);
     expect(says([done], visit("p-1", "brief-auditor", "09:00", { stale: true }))).toEqual([
       ["p", ["Last: p-1, moved to Done, 1h ago"]],
+    ]);
+  });
+
+  it("has asked nothing, also on a ticket with an open question", () => {
+    expect(says([ticket("p-1", { openQuestions: 1 })], visit("p-1", "brief-auditor", "11:50"))).toEqual([
+      ["p", ["brief-auditor · visiting for 10m"]],
     ]);
   });
 

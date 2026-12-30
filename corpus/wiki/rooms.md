@@ -1,6 +1,6 @@
 ---
-summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); the page is built with its map, its list, the lounge, the walks, the way in, the visits, a gesture for each of the 14 agents and an object for each of 29 projects (briefs 39 to 44, 2026-12-26), and waits for its deploy - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, how the page is built (where the rooms and the streets are, the zoom's steps, the labels, what the library does), and who stands where, how a walk finds its way, its layers, how a visit is drawn, what a gesture is, how the names keep clear of each other, and what it costs. Read before changing anything about the page. How the art is made is rooms-art.md, and the research behind it all is research-agent-rooms.md.
-updated: 2026-12-29
+summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); the page is built with its map, its list, the lounge, the walks, the way in, the visits, a gesture for each of the 14 agents and an object for each of 29 projects (briefs 39 to 44, 2026-12-26), and a loop of small scenes at work, a raised hand and a cheer (brief 59, 2026-12-30), and waits for its deploy - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, how the page is built (where the rooms and the streets are, the zoom's steps, the labels, what the library does), and who stands where, how a walk finds its way, its layers, how a visit is drawn, what a repertoire is and which two of its scenes are facts, the second sheet that comes after the first paint, how the names keep clear of each other, and what it costs. Read before changing anything about the page. How the art is made is rooms-art.md, and the research behind it all is research-agent-rooms.md.
+updated: 2026-12-30
 ---
 
 # The Rooms page
@@ -28,7 +28,7 @@ has any other name is drawn as a plain helper, and so is a visitor whose type th
 
 - **Only labels claim facts.** A label says what the board knows: the author, the ticket, how long, when it was last
   heard from. What a character does with its hands is for show, because the board doesn't know whether an agent is
-  reading or testing.
+  reading or testing. Two things it does are facts: a raised hand and a cheer (below, "At work").
 - **One figure per open run or visit.** An agent with neither is drawn once, at its desk in the lounge. An agent with three
   open runs is drawn three times, in the rooms of those projects.
 - **Walking follows a change the page saw.** On the first load, after the tab was hidden, under reduced motion and
@@ -60,8 +60,8 @@ All 2026-12-22, by the owner in the grill, unless a line says otherwise.
   always night, a dark block in the light theme.
 - **Each agent also has small scenes of its own trade, with a thing of its own** (owner, 2026-12-29: "each of them
   should have the stereotypical gestures for their role"). The thing is drawn inside the character's own picture, so
-  the object stays the project's. Thinking is for show; asking and a cheer are facts the board knows. Not built:
-  briefs 58, 59 and 61, with the pictures in the `sprites` library
+  the object stays the project's. Thinking is for show; asking and a cheer are facts the board knows. Built by
+  [59](../briefs/done/59-a-figure-at-work-plays-its-trade.md) with the pictures of the `sprites` library
   ([research-rooms-trades-and-ways.md](research-rooms-trades-and-ways.md)). Rejected: a thing as large as an object,
   because four objects are boards themselves.
 - **The whole map goes live with a small cast.** The builder and the main session move first; reporting, gestures and
@@ -121,11 +121,7 @@ and `Figures.tsx`, `Walker.tsx` and `Body.tsx` draw them.
   lane, whose tickets are all Done and past their 14 days, gives that project a room. A stale visit has no figure.
 - **Places.** `WORK_PLACES` in `places.ts` are the four around a room's object. A figure keeps its place while its run is
   open. The fifth run's figure walks to the door and is not drawn there; the room's label counts it, "+1".
-- **A gesture** is what an agent does at the object: two or three pictures and their times, `WORK` in `poses.ts`. It moves
-  for less than two seconds and then rests standing, so a full room isn't busy; the controller's, from before the rule, takes
-  2.1. Under reduced motion and while paused everybody holds the first picture, so that one has to show the job alone. The
-  camera's flash is one picture of 130 ms in a loop of 4.5 s, in the lamp's colour, and a test holds all three. Nothing in a
-  gesture is a result: the judge's card is blank.
+- **What it does there** is under "At work" below.
 - **What the lounge says.** On the map one sign: the two agents heard from last ("Last: atrium-50, 2d ago", or "Left atrium-50
   without a word, 3h ago", counted from when it came), then "+3 · 9 agents never reported." The list has a line for each of
   the 14, from its last run or its last visit, whichever is later. The last run is the newest that the board's answer holds, and the answer
@@ -149,11 +145,39 @@ and `Figures.tsx`, `Walker.tsx` and `Body.tsx` draw them.
 - **An empty box can't be animated for free.** Chromium runs an animation on an element that draws nothing on the page's own
   thread, every frame. So the box of a name tag is there only while the name is.
 - **The walk's own animation is its only clock.** A figure whose run ends on the way turns round where it is seen.
-- **Placed, not walked:** the first answer, whatever changed while the tab was hidden, under reduced motion and while
+- **Placed, not walked, and nobody cheers:** the first answer, whatever changed while the tab was hidden, under reduced motion and while
   paused. Paused, a zoom doesn't glide either. The pause is kept under `brief-board.rooms-motion`.
 - **What it costs**, with 29 rooms and ten figures walking at once, in headless Chromium at 390x844 with the CPU slowed four
   times: 60 frames a second, 53 while the map is dragged too. The slowest frame, 179 ms, is the one in
-  which all ten get up. Not measured on a phone.
+  which all ten get up. With ten at work, on another machine on 2026-12-30: 62 at every zoom, as before they had scenes. Not
+  measured on a phone.
+
+## At work
+
+`poses.ts` says what a figure plays (`playOf`), `cheers.ts` who cheers, and `useLateSheet.ts` brings the pictures.
+
+- **A repertoire** is all that a character can play: its gesture, the scenes of its trade, and `think`, `ask` and `cheer`, which
+  everybody has. A scene is a name and a few pictures with their times. The library has them, and the bake writes them into
+  `REPERTOIRES` in `frames.ts`, because the page doesn't load the library.
+- **The loop** (`loopOf`) is put together once for each character: think, then each scene of its trade with the gesture after
+  it, and a rest on `stand` after every one. The rests are as long as it takes to fill 22 seconds, a second at least. It is
+  still one animation that the browser plays without the page. A character without a scene of its trade has its gesture alone.
+- **No scene moves for more than two seconds.** A picture that is held for a second counts as a rest. The loop ends a scene that
+  is longer: only the controller's gesture is, 2.1 seconds, and it loses its last swing.
+- **Two of a kind aren't in step:** a figure begins at a point of its loop that its id gives (`phaseOf`), and two ids that follow
+  each other are seconds apart.
+- **Asking is a fact.** While the ticket of a run has an open question (`openQuestions`), its figure holds a hand up and waves it
+  now and then. The label and the list say "asked a question" after the author. The board doesn't say on the ticket who asked, so
+  it is the run's author by the brief's rule. A visit asks nothing. Asleep wins over asking, and asking over the loop.
+- **A cheer is a fact too.** When the page sees a run end by a move, its figure cheers for 0.9 seconds where it stands. The stage
+  gets that answer only then, so everybody else's walk of the same answer waits too. Nobody cheers on the way, at the door,
+  or for a run that was released or taken by a sync.
+- **Still pictures.** Under reduced motion, while paused and on the furthest zoom, a figure at work holds the first picture of
+  the first scene of its trade, so that one has to show the job alone. One that asks holds the raised hand.
+- **The second sheet** of the theme is asked for after the first paint. Until its picture can be drawn, whoever works stands,
+  and after a change of the theme too. It has `stand` and the gesture as well, so that one strip plays the whole loop.
+- **Nothing in a scene is a result:** the judge's card is blank. The camera's flash is one picture of 130 ms, in the lamp's
+  colour, and never comes twice within four seconds.
 
 ## What it changes elsewhere
 

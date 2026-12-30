@@ -91,3 +91,40 @@ All settled. None of them is open.
 - [ ] The page's first load is under 80 KB gzipped and a second sheet under 30 KB.
 - [ ] Ten figures at work keep the frame rate that brief 41 measured, within five frames a second.
 - [ ] `npm run check` exits 0, the e2e specs pass and `bash corpus/lint.sh` passes.
+
+## Outcome (2026-12-30)
+
+Built in the commit whose subject ends in "(brief 59)", with `sprites` 1.2.0. A figure at work goes through the scenes of its
+trade in one loop of 22 seconds, holds a hand up while its ticket has an open question, and cheers once before it walks when its
+run ends by a move. How it works: [rooms.md](../../wiki/rooms.md), "At work"; the sheets:
+[rooms-art.md](../../wiki/rooms-art.md).
+
+- **Watched for real** on a scratch board with made-up projects, by day and by night, with a recorder on every picture. The
+  sketcher's visit played think, paint, gesture, swatch, gesture, and the helper think, tap, gesture, scratch, gesture, over
+  and over for a minute. A question asked with the CLI had the hand up and "asked a question" on the label and in the list 7.8 s later, and
+  both were gone 7 s after the answer. A move to Done and one to Ready for test each gave one cheer of 0.9 s and then the walk; a
+  release and a visit that ended gave none. Paused, no animation ran and the hand stayed up.
+- **The command in the acceptance needs a message too:** `brief-board comment <ticket> -m "..." --question "..."`.
+- **Frame rate**, 29 rooms and ten figures at work, 390x844, CPU slowed four times, headless Chromium, the commit before and this
+  one one after the other on the same machine, six times each: 60.8 to 62.5 before, 61.8 to 62.6 now, at the opening zoom, one
+  step out and the furthest. Other programs ran beside it, so the frames of ten who walk (39 to 59) and of a dragged map (42 to 62)
+  say little. The page's own work, counted without them, is the same: ten at work take 22 ms of 8 s before and 25 now, ten who
+  walk 0.57 s and 0.58.
+- **Weight:** the first sheets are the same to the byte, 39.4 KB. The second ones are 18.2 KB. The page's script is 33.7 KB
+  gzipped, 2.4 more, so 73.1 KB come first.
+- **Who is on the sheets.** The library has three characters more than the lounge has desks. The bake takes who has a desk, and
+  the helper (`looks.ts`), so brief 61 adds a desk and bakes. Tried in a copy with all 18: 77.7 KB come first, and the
+  researcher's wide pictures stand right on both sides.
+- **The second sheet has `stand` and the gesture too,** beside the scenes. With them one strip plays the whole loop; two strips
+  would be two animations for each figure.
+- **`WORK` is gone from `poses.ts`.** The library's `gesture` has the same times for all 15, compared before it went.
+- **A rest follows the thought as well,** because the rule says so of every scene. **A picture held for a second counts as a
+  rest,** so the helper's slow gesture is played whole. The controller's gesture moves for 2.1 seconds and loses its last swing.
+- **The first picture "of its first scene"** is the first one of its trade, not the thought that the loop begins with: a still
+  picture has to show the job.
+- **A cheer holds back the whole answer** for 0.9 s, so others who start or end in the same answer walk that much later. A figure
+  whose run had gone stale and then ended by a move wakes up and cheers.
+- **Files beyond the list:** `web/src/rooms/art/looks.ts`, `cheers.ts` and `useLateSheet.ts` are new; `places.test.ts` compares
+  the desks with `LOOKS`; one word in `web/DESIGN.md`.
+- **Not checked here:** the page on a phone, and with a real graphics card.
+- **To go live:** the web-only deploy, `brief-board deploy`, then open Rooms on the phone.

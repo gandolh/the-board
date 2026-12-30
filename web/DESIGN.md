@@ -81,7 +81,7 @@ columns are one status row that is the column header for every lane.
   and zoomed inside its own box. The page around it doesn't scroll sideways, and the list says all that the map says.
 - Status colour is for a status, never decoration. Ink is the primary.
 - Motion is the lane chevron's turn, and nothing else. One exception: inside the Rooms page's map a zoom glides to its
-  step, a drag runs on, and the characters walk, work, drink and turn a page. Only `transform` and `opacity` move, and
+  step, a drag runs on, and the characters walk, work, ask, cheer, drink and turn a page. Only `transform` and `opacity` move, and
   "Pause motion" stops all of it.
 - Under reduced motion nothing runs, in the map either: a zoom is there at once and a drag stops where it is let go.
 
