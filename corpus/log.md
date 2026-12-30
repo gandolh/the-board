@@ -988,7 +988,7 @@ in my-personal-skills, where its tasks 159 to 162 are. Nothing was built.
   to the sample of task 160.
 - [Brief 60](briefs/blocked/60-the-rooms-are-joined.md) waits for the owner's yes to its drawing: hallways, or wall
   to wall.
-- [Brief 61](briefs/todo/61-three-more-characters-in-the-lounge.md): desks for `brief-writer`, `code-finder` and a
+- [Brief 61](briefs/done/61-three-more-characters-in-the-lounge.md): desks for `brief-writer`, `code-finder` and a
   researcher.
 
 Open with the owner: how long a figure may wait in a room after its work has ended. No brief covers it yet.
@@ -1040,3 +1040,10 @@ does are facts: a raised hand while its ticket has an open question, which the l
 ends by a move. The scenes come from `sprites` 1.2.0, on a second pair of sheets that the page asks for after its first paint; the
 first pair is the same to the byte. [rooms.md](wiki/rooms.md), "At work", has the rules, [rooms-art.md](wiki/rooms-art.md) the
 sheets. [Brief 59](briefs/done/59-a-figure-at-work-plays-its-trade.md).
+
+## [2026-12-30] built, ready for the web-only deploy | Brief 61: three more characters in the lounge
+
+The lounge has 17 desks: `brief-writer`, `code-finder` and `researcher` sit beside the 14, and a visit under one of these
+names is drawn as that character instead of the helper. Nobody reports `researcher` yet, so its desk says "Never
+reported". The lounge's size, the sofa, the cat and the door are as they were.
+[Brief 61](briefs/done/61-three-more-characters-in-the-lounge.md).

@@ -6,7 +6,7 @@ How each image was made, so the next refresh is a re-run. Re-take an image when 
 |---|---|---|---|---|---|
 | board.webp | The board: the header, the Needs you queue, the column counts and the three lanes | see "Demo data" below, then sign in | 1360×850 @2x | made-up projects | 2026-12-27 |
 | ticket-detail.webp | Detail panel of a blocked ticket beside the board | same, then click the card `recipe-box-03: Offline mode` and scroll the page back to the top | 1360×850 @2x | made-up projects | 2026-12-27 |
-| rooms.webp | The Rooms page: the lounge, five projects with their objects and three agents on their way | see "Rooms" below | 1360×850 @2x | project names from the table of objects, made-up briefs and people | 2026-12-27 |
+| rooms.webp | The Rooms page: the lounge, five projects with their objects and three agents on their way | see "Rooms" below | 1360×850 @2x | project names from the table of objects, made-up briefs and people | 2026-12-30 |
 | board-phone.webp | The board on a phone: the Needs you queue and the bottom bar | same, on a phone | iPhone 14 (390×664 @3x) | made-up projects | 2026-12-27 |
 
 ## Demo data
@@ -41,7 +41,7 @@ A board of its own, set up the same way. Its five projects have names from the t
 `wicket`, with one to three made-up briefs each. `churchix-01` goes to `ready_for_test`, `wicket-01` to `done`, and `helga`
 has a run on `orangery-02`. Open Rooms, click "Show on map: the lounge", then start three tickets with the CLI: `builder-a`
 in `orangery`, `controller` in `trips`, `builder-b` in `lantern`. Within ten seconds they get up. Zoom out twice, a second
-apart, and take the page a second later.
+apart, and take the page three seconds later, when the three are out in the open.
 
 ## Capture method
 

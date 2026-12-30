@@ -1,5 +1,5 @@
 ---
-summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); the page is built with its map, its list, the lounge, the walks, the way in, the visits, a gesture for each of the 14 agents and an object for each of 29 projects (briefs 39 to 44, 2026-12-26), and a loop of small scenes at work, a raised hand and a cheer (brief 59, 2026-12-30), and waits for its deploy - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, how the page is built (where the rooms and the streets are, the zoom's steps, the labels, what the library does), and who stands where, how a walk finds its way, its layers, how a visit is drawn, what a repertoire is and which two of its scenes are facts, the second sheet that comes after the first paint, how the names keep clear of each other, and what it costs. Read before changing anything about the page. How the art is made is rooms-art.md, and the research behind it all is research-agent-rooms.md.
+summary: The Rooms page as agreed in the grill of 2026-12-22 (briefs 39 to 44); the page is built with its map, its list, the lounge, the walks, the way in, the visits, a gesture for each of the 17 characters with a desk and an object for each of 29 projects (briefs 39 to 44, 2026-12-26), and a loop of small scenes at work, a raised hand and a cheer (brief 59, 2026-12-30), and 17 desks in the lounge (brief 61, 2026-12-30), and waits for its deploy - a fun page of angled pixel-art rooms, one per project in the active sprint plus a lounge, where agents are characters that walk to the project they work in. What a room, the lounge, the cast and a visit are, the rules every brief follows (only labels claim facts, one figure per open run, a list beside the map, motion that pauses), the seven owner decisions with what was rejected and why, how the page is built (where the rooms and the streets are, the zoom's steps, the labels, what the library does), and who stands where, how a walk finds its way, its layers, how a visit is drawn, what a repertoire is and which two of its scenes are facts, the second sheet that comes after the first paint, how the names keep clear of each other, and what it costs. Read before changing anything about the page. How the art is made is rooms-art.md, and the research behind it all is research-agent-rooms.md.
 updated: 2026-12-30
 ---
 
@@ -21,7 +21,8 @@ A page of the board, "Rooms", that shows a small village of angled pixel-art roo
 a ticket in the active sprint has a room. Idle agents sit in the lounge. When an agent starts a brief, its character
 walks from the lounge to that project's room, works on the room's object, and walks back when the run ends.
 
-The cast is the skills library's 13 agents and the main session, which signs its runs `controller`. An agent whose run
+The cast is 16 agents and the main session, which signs its runs `controller`: the skills library's agents and
+`researcher`, the name for a research helper, which no skill reports yet. An agent whose run
 has any other name is drawn as a plain helper, and so is a visitor whose type the page doesn't know.
 
 ## Rules every brief follows
@@ -54,7 +55,7 @@ All 2026-12-22, by the owner in the grill, unless a line says otherwise.
   carries the agent's type but no ticket, so the page couldn't pick a room; showing only the builder and the main
   session, because the design team would never be seen working.
 - **An activity is the agent's job done on the project's own object** ("agent job, but specific to the project"). The
-  gesture and the object are separate drawings that combine, so 14 gestures and 29 objects cover every pair. A crate
+  gesture and the object are separate drawings that combine, so 17 gestures and 29 objects cover every pair. A crate
   stands in until a project's object is drawn. Rejected: one shared set of activities; activities per project only.
 - **Day and night follow the board's theme.** Rejected: the real clock, which can put a bright scene in a dark board;
   always night, a dark block in the light theme.
@@ -123,8 +124,8 @@ and `Figures.tsx`, `Walker.tsx` and `Body.tsx` draw them.
   open. The fifth run's figure walks to the door and is not drawn there; the room's label counts it, "+1".
 - **What it does there** is under "At work" below.
 - **What the lounge says.** On the map one sign: the two agents heard from last ("Last: atrium-50, 2d ago", or "Left atrium-50
-  without a word, 3h ago", counted from when it came), then "+3 · 9 agents never reported." The list has a line for each of
-  the 14, from its last run or its last visit, whichever is later. The last run is the newest that the board's answer holds, and the answer
+  without a word, 3h ago", counted from when it came), then "+3 · 12 agents never reported." The list has a line for each of
+  the 17 in the lounge, from its last run or its last visit, whichever is later. The last run is the newest that the board's answer holds, and the answer
   holds one run for each ticket: a run that somebody else took over later is not in it.
 - **A name tag** hangs over each figure with a run, above all walls, so somebody behind a wall can be followed. Those at a
   desk have theirs only from 4.5 CSS pixels to an art pixel, where two neighbours' names fit. The furthest zoom has none.

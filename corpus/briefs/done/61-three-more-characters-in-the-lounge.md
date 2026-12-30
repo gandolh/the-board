@@ -66,3 +66,23 @@ All settled. None of them is open.
 - [ ] The lounge shows 17 seated figures, and the list 17 lines.
 - [ ] The first sheets stay under 45 KB each and the page's first load under 80 KB gzipped.
 - [ ] `npm run check` exits 0, the e2e specs pass and `bash corpus/lint.sh` passes.
+
+## Outcome (2026-12-30)
+
+Built as `(brief 61)`, not deployed.
+
+- **The desks:** `brief-writer` at `lowerRight(3, 1)`, at the head of the builder's column, `code-finder` and `researcher`
+  at `lowerLeft(6, 2)` and `lowerLeft(8, 2)`, a row above the controller and the design director. The lounge stays 12x8,
+  and the tests of `places.test.ts` hold as they were: every seat is reached, and nobody is hidden.
+- **Looked at** by day and by night at the opening zoom on a scratch board: 17 figures, each told apart. On a 390 px
+  phone the lounge is wider than the screen at the opening zoom.
+- **Visits** made with `brief-board visit` under the three names each walked from that agent's own desk to the ticket's
+  room, under that character. The list had 17 lines.
+- **Weight:** first sheets 43.7 KB (limit 45), second sheets 23.2 KB (limit 30), first load 77.7 KB (limit 80).
+- **Tests:** the counts and hand-written lists of the cast grew by three. The spec of the still pictures got a fifth room,
+  because a room draws four figures and 17 need five.
+- **README picture** taken again; it is 95 KB, from 78. The recipe now takes it three seconds after the second zoom, so
+  that the three walkers are not behind a wall.
+- **Files beyond the list:** `web/e2e/walks.spec.ts`, which holds the cast by hand, and `docs/images/shots.md`.
+- **Not checked here:** the page on a phone and with a real graphics card.
+- **To go live:** `brief-board deploy`, then open Rooms and look at the lounge.

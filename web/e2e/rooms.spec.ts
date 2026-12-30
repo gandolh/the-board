@@ -308,9 +308,9 @@ test("the lounge's label gives the last run of the two who sign theirs, and the 
 }) => {
   await open(page);
   const lounge = mapOf(page).getByTestId("lounge");
-  await expect(lounge).toHaveText("Loungecontroller · No recent runs.12 agents never reported.");
+  await expect(lounge).toHaveText("Loungecontroller · No recent runs.15 agents never reported.");
   const list = page.getByRole("region", { name: "Lounge" }).getByRole("listitem");
-  await expect(list).toHaveCount(14);
+  await expect(list).toHaveCount(17);
   await expect(list.nth(0)).toHaveText("brief-builder2 open runs, in shelfmark and wicket.");
   await expect(list.nth(2)).toHaveText("brief-auditorNever reported.");
 });
@@ -327,7 +327,7 @@ test("an agent that visited says where it was last, and one that nobody ended is
   await page.goto(`${BASE}rooms`);
   await expect(mapOf(page).locator('[data-figure="design-critic"]')).toHaveAttribute("data-doing", "desk");
   await expect(mapOf(page).getByTestId("lounge")).toHaveText(
-    "Loungedesign-critic · Left wicket-13 without a word, 3h agobrief-auditor · Last: almanac-4, 2d ago+1 · 10 agents never reported.",
+    "Loungedesign-critic · Left wicket-13 without a word, 3h agobrief-auditor · Last: almanac-4, 2d ago+1 · 13 agents never reported.",
   );
   await expect(roomOf(page, "wicket")).not.toContainText("design-critic");
   const lounge = page.getByRole("region", { name: "Lounge" });

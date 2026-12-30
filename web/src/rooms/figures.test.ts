@@ -101,9 +101,9 @@ describe("a visit names its agent, so it has a character of its own", () => {
 });
 
 describe("who stands where", () => {
-  it("seats all 14 agents, and no helper, when no run is open", () => {
+  it("seats all 17 agents, and no helper, when no run is open", () => {
     const figures = figuresOf([lane("almanac", null), lane("wicket", ended("builder-a", "11:00"))], NOW);
-    expect(figures).toHaveLength(14);
+    expect(figures).toHaveLength(17);
     expect(figures.every(({ place }) => place.at === "desk")).toBe(true);
     expect(where(figures, "brief-builder")).toEqual(["brief-builder at the desk"]);
     expect(where(figures, "helper")).toEqual([]);
@@ -111,7 +111,7 @@ describe("who stands where", () => {
 
   it("puts a run's author in the room of its project, and leaves that agent's desk empty", () => {
     const figures = figuresOf([lane("almanac", null), lane("wicket", run("builder-a"))], NOW);
-    expect(figures).toHaveLength(14);
+    expect(figures).toHaveLength(17);
     expect(where(figures, "brief-builder")).toEqual(["builder-a in wicket, 0"]);
     expect(where(figures, "controller")).toEqual(["controller at the desk"]);
   });
@@ -168,7 +168,7 @@ describe("who stands where", () => {
   it("draws a name nobody knows as a helper with that name", () => {
     const figures = figuresOf([lane("wicket", run("<b>Helga</b>"))], NOW);
     expect(where(figures, "helper")).toEqual(["<b>Helga</b> in wicket, 0"]);
-    expect(figures).toHaveLength(15);
+    expect(figures).toHaveLength(18);
   });
 });
 
@@ -176,7 +176,7 @@ describe("where a visit puts its agent", () => {
   it("in the ticket's room, beside the builder whose run it is, and away from its desk", () => {
     const lanes = [lane("almanac", null), lane("wicket", run("builder-a", "11:00"))];
     const figures = figuresOf(lanes, NOW, [], visits([visit(7, "wicket-1", "brief-auditor", "11:40")]));
-    expect(figures).toHaveLength(14);
+    expect(figures).toHaveLength(17);
     expect(where(figures, "brief-builder")).toEqual(["builder-a in wicket, 0"]);
     expect(where(figures, "brief-auditor")).toEqual(["brief-auditor in wicket, 1"]);
   });
@@ -205,7 +205,7 @@ describe("where a visit puts its agent", () => {
   it("as a helper with its name when the page doesn't know the type", () => {
     const figures = figuresOf([lane("wicket", null)], NOW, [], visits([visit(7, "wicket-1", "sql-tuner", "11:40")]));
     expect(where(figures, "helper")).toEqual(["sql-tuner in wicket, 0"]);
-    expect(figures).toHaveLength(15);
+    expect(figures).toHaveLength(18);
   });
 
   it("among the four places of the room: a fifth waits at the door", () => {
@@ -239,11 +239,11 @@ describe("what the lounge says of an agent", () => {
     expect(agents.get("controller")).toEqual({ name: "controller", out: [], text: "No recent runs." });
   });
 
-  it("says of the other twelve that they never reported, also when a run carries such a name", () => {
+  it("says of the other fifteen that they never reported, also when a run carries such a name", () => {
     const agents = agentsOf([lane("almanac", run("design-critic"))], NOW);
     expect(agents.slice(0, 2).map((agent) => agent.name)).toEqual(["brief-builder", "controller"]);
     expect(agents.slice(2).map(({ text, out, silent }) => [text, out.length, silent])).toEqual(
-      Array.from({ length: 12 }, () => ["Never reported.", 0, true]),
+      Array.from({ length: 15 }, () => ["Never reported.", 0, true]),
     );
   });
 
@@ -257,7 +257,7 @@ describe("what the lounge says of an agent", () => {
     );
     expect(agents.get("brief-auditor")).toMatchObject({ out: [], text: "Last: atrium-50, 2d ago" });
     expect(agents.get("design-critic")).toMatchObject({ out: [], text: "Left atrium-51 without a word, 3h ago" });
-    expect([...agents.values()].filter((agent) => agent.silent)).toHaveLength(10);
+    expect([...agents.values()].filter((agent) => agent.silent)).toHaveLength(13);
   });
 
   it("gives an agent that signs runs whichever ended last, its run or its visit", () => {

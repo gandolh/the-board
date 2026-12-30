@@ -174,7 +174,8 @@ Filed on 2026-12-29 from [research-rooms-trades-and-ways.md](research-rooms-trad
 [57](../briefs/done/57-a-figure-walks-straight-to-its-next-room.md), a walk from room to room, is built (2026-12-29), ready for the web-only deploy, with or after brief 56's.
 [58](../briefs/done/58-the-cast-comes-from-the-sprites-library.md), the cast from the `sprites` library 1.0.0, is built (2026-12-29), nothing to deploy.
 [59](../briefs/done/59-a-figure-at-work-plays-its-trade.md), the scenes of a trade, asking and a cheer, with `sprites` 1.2.0, is built (2026-12-30), ready for the web-only deploy, with or after brief 56's.
-Open: [61](../briefs/todo/61-three-more-characters-in-the-lounge.md), three more desks. [60](../briefs/blocked/60-the-rooms-are-joined.md), joined rooms, waits for its drawing.
+[61](../briefs/done/61-three-more-characters-in-the-lounge.md), three more desks for `brief-writer`, `code-finder` and `researcher`,
+17 in all, is built (2026-12-30), ready for the web-only deploy, with or after brief 56's. [60](../briefs/blocked/60-the-rooms-are-joined.md), joined rooms, waits for its drawing.
 Filed on 2026-12-30 from the owner's idea, a room that shows what its project does ([room-themes.md](room-themes.md)),
 all waiting for their drawings: [62](../briefs/blocked/62-a-room-shows-what-its-project-does.md), the way to do it and
 the three sample rooms; [63](../briefs/blocked/63-the-rooms-of-books-and-papers.md) to

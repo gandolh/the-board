@@ -64,11 +64,10 @@ nothing but its types.
 - **What the bake refuses**: more than 32 colours, a strong red, amber or green outside a lamp, a window or a screen, an
   unknown colour, a pixel that stands alone and isn't marked, and a character's frame on another floor row or of
   another height. A step may be one pixel lower, and a pose marked `low` sits.
-- **Weight.** Each first sheet is 39.4 KB with 29 objects and 14 gestures, and may be 45. A theme loads one, so with the page's
-  own chunk (33.7 KB gzipped) 73.1 KB travel first; the page may load 80. Each second sheet is 18.2 KB, may be 30, and comes
-  after the first paint. An object is about 0.4 KB and a picture of a gesture 0.1. With all 18 characters of the library, tried
-  in a copy, the first sheet is 43.7 KB, the second 23.2 and the first load 77.7, so there is room for some three more objects
-  then. A test holds all three limits, the first load's on a build of its own.
+- **Weight.** Each first sheet is 43.7 KB with 29 objects and all 18 characters of the library, and may be 45. A theme loads
+  one, so with the page's own chunk (34 KB gzipped) 77.7 KB travel first; the page may load 80. Each second sheet is 23.2 KB,
+  may be 30, and comes after the first paint. An object is about 0.4 KB and a picture of a gesture 0.1, so there is room for
+  some three more objects on the first sheet. A test holds all three limits, the first load's on a build of its own.
 - **On the page** an art pixel is a whole number of device pixels, and things stand on whole art pixels. The sample,
   [design/rooms/](../../design/rooms/README.md), shows how to do both, the walk and the hammering.
 

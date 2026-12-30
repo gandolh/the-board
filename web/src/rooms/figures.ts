@@ -67,7 +67,7 @@ function openOf(runs: readonly RoomRun[]): string {
   return `${words.charAt(0).toUpperCase()}${words.slice(1)}${runs.length > 1 ? "," : ""}`;
 }
 
-/** The 14 agents, and what the board knows about each. */
+/** The 16 agents and the main session, and what the board knows about each. */
 export function agentsOf(lanes: readonly Lane[], now: Date, visits: VisitsResponse = NO_VISITS): Agent[] {
   const open = roomsOf(lanes, now, visits).flatMap(({ project, runs }) =>
     runs.filter((run) => run.open).map((run) => ({ project, run })),

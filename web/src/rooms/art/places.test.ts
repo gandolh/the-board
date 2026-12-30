@@ -22,10 +22,12 @@ const furniture = [
 ].map(tileOf);
 
 describe("the lounge", () => {
-  it("has a desk for each of the 14 agents, and none for the helper", () => {
+  it("has a desk for each of the 16 agents and the main session, and none for the helper", () => {
     expect(Object.keys(desks).toSorted()).toEqual([
       "brief-auditor",
       "brief-builder",
+      "brief-writer",
+      "code-finder",
       "comment-sicko",
       "controller",
       "design-critic",
@@ -37,6 +39,7 @@ describe("the lounge", () => {
       "impeccable-finish-reviewer",
       "impeccable-manual-edit-applier",
       "owner-steps",
+      "researcher",
       "screen-capturer",
     ]);
     expect(LOOKS.map((look) => look.name).toSorted()).toEqual([...Object.keys(desks), "helper"].toSorted());

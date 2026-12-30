@@ -102,14 +102,14 @@ const seated = (page: Page) => figures(page, "desk").count();
 
 test("a run that opens sends the builder from its desk to the room, and its end brings it back", async ({ page }) => {
   const board = await open(page, {});
-  expect([await seated(page), await abroad(page)]).toEqual([14, []]);
+  expect([await seated(page), await abroad(page)]).toEqual([17, []]);
   const desk = await feetOf(page, "brief-builder");
 
   await board.say({ "wicket-1": "builder-a" });
-  expect([await seated(page), await abroad(page)]).toEqual([13, ["builder-a walk"]]);
+  expect([await seated(page), await abroad(page)]).toEqual([16, ["builder-a walk"]]);
   expect(await feetOf(page, "builder-a")).toEqual(desk);
   await walkOn(page, WHOLE_WALK);
-  expect([await seated(page), await abroad(page)]).toEqual([13, ["builder-a work"]]);
+  expect([await seated(page), await abroad(page)]).toEqual([16, ["builder-a work"]]);
   const room = await page.locator('[data-room="wicket"]').boundingBox();
   const [x = 0, y = 0] = await feetOf(page, "builder-a");
   if (!room) throw new Error("no room");
@@ -119,9 +119,9 @@ test("a run that opens sends the builder from its desk to the room, and its end 
   expect(y).toBeLessThan(room.y + room.height * 0.9);
 
   await board.say({});
-  expect([await seated(page), await abroad(page)]).toEqual([13, ["brief-builder walk"]]);
+  expect([await seated(page), await abroad(page)]).toEqual([16, ["brief-builder walk"]]);
   await walkOn(page, WHOLE_WALK);
-  expect([await seated(page), await abroad(page)]).toEqual([14, []]);
+  expect([await seated(page), await abroad(page)]).toEqual([17, []]);
   expect(await feetOf(page, "brief-builder")).toEqual(desk);
 });
 
@@ -138,7 +138,7 @@ test("a run that ends mid-walk turns the builder round where it is, and the way 
   expect(await abroad(page)).toEqual(["brief-builder walk"]);
   expect(await feetOf(page, "brief-builder")).toEqual(halfway);
   await walkOn(page, WHOLE_WALK);
-  expect(await seated(page)).toBe(14);
+  expect(await seated(page)).toBe(17);
   expect(await feetOf(page, "brief-builder")).toEqual(desk);
 });
 
@@ -148,13 +148,13 @@ test("work that ends in one room and begins in another in the same answer is one
   const place = await feetOf(page, "builder-a");
 
   await board.say({ "wicket-1": "builder-b" });
-  expect([await seated(page), await abroad(page)]).toEqual([13, ["builder-b walk"]]);
+  expect([await seated(page), await abroad(page)]).toEqual([16, ["builder-b walk"]]);
   expect(await feetOf(page, "builder-b")).toEqual(place);
   await walkOn(page, 1500);
   await expect(builders).toHaveCount(1);
   expect(await feetOf(page, "builder-b")).not.toEqual(place);
   await walkOn(page, WHOLE_WALK);
-  expect([await seated(page), await abroad(page)]).toEqual([13, ["builder-b work"]]);
+  expect([await seated(page), await abroad(page)]).toEqual([16, ["builder-b work"]]);
   await expect(builders).toHaveCount(1);
   const room = await page.locator('[data-room="wicket"]').boundingBox();
   const [x = 0, y = 0] = await feetOf(page, "builder-b");
@@ -175,12 +175,12 @@ test("three runs in three projects show three builders, and none is left at the 
   await board.say({ "wicket-1": "builder-a" });
   expect(await abroad(page)).toEqual(["builder-a work", "builder-b walk", "redesign-c walk"]);
   await walkOn(page, WHOLE_WALK);
-  expect([await seated(page), await abroad(page)]).toEqual([13, ["builder-a work"]]);
+  expect([await seated(page), await abroad(page)]).toEqual([16, ["builder-a work"]]);
 });
 
 test("nobody walks on the first load, and who has an open run is in its room", async ({ page }) => {
   await open(page, { "almanac-1": "controller", "wicket-1": "Helga <b>" });
-  expect([await seated(page), await abroad(page)]).toEqual([13, ["Helga <b> work", "controller work"]]);
+  expect([await seated(page), await abroad(page)]).toEqual([16, ["Helga <b> work", "controller work"]]);
   await expect(page.locator('[data-figure="Helga <b>"]')).toHaveAttribute("data-character", "helper");
   await expect(page.getByTestId("rooms-map").getByText("Helga <b>", { exact: true })).toHaveCount(1);
 });
@@ -218,13 +218,13 @@ test("Pause motion stops everything, places what changes, and outlives a reload"
   const board = await open(page, { "almanac-1": "builder-a" });
   await board.say({ "almanac-1": "builder-a", "wicket-1": "controller" });
   expect(await abroad(page)).toEqual(["builder-a work", "controller walk"]);
-  expect(await running(page)).toBeGreaterThan(14);
+  expect(await running(page)).toBeGreaterThan(17);
 
   await page.getByRole("button", { name: "Pause motion" }).click();
   expect(await running(page)).toBe(0);
   expect(await abroad(page)).toEqual(["builder-a work", "controller work"]);
   await board.say({ "lantern-1": "builder-a" });
-  expect([await seated(page), await abroad(page)]).toEqual([13, ["builder-a work"]]);
+  expect([await seated(page), await abroad(page)]).toEqual([16, ["builder-a work"]]);
   expect(await running(page)).toBe(0);
   expect(await page.evaluate(() => localStorage.getItem("brief-board.rooms-motion"))).toBe("paused");
 
@@ -232,8 +232,8 @@ test("Pause motion stops everything, places what changes, and outlives a reload"
   await figures(page).first().waitFor({ state: "attached" });
   expect(await running(page)).toBe(0);
   await page.getByRole("button", { name: "Resume motion" }).click();
-  // Thirteen in the lounge, the builder at work, and the projector's reels that turn meanwhile.
-  await expect.poll(() => running(page)).toBe(15);
+  // Sixteen in the lounge, the builder at work, and the projector's reels that turn meanwhile.
+  await expect.poll(() => running(page)).toBe(18);
   await board.say({});
   expect(await abroad(page)).toEqual(["brief-builder walk"]);
 });
@@ -274,6 +274,8 @@ const shownAtWork = (page: Page) =>
 const STILLS = [
   "brief-auditor/compare1",
   "brief-builder/measure1",
+  "brief-writer/proof1",
+  "code-finder/trace1",
   "comment-sicko/blow1",
   "controller/talk1",
   "design-critic/photos1",
@@ -285,9 +287,10 @@ const STILLS = [
   "impeccable-finish-reviewer/inspect1",
   "impeccable-manual-edit-applier/dip1",
   "owner-steps/count1",
+  "researcher/draw1",
   "screen-capturer/focus1",
 ];
-const FOUR_ROOMS = [...PROJECTS, "gazette"];
+const FIVE_ROOMS = [...PROJECTS, "gazette", "orchard"];
 /** How many animations each figure at work has. */
 const movingAtWork = (page: Page) =>
   figures(page, "work").evaluateAll((all) => all.map((el) => el.getAnimations({ subtree: true }).length));
@@ -297,14 +300,14 @@ for (const still of ["under reduced motion", "while motion is paused", "on the f
   test(`${still} everybody at an object holds the first picture of its first scene, and a hand that is up stays up`, async ({
     page,
   }) => {
-    const visits = STILLS.map((name, i) => visitTo(`${FOUR_ROOMS[i % 4]}-1`, name.split("/")[0]!, i + 1, 20 - i));
+    const visits = STILLS.map((name, i) => visitTo(`${FIVE_ROOMS[i % 5]}-1`, name.split("/")[0]!, i + 1, 20 - i));
     const here = async () => {
       await page.route("**/brief-board-api/api/visits", (route) =>
         route.fulfill({ json: { open: visits, latest: visits } }),
       );
     };
     if (still === "under reduced motion") await page.emulateMedia({ reducedMotion: "reduce" });
-    const board = await open(page, {}, here, FOUR_ROOMS);
+    const board = await open(page, {}, here, FIVE_ROOMS);
     if (still !== "under reduced motion") await expect.poll(() => movingAtWork(page)).toEqual(STILLS.map(() => 1));
     if (still !== "under reduced motion") await page.getByRole("button", { name: "Pause motion" }).click();
     expect(await running(page)).toBe(0);
@@ -495,7 +498,7 @@ test("two judges visit one ticket: they come one after the other, and leave one 
   };
 
   await say(first);
-  expect([await seated(page), await abroad(page)]).toEqual([12, ["builder-a work", "design-judge walk"]]);
+  expect([await seated(page), await abroad(page)]).toEqual([15, ["builder-a work", "design-judge walk"]]);
   await expect(page.locator('[data-figure="design-judge"]')).toHaveAttribute("data-character", "design-judge");
   expect(await feetOf(page, "design-judge")).toEqual(desk);
   await walkOn(page, WHOLE_WALK);
@@ -510,11 +513,11 @@ test("two judges visit one ticket: they come one after the other, and leave one 
   await say(second);
   expect(await abroad(page)).toEqual(["builder-a work", "design-judge walk", "design-judge work"]);
   await walkOn(page, WHOLE_WALK);
-  expect([await seated(page), await abroad(page)]).toEqual([12, ["builder-a work", "design-judge work"]]);
+  expect([await seated(page), await abroad(page)]).toEqual([15, ["builder-a work", "design-judge work"]]);
   await say();
   expect(await abroad(page)).toEqual(["builder-a work", "design-judge walk"]);
   await walkOn(page, WHOLE_WALK);
-  expect([await seated(page), await abroad(page)]).toEqual([13, ["builder-a work"]]);
+  expect([await seated(page), await abroad(page)]).toEqual([16, ["builder-a work"]]);
   expect(await feetOf(page, "design-judge")).toEqual(desk);
 });
 
