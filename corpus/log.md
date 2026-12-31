@@ -1047,3 +1047,8 @@ The lounge has 17 desks: `brief-writer`, `code-finder` and `researcher` sit besi
 names is drawn as that character instead of the helper. Nobody reports `researcher` yet, so its desk says "Never
 reported". The lounge's size, the sofa, the cat and the door are as they were.
 [Brief 61](briefs/done/61-three-more-characters-in-the-lounge.md).
+
+## [2026-12-31] maintenance | mise.toml beside .nvmrc
+
+`mise.toml` names Node 26.15.0 beside `.nvmrc`, because mise doesn't read that file by itself. `mise install` and
+`nvm install` now give the same Node, and a change of the version changes both files.
